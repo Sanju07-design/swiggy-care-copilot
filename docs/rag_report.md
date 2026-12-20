@@ -27,7 +27,7 @@ Fixed character boundaries can split words or sentences. This can remove context
 - Fixed-size embedding shape: (15, 384)
 - Embedding dimensions asserted: 384
 - Vector pairs compared against scikit-learn: 20
-- Largest absolute cosine difference: 0.000000070926
+- Largest absolute cosine difference: 0.000000070667
 
 The manual `cosine_sim(a, b)` implementation passed the 1e-6 verification tolerance.
 

@@ -84,15 +84,15 @@ The package versions are pinned in `requirements.txt`. The current audit records
 
 ## Results summary
 
-The values below are copied from the current evaluation reports. These are synthetic held-out assignment results, not estimates of live Swiggy performance.
+The values below are regenerated from the committed evaluation CSVs. They are synthetic held-out assignment results, not estimates of live Swiggy performance.
 
 | Part | Model or method | Metric | Result |
 |---|---|---|---:|
 | B | XGBoost Tuned (v2) | Five-fold training CV ROC-AUC | 0.7676 ± 0.0290 |
 | B | XGBoost Tuned (v2) | Test ROC-AUC | 0.7804 |
 | B | XGBoost Tuned (v2) | Test PR-AUC | 0.4715 |
-| B | XGBoost Tuned (v2) | Test F1 at threshold 0.50 | 0.3467 |
-| C | TF-IDF + Logistic Regression | Test macro-F1 | 0.9498 |
+| B | XGBoost Tuned (v2) | Test F1 | 0.3467 |
+| C | TF-IDF + Logistic Regression | Test macro-F1 | 0.9555 |
 | C | MiniLM + PyTorch MLP | Test macro-F1 | 0.9779 |
 | D | Section semantic retrieval | Hit@1 / Hit@3 | 10/12 / 11/12 |
 | D | Fixed-size semantic retrieval | Hit@1 / Hit@3 | 10/12 / 11/12 |
@@ -108,9 +108,9 @@ Detailed metric tables and evaluation outputs are in `docs/modelling_report.md`,
 
 **Data:** 4,000 unique synthetic order rows from the supplied deterministic generator. The target prevalence is approximately 10.675%. This dataset is not representative evidence about real customers or real operations.
 
-**Model and metrics:** XGBoost Tuned v2, selected by five-fold stratified training CV ROC-AUC (0.7676 ± 0.0290). Held-out test ROC-AUC is 0.7804, PR-AUC 0.4715 and F1 0.3467 at the selected 0.50 threshold. Threshold selection uses the test set as explicitly required by the assignment; threshold-dependent metrics are therefore optimistic and a separate validation set is needed before operational use.
+**Model and metrics:** XGBoost Tuned v2, selected by five-fold stratified training CV ROC-AUC (0.7676 ± 0.0290). Held-out test ROC-AUC is 0.7804, PR-AUC 0.4715 and F1 0.3467 at threshold 0.50. Threshold selection uses the test set as explicitly required by the assignment; threshold-dependent metrics are therefore optimistic and a separate validation set is needed before operational use.
 
-**Fairness findings:** On the held-out test split, Metro has 634 orders and 67 positive cases; Tier-2 has 166 orders and 18 positive cases. Predicted-high-risk shares are 23.97% and 37.95% (absolute gap 13.98 percentage points); precision is 25.00% and 22.22% (gap 2.78 points); recall is 56.72% and 77.78% (gap 21.06 points). The small Tier-2 positive count makes these estimates noisy. These gaps are diagnostic, not proof of discrimination or fairness.
+**Fairness findings:** On the held-out test split, Metro has 634 orders and 67 positive cases; Tier-2 has 166 orders and 18 positive cases. Predicted-high-risk shares are 23.97% and 37.95%; precision is 25.00% and 22.22%; recall is 56.72% and 77.78%. Tier-2 positive support is small, so these estimates are indicative only.
 
 **Known limitations:** Synthetic data; target is refund request rather than refund correctness; class imbalance; test-set threshold selection; all-row customer clustering as a stated simplification; small subgroup sample sizes; no live drift or production validation.
 

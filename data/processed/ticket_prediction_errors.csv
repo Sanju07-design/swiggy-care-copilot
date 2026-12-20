@@ -1,5 +1,5 @@
 ticket_id,order_id,ticket_text,category,tfidf_prediction,mlp_prediction,tfidf_correct,mlp_correct
-T0861,ORD003648,"CANNOT LOG IN, THE OTP NEVER ARRIVES ON MY PHONE, ALSO PLEASE SHARE THE REFUND REFERENCE, KINDLY RESOLVE order #ORD000263",app_or_account,refund_status,app_or_account,False,True
+T0861,ORD003648,"CANNOT LOG IN, THE OTP NEVER ARRIVES ON MY PHONE, ALSO PLEASE SHARE THE REFUND REFERENCE, KINDLY RESOLVE order #ORD000263",app_or_account,app_or_account,app_or_account,True,True
 T0115,ORD000515,"delivery time showed 30 minutes but it has already been much longer, need a quick solution",late_delivery,late_delivery,late_delivery,True,True
 T0326,ORD001253,"card was charged and the app says payment pending, also refund shows processed but I have not received it in my bank order #ORD003576",payment_failure,payment_failure,payment_failure,True,True
 T0569,ORD003506,"please share the refund reference, amount not received, also delivery time showed 30 minutes but it has already been much longer",refund_status,refund_status,refund_status,True,True

@@ -1,13 +1,13 @@
 question_id,question,expected_policy,section_top1,section_top1_score,section_hit1,section_hit3,fixed_top1,fixed_top1_score,fixed_hit1,fixed_hit3,keyword_top1,keyword_top1_score,keyword_hit1,keyword_hit3
-Q01,"My food reached after an hour, do I get anything for the wait?",P01,P04,0.4459986756793704,False,True,P03|P04,0.4104923478680927,False,True,P04,2.0,False,True
-Q02,How long until the money is back in my bank account after cancelling?,P02,P02,0.5339588972745913,True,True,P02,0.48179953320593194,True,True,P02,1.0,True,True
-Q03,They forgot to include my raita,P03,P03,0.3079878862010618,True,True,P02|P03,0.2739654861305668,True,True,P01,0.0,False,True
-Q04,The biryani was stone cold and soggy when it arrived,P04,P04,0.27628181084358866,True,True,P03|P04,0.2487978120784162,True,True,P04,1.0,True,True
-Q05,Amount debited from my UPI but the order did not go through,P05,P05,0.5190163579332194,True,True,P04|P05,0.47080841286927017,True,True,P02,4.0,False,True
-Q06,Can I pay by cash for a 3000 rupee order?,P06,P06,0.5506561985418716,True,True,P06|P07,0.4993953338001297,True,True,P01,1.0,False,False
-Q07,"I changed my mind right after placing the order, any charge?",P07,P07,0.4087885097167611,True,True,P07,0.4781360551838299,True,True,P07,3.0,True,True
-Q08,Can I use two coupons together?,P08,P08,0.42464952006298295,True,True,P07|P08,0.3795852799435539,True,True,P01,0.0,False,False
-Q09,I got a new SIM and need to update my registered number,P09,P09,0.4905377360821483,True,True,P08|P09,0.36462368468714784,True,True,P09,2.0,True,True
-Q10,The app freezes whenever I open the cart,P10,P10,0.5306208769158988,True,True,P10|P11,0.4109873034968787,True,True,P10,1.0,True,True
-Q11,Do Gold members pay delivery fee on small orders?,P11,P11,0.6622873935704987,True,True,P06|P07,0.48403825278829726,False,False,P11,4.0,True,True
-Q12,"Nobody solved my issue for three days, who do I talk to?",P12,P03,0.3322364533990399,False,False,P12,0.30436929669668117,True,True,P02,1.0,False,False
+Q01,"My food reached after an hour, do I get anything for the wait?",P01,P04,0.44599860182565987,False,True,P03|P04,0.4104924189299227,False,True,P04,2.0,False,True
+Q02,How long until the money is back in my bank account after cancelling?,P02,P02,0.5339590116996786,True,True,P02,0.4817996152930332,True,True,P02,1.0,True,True
+Q03,They forgot to include my raita,P03,P03,0.3079878982884418,True,True,P02|P03,0.2739653854252845,True,True,P01,0.0,False,True
+Q04,The biryani was stone cold and soggy when it arrived,P04,P04,0.27628186738903465,True,True,P03|P04,0.24879796843442317,True,True,P04,1.0,True,True
+Q05,Amount debited from my UPI but the order did not go through,P05,P05,0.5190163527580455,True,True,P04|P05,0.4708084749444565,True,True,P02,4.0,False,True
+Q06,Can I pay by cash for a 3000 rupee order?,P06,P06,0.5506562918699751,True,True,P06|P07,0.49939517488441026,True,True,P01,1.0,False,False
+Q07,"I changed my mind right after placing the order, any charge?",P07,P07,0.4087884648928399,True,True,P07,0.47813591613651896,True,True,P07,3.0,True,True
+Q08,Can I use two coupons together?,P08,P08,0.42464949365128296,True,True,P07|P08,0.3795853256894021,True,True,P01,0.0,False,False
+Q09,I got a new SIM and need to update my registered number,P09,P09,0.490537882421231,True,True,P08|P09,0.3646235291278741,True,True,P09,2.0,True,True
+Q10,The app freezes whenever I open the cart,P10,P10,0.5306210133861906,True,True,P10|P11,0.4109872622455903,True,True,P10,1.0,True,True
+Q11,Do Gold members pay delivery fee on small orders?,P11,P11,0.6622871636551261,True,True,P06|P07,0.4840382175886892,False,False,P11,4.0,True,True
+Q12,"Nobody solved my issue for three days, who do I talk to?",P12,P03,0.33223637737481115,False,False,P12,0.30436918386902345,True,True,P02,1.0,False,False

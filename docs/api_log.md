@@ -1,302 +1,491 @@
-# API Request Log
+# Part F - API Request and Performance Evidence
 
-Request bodies and customer messages are intentionally not stored in this log.
+## Server command
 
-| UTC timestamp | Request ID | Method | Path | Status | Duration (ms) |
-|---|---|---|---|---:|---:|
-| 2026-12-20T12:26:12+00:00 | bc12e138-1565-46f4-8a38-92571022976b | GET | /health | 200 | 0.40 |
-| 2026-12-20T12:26:21+00:00 | 94285ce0-0045-416a-82ef-a2c3aafc8c9a | GET | / | 200 | 0.33 |
-| 2026-12-20T12:26:21+00:00 | ff61ad6f-bb34-4a61-ab7e-099bfe6828d2 | GET | /health | 200 | 0.31 |
-| 2026-12-20T12:26:21+00:00 | aa12e8cb-9eb1-41d4-9ff7-c0335ab5e254 | POST | /predict_refund | 200 | 9.61 |
-| 2026-12-20T12:26:21+00:00 | 9cc23e7e-5333-49e7-b22c-f1c024ff5d72 | POST | /predict_refund | 404 | 4.82 |
-| 2026-12-20T12:26:21+00:00 | 3d4248c1-7da8-4de0-b60d-d15b4db1f164 | POST | /classify_ticket | 200 | 3.61 |
-| 2026-12-20T12:26:24+00:00 | 70e6da37-5dcf-46c8-8c00-410a3c32e2c5 | POST | /search_policy | 200 | 3097.27 |
-| 2026-12-20T12:26:24+00:00 | 221fee7f-28b9-4e24-909c-99e57fcb4764 | POST | /search_policy | 200 | 39.84 |
-| 2026-12-20T12:26:24+00:00 | 8e4b0253-3f57-4c3f-91a9-44357cf38860 | POST | /predict_refund | 422 | 0.35 |
-| 2026-12-20T12:26:24+00:00 | d4143dc5-d035-4497-abbb-45b9e1915197 | POST | /search_policy | 422 | 0.27 |
-| 2026-12-20T12:26:27+00:00 | 2b45de26-08f4-4382-8026-91f4dbc79cdf | POST | /chat | 200 | 2740.74 |
-| 2026-12-20T12:26:27+00:00 | 47308644-a94e-4de2-bb45-18f8bff9f0fa | POST | /chat | 200 | 119.66 |
-| 2026-12-20T12:26:27+00:00 | 5e59fd27-ab5a-4038-8678-dfd46df1418f | DELETE | /sessions/api-test-04d04dbf8d9a | 200 | 0.34 |
-| 2026-12-20T12:26:27+00:00 | 1148d7db-a10c-46c6-905f-513adb4e11bd | GET | /health | 200 | 0.33 |
-| 2026-12-20T12:29:13+00:00 | d6e981d7-d9f5-4f34-be6c-2c38010651ee | GET | /health | 200 | 0.96 |
-| 2026-12-20T12:29:23+00:00 | 92dd9cd5-790d-401f-9667-0511277dba11 | POST | /search_policy | 200 | 3196.89 |
-| 2026-12-20T12:29:28+00:00 | 77870366-0bd5-4e55-8d7f-25bd0a85d358 | POST | /classify_ticket | 200 | 5.35 |
-| 2026-12-20T12:31:02+00:00 | 5149863a-507e-472b-a90a-a16b8e981f5d | GET | / | 200 | 0.34 |
-| 2026-12-20T12:31:02+00:00 | 78d2c856-7dd7-4b92-ac43-161cbac1ea9c | GET | /health | 200 | 0.31 |
-| 2026-12-20T12:31:02+00:00 | 2357d873-2883-4500-a184-ca1e2a92e7bd | POST | /predict_refund | 200 | 11.35 |
-| 2026-12-20T12:31:02+00:00 | f9dc9ab2-be2c-4444-a23c-0d5678cf9646 | POST | /predict_refund | 404 | 4.92 |
-| 2026-12-20T12:31:02+00:00 | 86ccd9b1-7d86-47df-af61-9b200f056c08 | POST | /classify_ticket | 200 | 1.76 |
-| 2026-12-20T12:31:07+00:00 | 4e1964ff-8b37-4c98-8820-67045ab192c6 | POST | /search_policy | 200 | 4733.22 |
-| 2026-12-20T12:31:07+00:00 | f6f22859-50ad-4e9f-ac1b-c63913dbf4b4 | POST | /search_policy | 200 | 296.72 |
-| 2026-12-20T12:31:07+00:00 | 51715929-0ea9-467d-9529-9430d2ed6793 | POST | /predict_refund | 422 | 0.34 |
-| 2026-12-20T12:31:07+00:00 | ac47f20f-1186-494d-ae49-d6d3c3e676db | POST | /search_policy | 422 | 0.31 |
-| 2026-12-20T12:31:11+00:00 | 6e98745d-7574-4613-8056-bbaca0698260 | POST | /chat | 200 | 3186.56 |
-| 2026-12-20T12:31:11+00:00 | f5500dc5-f92c-40d5-b73d-88c74062aba3 | POST | /chat | 200 | 752.76 |
-| 2026-12-20T12:31:11+00:00 | c3e42e21-0531-4db2-9cbf-8096cd5ce3e3 | DELETE | /sessions/api-test-c359da14773f | 200 | 0.35 |
-| 2026-12-20T12:31:11+00:00 | cf0c0a7a-c724-4176-a169-533efc43be69 | GET | /health | 200 | 0.33 |
-| 2026-12-20T12:33:00+00:00 | ce948a24-bbf8-42f8-ab2d-98c3fefedfad | GET | / | 200 | 0.33 |
-| 2026-12-20T12:33:00+00:00 | 4c2db9a2-9071-4c2b-9504-36ea620bbbd4 | GET | /health | 200 | 0.32 |
-| 2026-12-20T12:33:00+00:00 | 5453c0ed-616a-4c64-afb2-af8d4a8ae5d4 | POST | /predict_refund | 200 | 9.49 |
-| 2026-12-20T12:33:00+00:00 | 75e03fca-617e-47ec-8c20-a77abcc160e2 | POST | /predict_refund | 404 | 4.67 |
-| 2026-12-20T12:33:00+00:00 | 6fa9eaf8-68a7-4e91-8117-52ba79f6b3a6 | POST | /classify_ticket | 200 | 1.70 |
-| 2026-12-20T12:33:03+00:00 | cc52676e-28f8-4123-b73b-11f4989daeea | POST | /search_policy | 200 | 3235.74 |
-| 2026-12-20T12:33:03+00:00 | 28f8099c-ed30-4cff-b9e7-320ad4053b3f | POST | /search_policy | 200 | 44.64 |
-| 2026-12-20T12:33:03+00:00 | cbcb5ecc-0df3-46cc-9208-814eca8a8b2b | POST | /predict_refund | 422 | 0.34 |
-| 2026-12-20T12:33:03+00:00 | 2ca813cf-4ab6-4bfa-a74f-b10f42cec8e8 | POST | /search_policy | 422 | 0.28 |
-| 2026-12-20T12:33:06+00:00 | 4d5e3cac-e23d-4a1a-b1d5-f443d0b25851 | POST | /chat | 200 | 2763.10 |
-| 2026-12-20T12:33:06+00:00 | eaf2baca-fed2-45d0-99a0-4700967f6127 | POST | /chat | 200 | 122.38 |
-| 2026-12-20T12:33:06+00:00 | 16a4b367-bac6-4091-8a1a-9e0560b401d6 | DELETE | /sessions/api-test-5ae7dcd5a896 | 200 | 0.37 |
-| 2026-12-20T12:33:06+00:00 | 5d27c077-d783-461c-a28d-1a0c0c17c98e | GET | /health | 200 | 0.34 |
-| 2026-12-20T12:50:55+00:00 | e7d79937-ec0c-4f06-92ee-236f19aac897 | GET | / | 200 | 0.35 |
-| 2026-12-20T12:50:55+00:00 | 2f177739-d077-4019-80ba-c4a6dafc879e | GET | /health | 200 | 0.33 |
-| 2026-12-20T12:50:55+00:00 | aae39545-3f70-4706-ba85-d4edc6421635 | POST | /predict_refund | 200 | 9.10 |
-| 2026-12-20T12:50:55+00:00 | ec53d13d-5c63-4e2c-9ac3-255fc6d51b19 | POST | /predict_refund | 404 | 4.88 |
-| 2026-12-20T12:50:55+00:00 | 8fc9ab03-ed9a-4703-aa83-f9e8e9b73b16 | POST | /classify_ticket | 200 | 1.91 |
-| 2026-12-20T12:50:58+00:00 | 236c1ac0-7801-4a17-9450-f7a00f1a8ea0 | POST | /search_policy | 200 | 3140.59 |
-| 2026-12-20T12:50:58+00:00 | 5e0318fb-f99f-497c-a2cb-6dfa50677599 | POST | /search_policy | 200 | 40.80 |
-| 2026-12-20T12:50:58+00:00 | b3f365b5-3fd8-42d0-9992-91f5c602380f | POST | /predict_refund | 422 | 0.39 |
-| 2026-12-20T12:50:58+00:00 | c43123ab-bb29-455e-a07d-f4c24be671f7 | POST | /search_policy | 422 | 0.54 |
-| 2026-12-20T12:51:01+00:00 | eb3e0749-3d0a-4b9d-a8fd-f85307bf99bf | POST | /chat | 200 | 2714.03 |
-| 2026-12-20T12:51:01+00:00 | 4c9e76c4-0a72-4aa3-84e3-02909bc150e5 | POST | /chat | 200 | 115.03 |
-| 2026-12-20T12:51:01+00:00 | f31e4950-0489-4d2d-9c9c-09fab72ef17a | DELETE | /sessions/api-test-c523c9fefaee | 200 | 0.34 |
-| 2026-12-20T12:51:01+00:00 | 70567276-4bce-4978-b869-f94609f5bc95 | GET | /health | 200 | 0.33 |
-| 2026-12-20T12:51:04+00:00 | c4fa4e96-90b8-44b2-88ca-04fd35f5c0da | GET | / | 200 | 0.45 |
-| 2026-12-20T12:51:04+00:00 | f6008bf5-01e1-4afc-9cb0-dbeec8ccbdf7 | GET | /health | 200 | 0.41 |
-| 2026-12-20T12:51:04+00:00 | 5de5d51b-290a-4490-b3e5-77736c7b23e7 | POST | /predict_refund | 200 | 10.70 |
-| 2026-12-20T12:51:04+00:00 | 455e48ea-d2cb-4d00-b389-da4b5d9d69bc | POST | /predict_refund | 404 | 5.52 |
-| 2026-12-20T12:51:04+00:00 | 8a60b490-84de-42df-bf19-663cb33710c8 | POST | /classify_ticket | 200 | 1.97 |
-| 2026-12-20T12:51:07+00:00 | ff3c8397-4154-48c5-aef4-7d05d6f0a689 | POST | /search_policy | 200 | 3086.02 |
-| 2026-12-20T12:51:07+00:00 | bb9f9f14-3180-4fd9-b97e-2fb22ce28563 | POST | /search_policy | 200 | 38.47 |
-| 2026-12-20T12:51:07+00:00 | 7f7b6ff3-2f15-469d-8903-38311b2cac91 | POST | /predict_refund | 422 | 0.34 |
-| 2026-12-20T12:51:07+00:00 | 3e2af4df-5a1e-4381-a6d8-2c6790eb4146 | POST | /search_policy | 422 | 0.26 |
-| 2026-12-20T12:51:10+00:00 | 0cc65799-8e81-426d-99ef-3ed545bcd708 | POST | /chat | 200 | 2805.18 |
-| 2026-12-20T12:51:10+00:00 | 0d07e643-d4e3-4eb5-863c-94c9d3d762c8 | POST | /chat | 200 | 122.07 |
-| 2026-12-20T12:51:10+00:00 | 3532ab26-439c-4751-8cf2-c1d0f4669fd1 | DELETE | /sessions/api-test-c7afe9bad533 | 200 | 0.35 |
-| 2026-12-20T12:51:10+00:00 | b3c7e612-1f88-4220-83dd-5244d3abe1ff | GET | /health | 200 | 0.31 |
-| 2026-12-20T13:09:52+00:00 | d9215f23-4eff-40f5-bf9e-271e6f78f8b7 | GET | / | 200 | 0.34 |
-| 2026-12-20T13:09:52+00:00 | f42c1e3b-be2c-404d-a472-d5d1e74573cd | GET | /health | 200 | 0.37 |
-| 2026-12-20T13:09:52+00:00 | 5b603162-072e-4022-8839-7ba86ff97e48 | POST | /predict_refund | 200 | 9.60 |
-| 2026-12-20T13:09:52+00:00 | 56777fee-4942-47e6-9163-7524bb424031 | POST | /predict_refund | 404 | 4.94 |
-| 2026-12-20T13:09:52+00:00 | a823787e-6e33-4cb5-ac5a-dc6c8eb04581 | POST | /classify_ticket | 200 | 1.80 |
-| 2026-12-20T13:09:55+00:00 | f9149c0b-5e9b-43d7-8d7f-4561604b6316 | POST | /search_policy | 200 | 3139.28 |
-| 2026-12-20T13:09:55+00:00 | d4b3f9cc-5cbb-4b62-9b9f-ed86bc1d5e73 | POST | /search_policy | 200 | 41.18 |
-| 2026-12-20T13:09:55+00:00 | 33e392d0-0b47-440a-9812-c4ad213c1d78 | POST | /predict_refund | 422 | 0.33 |
-| 2026-12-20T13:09:55+00:00 | 8627669c-eea7-4069-a1fd-47414a35dbad | POST | /search_policy | 422 | 0.27 |
-| 2026-12-20T13:09:58+00:00 | 9679ad04-95a2-4e93-97a5-7cd6c6b25a7a | POST | /chat | 200 | 2862.11 |
-| 2026-12-20T13:09:58+00:00 | a4ee545d-77e7-4a7a-9d45-cb5e9651525b | POST | /chat | 200 | 118.53 |
-| 2026-12-20T13:09:58+00:00 | 196f6645-2cbe-42db-9c47-aa8b741fa45f | DELETE | /sessions/api-test-4a398fd6b0d8 | 200 | 0.37 |
-| 2026-12-20T13:09:58+00:00 | c9c2a635-c7a7-48c2-95ee-b5aa9c6b377e | GET | /health | 200 | 0.31 |
-| 2026-12-20T13:12:48+00:00 | 9464b516-2b03-48cc-b104-2c3dfa8aa3e0 | GET | / | 200 | 0.42 |
-| 2026-12-20T13:12:48+00:00 | 2f123093-f125-4693-b099-780b45866810 | GET | /health | 200 | 0.35 |
-| 2026-12-20T13:12:48+00:00 | 89a0f75f-1015-4130-baa5-e69b39a8b224 | POST | /predict_refund | 200 | 10.18 |
-| 2026-12-20T13:12:48+00:00 | 68be64a6-0df2-4295-a2ce-194f47a01bcf | POST | /predict_refund | 404 | 5.51 |
-| 2026-12-20T13:12:48+00:00 | f8ce5d92-d1c4-41b6-aa1e-5708a3c855ee | POST | /classify_ticket | 200 | 1.96 |
-| 2026-12-20T13:12:51+00:00 | 8030a37e-10d6-4f78-bffb-d68523f4f513 | POST | /search_policy | 200 | 3189.85 |
-| 2026-12-20T13:12:51+00:00 | a6cb845a-7504-43ec-b77a-7f522b1e9b1e | POST | /search_policy | 200 | 37.73 |
-| 2026-12-20T13:12:51+00:00 | 92b6174d-901f-40bb-9acf-618b2d8c6d7e | POST | /predict_refund | 422 | 0.40 |
-| 2026-12-20T13:12:52+00:00 | 9fe926cb-89a0-4ddc-b362-d67499c9fe6c | POST | /search_policy | 422 | 0.29 |
-| 2026-12-20T13:12:54+00:00 | 19c3f328-0096-4111-ba51-ca32eafdc3d1 | POST | /chat | 200 | 2873.77 |
-| 2026-12-20T13:12:54+00:00 | d2037516-72cb-48f6-9a46-34903c23d945 | POST | /chat | 200 | 119.18 |
-| 2026-12-20T13:12:54+00:00 | 4d660792-3b6f-4c5f-b710-70b037541e62 | DELETE | /sessions/api-test-a655628c60ab | 200 | 0.38 |
-| 2026-12-20T13:12:54+00:00 | 882ad28b-ccce-41e5-b5b9-5e9c254e70d0 | GET | /health | 200 | 0.32 |
-| 2026-12-20T13:13:29+00:00 | b2f71965-bf60-4f56-a1ad-c470bb9826b9 | POST | /predict-risk | 200 | 9.17 |
-| 2026-12-20T13:13:29+00:00 | f4e8da66-ff2a-40bd-9227-84f00c131e7b | POST | /triage | 200 | 1.60 |
-| 2026-12-20T13:13:32+00:00 | 3450c196-f875-4e96-ba5e-b809a6a04255 | POST | /ask | 200 | 3032.57 |
-| 2026-12-20T13:13:34+00:00 | 9f6478a1-bdc8-42fc-8327-b597b48e540f | GET | / | 200 | 0.34 |
-| 2026-12-20T13:13:34+00:00 | 127e4feb-2a14-4936-a550-c4503a3f1865 | GET | /health | 200 | 0.36 |
-| 2026-12-20T13:13:34+00:00 | 7371b035-83b4-4a0c-b7d7-4b22fdddcb51 | POST | /predict_refund | 200 | 9.27 |
-| 2026-12-20T13:13:34+00:00 | 98c319a9-ff9e-4576-8946-093ef2119249 | POST | /predict_refund | 404 | 4.94 |
-| 2026-12-20T13:13:34+00:00 | 2a3bfed4-ce74-45af-85cf-b290d0001888 | POST | /classify_ticket | 200 | 1.78 |
-| 2026-12-20T13:13:37+00:00 | c655d3d5-d0db-482f-9f69-ac704a10a285 | POST | /search_policy | 200 | 3032.11 |
-| 2026-12-20T13:13:37+00:00 | 306fd83b-eb09-40f8-a60a-9f661aea54c4 | POST | /search_policy | 200 | 41.26 |
-| 2026-12-20T13:13:37+00:00 | 58dfa40e-b7d6-464c-9645-6e69fc37b87a | POST | /predict_refund | 422 | 0.34 |
-| 2026-12-20T13:13:37+00:00 | 3ab03456-b9bc-438e-80b9-4a843d31cbaf | POST | /search_policy | 422 | 0.28 |
-| 2026-12-20T13:13:40+00:00 | cd990696-97da-4fea-b879-54eaad19e655 | POST | /chat | 200 | 2917.28 |
-| 2026-12-20T13:13:40+00:00 | 399922ca-4055-4a2b-95c8-2df20f48f602 | POST | /chat | 200 | 118.90 |
-| 2026-12-20T13:13:40+00:00 | 7911d904-0247-4f0e-b247-af6826aaf0fd | DELETE | /sessions/api-test-2f066455c436 | 200 | 0.36 |
-| 2026-12-20T13:13:40+00:00 | a659ff0c-bef0-4a0b-9bf0-e35bdb93a21f | GET | /health | 200 | 0.32 |
-| 2026-12-20T13:31:25+00:00 | 19285477-2e87-49af-b683-afe378d5e42d | GET | / | 200 | 0.32 |
-| 2026-12-20T13:31:25+00:00 | 88d9a023-74f1-40f2-ada2-9a64138371f2 | GET | /health | 200 | 0.36 |
-| 2026-12-20T13:31:25+00:00 | 64c9b4ff-e5d3-4497-9ff9-d77b374cd448 | POST | /predict_refund | 200 | 15.25 |
-| 2026-12-20T13:31:25+00:00 | 4d04cc8e-487b-41da-af71-3bf66dfaddec | POST | /predict_refund | 404 | 5.01 |
-| 2026-12-20T13:31:25+00:00 | a4f3fc79-87bc-4c28-8696-a83eb11520fd | POST | /classify_ticket | 200 | 3.59 |
-| 2026-12-20T13:31:28+00:00 | 9c725f97-f1ec-48f3-b6d0-f055f2bef71f | POST | /search_policy | 200 | 3342.12 |
-| 2026-12-20T13:31:28+00:00 | c13d7e3d-da00-45f0-b447-abd20eac5265 | POST | /search_policy | 200 | 43.05 |
-| 2026-12-20T13:31:28+00:00 | ae9f6374-03a2-4c50-9d68-18eff6d3cc21 | POST | /predict_refund | 422 | 1.04 |
-| 2026-12-20T13:31:28+00:00 | d53ed332-1441-4d99-b503-b9268901e99b | POST | /search_policy | 422 | 0.31 |
-| 2026-12-20T13:31:31+00:00 | 0f5b9052-c6df-4f74-ac74-940ca03100b2 | POST | /chat | 200 | 2768.00 |
-| 2026-12-20T13:31:31+00:00 | 549a0e93-6501-4a35-8afa-a0ff81f60f04 | POST | /chat | 200 | 119.72 |
-| 2026-12-20T13:31:31+00:00 | 38fffbc1-2751-44f4-900e-2dcf977ff648 | DELETE | /sessions/api-test-58586ca12bd6 | 200 | 0.35 |
-| 2026-12-20T13:31:31+00:00 | 2d397f2d-e269-4dd0-9ca2-84aeac40784c | GET | /health | 200 | 0.31 |
-| 2026-12-20T13:35:22+00:00 | cfe61c06-474c-4eaf-87b1-8431907c337d | GET | / | 200 | 0.38 |
-| 2026-12-20T13:35:22+00:00 | af2ad207-2c89-463a-b5ce-305c6b0a4ae9 | GET | /health | 200 | 0.31 |
-| 2026-12-20T13:35:22+00:00 | ed48f275-ee28-405c-9e10-168fd4774d24 | POST | /predict_refund | 200 | 8.90 |
-| 2026-12-20T13:35:22+00:00 | c72ac227-556b-4492-a922-697ac81615ec | POST | /predict_refund | 404 | 4.89 |
-| 2026-12-20T13:35:22+00:00 | 0b09e4b3-9457-46fd-a262-691e38c65539 | POST | /classify_ticket | 200 | 1.81 |
-| 2026-12-20T13:35:25+00:00 | e38829e9-6f83-4d01-8abf-af76e160f0f5 | POST | /search_policy | 200 | 3138.50 |
-| 2026-12-20T13:35:25+00:00 | f49ced55-a050-4014-abfa-2f4b35b25da6 | POST | /search_policy | 200 | 41.55 |
-| 2026-12-20T13:35:25+00:00 | c4863d93-0034-44e6-9c0c-d17d472fede6 | POST | /predict_refund | 422 | 0.33 |
-| 2026-12-20T13:35:25+00:00 | d649229f-7e3f-4f90-b443-b657a94fcab6 | POST | /search_policy | 422 | 0.29 |
-| 2026-12-20T13:35:28+00:00 | be4e10db-a6ea-4730-9577-e8c83bd24447 | POST | /chat | 200 | 2708.21 |
-| 2026-12-20T13:35:28+00:00 | d17923b0-1425-4cd6-b0cf-feb54553ea7e | POST | /chat | 200 | 116.69 |
-| 2026-12-20T13:35:28+00:00 | 1fa130ae-636e-4c30-91b6-10b6ee8b9390 | DELETE | /sessions/api-test-4cf51aedcad9 | 200 | 0.35 |
-| 2026-12-20T13:35:28+00:00 | a36931b7-b305-40a7-9543-c089215b443b | GET | /health | 200 | 0.33 |
-| 2026-12-20T13:35:28+00:00 | 2a694589-834d-4da5-8791-4e08d2c14e5b | POST | /predict-risk | 200 | 10.65 |
-| 2026-12-20T13:35:28+00:00 | 701867f8-47a2-4c88-91fd-3757a9167099 | POST | /predict-risk | 422 | 0.33 |
-| 2026-12-20T13:35:28+00:00 | a287bd38-cf12-4e8d-9d23-b0d8ddcd8508 | POST | /predict-risk | 422 | 0.27 |
-| 2026-12-20T13:35:28+00:00 | 30ee4190-c097-4112-bc60-4dcc539b40c1 | POST | /triage | 200 | 0.90 |
-| 2026-12-20T13:35:28+00:00 | 6d276251-fab8-4b8a-a099-3f87a48131cd | POST | /triage | 422 | 0.26 |
-| 2026-12-20T13:35:28+00:00 | 60051f87-fb98-4e59-b4a0-440a7b9f0167 | POST | /ask | 200 | 17.20 |
-| 2026-12-20T13:35:28+00:00 | c73571d1-3ca4-47bc-be2d-b41a62acc858 | POST | /ask | 422 | 0.30 |
-| 2026-12-20T13:36:44+00:00 | 0fcf0442-7787-4cee-b423-2c0a61907769 | POST | /predict-risk | 200 | 9.84 |
-| 2026-12-20T13:36:44+00:00 | 47515aae-70d9-415e-810a-842e830ba463 | POST | /triage | 200 | 1.62 |
-| 2026-12-20T13:36:47+00:00 | 65906cb1-0ce0-40a4-b1c2-2a125e48f3c1 | POST | /ask | 200 | 3161.96 |
-| 2026-12-20T13:36:47+00:00 | 046c125a-091e-4d3d-b083-a63d46cca440 | POST | /predict-risk | 422 | 0.38 |
-| 2026-12-20T13:36:47+00:00 | f09a7596-c906-4a0e-8fc6-25743f9995b6 | POST | /predict-risk | 422 | 0.28 |
-| 2026-12-20T13:36:47+00:00 | 550ace6c-1604-456b-b203-aaa7ff7913e8 | POST | /triage | 422 | 0.61 |
-| 2026-12-20T13:36:47+00:00 | 3d98178e-8338-4710-b424-c413e00497f7 | POST | /ask | 422 | 0.24 |
-| 2026-12-20T13:36:48+00:00 | 7f5ef125-bbbb-4fb1-81f9-fa88d524cfa5 | POST | /predict-risk | 200 | 8.04 |
-| 2026-12-20T13:36:48+00:00 | 9932f4e7-fdfc-43c0-a178-4889458ca404 | POST | /predict-risk | 200 | 6.24 |
-| 2026-12-20T13:36:48+00:00 | e5abe51d-274b-4561-93ba-e85482abf0ec | POST | /predict-risk | 200 | 6.13 |
-| 2026-12-20T13:36:48+00:00 | 265ac21b-3866-41da-8986-605e1edec1f1 | POST | /predict-risk | 200 | 5.89 |
-| 2026-12-20T13:36:48+00:00 | 9558ea3f-5ed3-42a9-a1c4-c7fbac55c01a | POST | /predict-risk | 200 | 5.96 |
-| 2026-12-20T13:36:48+00:00 | fa8173b6-ff12-42c7-816e-bb5b52c2ff6c | POST | /predict-risk | 200 | 5.95 |
-| 2026-12-20T13:36:48+00:00 | 63dc87da-db34-485b-9012-7ce26aeefaae | POST | /predict-risk | 200 | 5.92 |
-| 2026-12-20T13:36:48+00:00 | b054ec7c-619f-406a-8a80-741e9dac555e | POST | /predict-risk | 200 | 5.73 |
-| 2026-12-20T13:36:48+00:00 | a6bf69b9-b4d8-4296-9f6c-117cfc221ddb | POST | /predict-risk | 200 | 5.72 |
-| 2026-12-20T13:36:48+00:00 | 4acc6f53-50b3-42d9-8b1f-16e8f579a615 | POST | /predict-risk | 200 | 6.01 |
-| 2026-12-20T13:36:48+00:00 | 56faf739-09c5-482f-a7c8-baab0213a1a5 | POST | /predict-risk | 200 | 5.97 |
-| 2026-12-20T13:36:48+00:00 | 176a5a5a-0944-4791-a6b7-df7f4b701197 | POST | /predict-risk | 200 | 5.88 |
-| 2026-12-20T13:36:48+00:00 | 18bee52d-d07a-4c0d-83cf-759407d542f5 | POST | /predict-risk | 200 | 6.01 |
-| 2026-12-20T13:36:48+00:00 | 29d30787-a36d-4237-bff1-75a7724c0dbe | POST | /predict-risk | 200 | 5.85 |
-| 2026-12-20T13:36:48+00:00 | 261abcb9-c1d2-4725-b844-3d2ca93185c8 | POST | /predict-risk | 200 | 5.70 |
-| 2026-12-20T13:36:48+00:00 | 14b8c987-527d-4c41-bf35-0525b0a7f6f6 | POST | /predict-risk | 200 | 6.07 |
-| 2026-12-20T13:36:48+00:00 | 0f12120e-72d6-4a02-ad58-6db5e9aa1ad8 | POST | /predict-risk | 200 | 6.01 |
-| 2026-12-20T13:36:48+00:00 | 57911bd9-7aa9-4e2e-aaad-2c7ea3a710fe | POST | /predict-risk | 200 | 5.82 |
-| 2026-12-20T13:36:48+00:00 | 2b066e46-09c5-4a80-98a5-c9450331e6e5 | POST | /predict-risk | 200 | 5.95 |
-| 2026-12-20T13:36:48+00:00 | 0784a145-9016-4976-b7c7-0250be762c99 | POST | /predict-risk | 200 | 5.61 |
-| 2026-12-20T14:43:31+00:00 | ad375edb-721c-4c5e-95f3-cdbb215292ad | GET | / | 200 | 0.69 |
-| 2026-12-20T14:43:31+00:00 | 8572f859-10f4-4f54-b5a0-8d6d8db4b9de | GET | /health | 200 | 0.56 |
-| 2026-12-20T14:43:31+00:00 | 4b12ffb0-aac2-4972-84ec-41e902152a96 | POST | /predict_refund | 200 | 26.30 |
-| 2026-12-20T14:43:31+00:00 | 21dd2e29-dab4-4380-944e-00dbe76810eb | POST | /predict_refund | 404 | 10.11 |
-| 2026-12-20T14:43:31+00:00 | 684782b8-a228-47b3-b843-cac992152cf1 | POST | /classify_ticket | 200 | 5.64 |
-| 2026-12-20T14:43:35+00:00 | a7516be3-9457-4219-af94-801a11ca3a55 | POST | /search_policy | 200 | 3958.70 |
-| 2026-12-20T14:43:35+00:00 | 08b2fac2-e465-4306-b738-2281646530fc | POST | /search_policy | 200 | 82.81 |
-| 2026-12-20T14:43:35+00:00 | bca3a3b3-e98a-467f-92a8-17a9414a449e | POST | /predict_refund | 422 | 1.13 |
-| 2026-12-20T14:43:35+00:00 | 010f3ca2-a766-42d4-90c2-e0e45caea94a | POST | /search_policy | 422 | 0.51 |
-| 2026-12-20T14:43:38+00:00 | e8bdbc71-5617-4fef-9f60-e3ceea28f44d | POST | /chat | 200 | 2505.71 |
-| 2026-12-20T14:43:38+00:00 | b553469c-8a96-4d06-92ee-bd8a825246b0 | POST | /chat | 200 | 139.08 |
-| 2026-12-20T14:43:38+00:00 | 22096667-83e6-417b-b703-b305b89f5402 | DELETE | /sessions/api-test-dea2567e95e7 | 200 | 0.63 |
-| 2026-12-20T14:43:38+00:00 | a6727534-a011-4d71-ab02-f5181bd0991e | GET | /health | 200 | 0.61 |
-| 2026-12-20T14:43:38+00:00 | d899a778-cccf-4f45-b566-060bc10a5f51 | POST | /predict-risk | 200 | 32.28 |
-| 2026-12-20T14:43:38+00:00 | 348269c8-653b-4fca-a773-393277d22577 | POST | /predict-risk | 422 | 0.64 |
-| 2026-12-20T14:43:38+00:00 | 7fe55afb-c244-45bd-99b9-bb0035e93fbb | POST | /predict-risk | 422 | 0.52 |
-| 2026-12-20T14:43:38+00:00 | 9f06dfb6-8c2e-42c6-97bc-aadc2f413218 | POST | /triage | 200 | 2.10 |
-| 2026-12-20T14:43:38+00:00 | 8306e25f-e921-40f9-b51b-185fe1aecf8a | POST | /triage | 422 | 0.46 |
-| 2026-12-20T14:43:38+00:00 | 2ae476b7-bced-45f6-9748-7bb6c75dd34f | POST | /ask | 200 | 22.42 |
-| 2026-12-20T14:43:38+00:00 | 6135abdc-b903-469f-aaa2-2e72be9c9d80 | POST | /ask | 422 | 0.60 |
-| 2026-12-20T14:44:04+00:00 | c5b1aa6e-cc07-4e4c-9213-e466ce21fbf2 | GET | / | 200 | 0.72 |
-| 2026-12-20T14:44:04+00:00 | 9dea2603-62a8-45ee-bf31-484c9d81448b | GET | /health | 200 | 0.60 |
-| 2026-12-20T14:44:04+00:00 | 2429437e-a310-4b05-98c1-bb9279bd745c | POST | /predict_refund | 200 | 25.66 |
-| 2026-12-20T14:44:04+00:00 | b61e1218-05b1-48ea-b83a-9f31dd48ae47 | POST | /predict_refund | 404 | 9.73 |
-| 2026-12-20T14:44:04+00:00 | d003594f-f171-4863-857d-794f53b0c705 | POST | /classify_ticket | 200 | 3.58 |
-| 2026-12-20T14:44:08+00:00 | 1c771e6a-749e-40a2-9be6-c9e296f4d168 | POST | /search_policy | 200 | 3635.24 |
-| 2026-12-20T14:44:08+00:00 | 5b3d455a-5cef-4111-872f-2727e73d5b28 | POST | /search_policy | 200 | 89.08 |
-| 2026-12-20T14:44:08+00:00 | faf64b0e-e086-4402-abd6-fb7d8b356f05 | POST | /predict_refund | 422 | 0.68 |
-| 2026-12-20T14:44:08+00:00 | 3d733237-4dbf-4c95-8e7f-b30df7ea26f1 | POST | /search_policy | 422 | 0.56 |
-| 2026-12-20T14:44:11+00:00 | 452345eb-2788-49ed-a3a8-0bba104c4718 | POST | /chat | 200 | 2934.50 |
-| 2026-12-20T14:44:11+00:00 | 5cb86c9c-a1de-4f8d-b551-36ab220b8eb9 | POST | /chat | 200 | 143.51 |
-| 2026-12-20T14:44:11+00:00 | 4f26c3f2-3f77-4aff-bdbf-c27fc767ea5f | DELETE | /sessions/api-test-5a7c10985b8e | 200 | 0.67 |
-| 2026-12-20T14:44:11+00:00 | 8019e558-41ef-498b-b870-65248dfd8c4d | GET | /health | 200 | 0.60 |
-| 2026-12-20T14:44:11+00:00 | 83cab53d-1b40-4942-8249-8186430063a4 | POST | /predict-risk | 200 | 27.00 |
-| 2026-12-20T14:44:11+00:00 | ef83512c-5a4f-47a3-b2e1-3a0a659ac37f | POST | /predict-risk | 422 | 0.62 |
-| 2026-12-20T14:44:11+00:00 | 900f38c1-f353-4985-9e93-760bc0106a54 | POST | /predict-risk | 422 | 0.52 |
-| 2026-12-20T14:44:11+00:00 | 93495986-e4fa-4c41-ad3f-94aea52bbf8f | POST | /triage | 200 | 2.13 |
-| 2026-12-20T14:44:11+00:00 | 98c8c61e-ee33-4dd5-9850-bff623c6d9a9 | POST | /triage | 422 | 0.47 |
-| 2026-12-20T14:44:11+00:00 | a2025924-9670-433a-9409-064b3a9ea808 | POST | /ask | 200 | 21.04 |
-| 2026-12-20T14:44:11+00:00 | b9213f83-9cea-4518-9770-1bdf3f6a96f4 | POST | /ask | 422 | 0.55 |
-| 2026-12-20T14:45:55+00:00 | 184b080e-adad-434c-b7dd-7aa972fe0765 | POST | /predict-risk | 200 | 25.97 |
-| 2026-12-20T14:51:49+00:00 | be83dcff-1435-4942-b674-e24f15474181 | POST | /predict-risk | 200 | 28.67 |
-| 2026-12-20T14:51:58+00:00 | ccfcb44c-dc6f-423a-98ab-3b43541a5679 | POST | /triage | 200 | 4.98 |
-| 2026-12-20T14:52:07+00:00 | 0d04e842-e6bf-4a84-a3e8-50dd4543fa2b | POST | /chat | 200 | 3502.76 |
-| 2026-12-20T14:52:16+00:00 | 69350588-7e4d-4f84-af69-d5a7ac0e8250 | GET | / | 200 | 0.71 |
-| 2026-12-20T14:52:16+00:00 | 5e6cf765-9c83-46f8-bc2b-de3e7d49b4d6 | GET | /health | 200 | 0.61 |
-| 2026-12-20T14:52:16+00:00 | 1268f235-0a7b-418f-b6c1-dc0d34ea142e | POST | /predict_refund | 200 | 26.81 |
-| 2026-12-20T14:52:16+00:00 | c2aadd2f-fb2e-4c33-96c0-e42f4950e06f | POST | /predict_refund | 404 | 10.15 |
-| 2026-12-20T14:52:16+00:00 | ae858ed8-3a64-462a-9bd4-67db236003ff | POST | /classify_ticket | 200 | 3.97 |
-| 2026-12-20T14:52:20+00:00 | 4627723c-d8b7-47a4-9907-ad0acd627849 | POST | /search_policy | 200 | 3931.23 |
-| 2026-12-20T14:52:20+00:00 | 90db2b8f-27a1-4b15-905b-c3b6a3763051 | POST | /search_policy | 200 | 85.50 |
-| 2026-12-20T14:52:20+00:00 | cf9e5bbf-fb2e-487e-967b-a4309a6ce2e6 | POST | /predict_refund | 422 | 1.15 |
-| 2026-12-20T14:52:20+00:00 | baa10fa1-229d-4fb1-9c60-8be763de8c5f | POST | /search_policy | 422 | 0.53 |
-| 2026-12-20T14:52:23+00:00 | 54d337aa-9fe0-4d98-90f6-dff156678f23 | POST | /chat | 200 | 2672.46 |
-| 2026-12-20T14:52:23+00:00 | fc938b1b-142d-494e-8f82-d04c7402c74b | POST | /chat | 200 | 153.05 |
-| 2026-12-20T14:52:23+00:00 | 43854ac8-ad97-41b6-b3cb-84f5d5aa417e | DELETE | /sessions/api-test-e1002da786db | 200 | 0.69 |
-| 2026-12-20T14:52:23+00:00 | 20ca2062-866b-43f1-af3d-fcf74570245c | GET | /health | 200 | 0.69 |
-| 2026-12-20T14:52:23+00:00 | 9f38b3b8-fae5-4617-9751-b07dd88968a7 | POST | /predict-risk | 200 | 26.70 |
-| 2026-12-20T14:52:23+00:00 | 68fe3452-135a-4ab8-9f90-f0990e8c74b9 | POST | /predict-risk | 422 | 0.66 |
-| 2026-12-20T14:52:23+00:00 | 985bd27b-df8a-46dc-8fe1-779c4cdb9715 | POST | /predict-risk | 422 | 0.54 |
-| 2026-12-20T14:52:23+00:00 | 6ad1add2-f44f-4d48-b370-9a9149f36ae4 | POST | /triage | 200 | 2.37 |
-| 2026-12-20T14:52:23+00:00 | 544d823c-8e48-4d80-afe9-64b584ae1bf9 | POST | /triage | 422 | 0.47 |
-| 2026-12-20T14:52:23+00:00 | 778155c0-3b3b-422e-b4a8-648fb29601f6 | POST | /ask | 200 | 26.27 |
-| 2026-12-20T14:52:23+00:00 | 2f154001-921f-4cb0-96d6-936382322716 | POST | /ask | 422 | 0.67 |
-| 2026-12-20T14:55:32+00:00 | 4aeb0fd7-a895-42b2-a3fe-3f1a8ed6749a | GET | /favicon.ico | 404 | 0.56 |
-| 2026-12-20T14:58:34+00:00 | f04880b6-ec09-4f4c-a9df-0d30e4ed7d78 | GET | / | 200 | 0.68 |
-| 2026-12-20T14:58:34+00:00 | 1c66261c-0d70-4740-97d5-45949cfd7ab4 | GET | /health | 200 | 0.63 |
-| 2026-12-20T14:58:34+00:00 | 05f3e24a-bb03-40c3-8a67-2a43ad9932b4 | POST | /predict_refund | 200 | 25.54 |
-| 2026-12-20T14:58:34+00:00 | d3bcaf3a-07d3-47b6-b85d-1fb6eb0b836b | POST | /predict_refund | 404 | 9.83 |
-| 2026-12-20T14:58:34+00:00 | c4581fe9-1a9a-48bb-85cb-3c9a565a6ad7 | POST | /classify_ticket | 200 | 3.69 |
-| 2026-12-20T14:58:38+00:00 | f9c9378e-cd2d-4828-9b02-c0d547582ab9 | POST | /search_policy | 200 | 3675.66 |
-| 2026-12-20T14:58:38+00:00 | b1444bce-c645-4224-a143-68eb53b8aae6 | POST | /search_policy | 200 | 84.43 |
-| 2026-12-20T14:58:38+00:00 | 1ab5ef07-f86f-429a-b6f4-646c76816e90 | POST | /predict_refund | 422 | 0.63 |
-| 2026-12-20T14:58:38+00:00 | cccfc8b9-2937-4327-81cc-92249627a969 | POST | /search_policy | 422 | 0.49 |
-| 2026-12-20T14:58:40+00:00 | 9cab24a8-5522-4c6b-8ecc-d4867f1f692e | POST | /chat | 200 | 2477.34 |
-| 2026-12-20T14:58:41+00:00 | bb69a9ea-3116-45c5-bb84-2dddb38dacbc | POST | /chat | 200 | 140.11 |
-| 2026-12-20T14:58:41+00:00 | ef89aab3-5ec9-4106-aca1-3f649791a809 | DELETE | /sessions/api-test-67e3c5061e02 | 200 | 0.59 |
-| 2026-12-20T14:58:41+00:00 | 79a2f5c8-f34c-4efb-9689-4f6d5d875ced | GET | /health | 200 | 0.54 |
-| 2026-12-20T14:58:41+00:00 | 48d22992-173e-454e-bd12-02ea36dcab91 | POST | /predict-risk | 200 | 27.17 |
-| 2026-12-20T14:58:41+00:00 | 138e3368-b705-47d1-a5f9-40ef1cdba872 | POST | /predict-risk | 422 | 0.72 |
-| 2026-12-20T14:58:41+00:00 | 355728e6-5869-4226-a38b-13f13bcaeccc | POST | /predict-risk | 422 | 0.53 |
-| 2026-12-20T14:58:41+00:00 | 8b01e1bb-2084-4953-854b-557fcd8dc652 | POST | /triage | 200 | 2.23 |
-| 2026-12-20T14:58:41+00:00 | 3e7fb160-c712-4d10-9af5-23066533c422 | POST | /triage | 422 | 0.54 |
-| 2026-12-20T14:58:41+00:00 | dc2f518e-a197-40f8-954c-43a94822ae0b | POST | /ask | 200 | 21.54 |
-| 2026-12-20T14:58:41+00:00 | 7bfec288-e406-4108-9efa-7e45e4821e68 | POST | /ask | 422 | 0.57 |
-| 2026-12-20T15:21:16+00:00 | e78585fa-4ddb-4863-ac93-6797d0dcb88a | GET | / | 200 | 0.72 |
-| 2026-12-20T15:21:16+00:00 | 4ee936e6-8659-412c-98ec-2e80f4427201 | GET | /health | 200 | 0.57 |
-| 2026-12-20T15:21:16+00:00 | ed2adf49-bb80-4c7e-99f0-3e24bcdc6af4 | POST | /predict_refund | 200 | 26.03 |
-| 2026-12-20T15:21:16+00:00 | b7d2563c-8f74-4626-a3d7-4657565c0b7c | POST | /predict_refund | 404 | 10.69 |
-| 2026-12-20T15:21:16+00:00 | 082f0618-0b54-4b69-bda3-33d7b4d52de9 | POST | /classify_ticket | 200 | 4.46 |
-| 2026-12-20T15:21:21+00:00 | bfc691ab-77ba-4655-950d-fb164ed56d3b | POST | /search_policy | 200 | 4234.41 |
-| 2026-12-20T15:21:21+00:00 | 82a39e46-9a85-46bc-997c-10a18a28788c | POST | /search_policy | 200 | 90.52 |
-| 2026-12-20T15:21:21+00:00 | f2bd45af-854e-4fcf-a5a2-c9432e092076 | POST | /predict_refund | 422 | 0.67 |
-| 2026-12-20T15:21:21+00:00 | befe7727-674a-4fa0-8b89-9b38fb4c0b2c | POST | /search_policy | 422 | 0.55 |
-| 2026-12-20T15:21:23+00:00 | 399b5acd-617b-407c-8246-583c9e620433 | POST | /chat | 200 | 2523.81 |
-| 2026-12-20T15:21:23+00:00 | 398e5f78-3815-4d0e-b0a4-1d62800ddb86 | POST | /chat | 200 | 156.31 |
-| 2026-12-20T15:21:23+00:00 | 81ed1881-6836-4b83-b4a9-3c0dad3ed95a | DELETE | /sessions/api-test-f331b8094f11 | 200 | 0.62 |
-| 2026-12-20T15:21:23+00:00 | c545ce9e-900a-4549-8d4c-3dc5803109af | GET | /health | 200 | 0.58 |
-| 2026-12-20T15:21:23+00:00 | bf122fb6-8ef7-4920-9fb5-9aab7307c55e | POST | /predict-risk | 200 | 26.13 |
-| 2026-12-20T15:21:23+00:00 | b4992947-7a49-4fe4-957a-218c002c1f95 | POST | /predict-risk | 422 | 0.60 |
-| 2026-12-20T15:21:23+00:00 | 261dde77-b749-4df7-bbc6-7e6332219e42 | POST | /predict-risk | 422 | 0.55 |
-| 2026-12-20T15:21:23+00:00 | 467bae4a-a0bb-4eb2-88b2-6324e3982e47 | POST | /triage | 200 | 2.20 |
-| 2026-12-20T15:21:23+00:00 | 2d4fc3ff-81b0-47df-9441-e88ec141afdb | POST | /triage | 422 | 0.48 |
-| 2026-12-20T15:21:23+00:00 | 99ff8950-e610-4820-a01a-07fd2732d252 | POST | /ask | 200 | 26.61 |
-| 2026-12-20T15:21:23+00:00 | d08c137c-247a-41c8-9f81-a68ed8549481 | POST | /ask | 422 | 0.71 |
-| 2026-12-20T15:33:18+00:00 | 1bb4f6a7-84c9-4864-b581-3e742f113bdc | GET | / | 200 | 0.74 |
-| 2026-12-20T15:33:18+00:00 | 99870059-56fd-4385-9638-bc90da90c956 | GET | /health | 200 | 0.67 |
-| 2026-12-20T15:33:18+00:00 | d8b04221-ec70-4ab7-91b6-1d635a1eef10 | POST | /predict_refund | 200 | 26.97 |
-| 2026-12-20T15:33:18+00:00 | d1c1bcda-56fc-4e4d-8151-2e255b2f0462 | POST | /predict_refund | 404 | 10.20 |
-| 2026-12-20T15:33:18+00:00 | 4d241e77-3cc2-4aca-9f77-d6aaa3bcf958 | POST | /classify_ticket | 200 | 4.15 |
-| 2026-12-20T15:33:22+00:00 | d2de4d21-9029-4b5a-972d-8e3fcdb1019d | POST | /search_policy | 200 | 4025.30 |
-| 2026-12-20T15:33:22+00:00 | 850278a8-a0b1-4f89-ad58-787c59a28c3c | POST | /search_policy | 200 | 85.07 |
-| 2026-12-20T15:33:22+00:00 | b40c1f41-a5ca-4829-a25d-ccdaec5aea39 | POST | /predict_refund | 422 | 0.64 |
-| 2026-12-20T15:33:22+00:00 | a923f104-2f65-4410-bba7-5a9df4363505 | POST | /search_policy | 422 | 0.53 |
-| 2026-12-20T15:33:25+00:00 | a4a6c66f-52e3-4984-8151-d896fa628494 | POST | /chat | 200 | 3029.79 |
-| 2026-12-20T15:33:25+00:00 | 292a39fc-9dbe-4697-a45c-56b144414c19 | POST | /chat | 200 | 153.31 |
-| 2026-12-20T15:33:25+00:00 | dacd67ed-41af-43f6-9f8c-84c9961143fc | DELETE | /sessions/api-test-f5db8f76f9e7 | 200 | 0.65 |
-| 2026-12-20T15:33:25+00:00 | 69eb2271-ee7f-4951-aa34-9b2e2d40bb8e | GET | /health | 200 | 0.59 |
-| 2026-12-20T15:33:25+00:00 | 0078a5d0-c643-489f-86d4-4f0c0b4dfb90 | POST | /predict-risk | 200 | 26.56 |
-| 2026-12-20T15:33:25+00:00 | a5fcf101-af4f-4ffb-9591-5d65d43baad7 | POST | /predict-risk | 422 | 0.68 |
-| 2026-12-20T15:33:25+00:00 | 567ff623-5005-43af-917a-58b34bf7df91 | POST | /predict-risk | 422 | 0.49 |
-| 2026-12-20T15:33:25+00:00 | fc5bf2aa-d27b-4583-b1a8-93aa981fc121 | POST | /triage | 200 | 2.41 |
-| 2026-12-20T15:33:25+00:00 | 59c7fa94-33e6-4097-b3ef-7ae1e8625e51 | POST | /triage | 422 | 0.48 |
-| 2026-12-20T15:33:25+00:00 | 15edcb01-7ca2-473d-835d-3c27c5462ab6 | POST | /ask | 200 | 23.64 |
-| 2026-12-20T15:33:25+00:00 | c86e2818-cffd-47de-bacb-b11a80c550aa | POST | /ask | 422 | 0.56 |
+The server was started locally in a separate terminal using:
+
+\`\`\`bash
+uvicorn app:app --host 127.0.0.1 --port 8000
+\`\`\`
+
+The following request/response pairs and durations were captured by \`src/capture_api_evidence.py\` against the running localhost server. Request bodies are shown here for the assignment; the application request log continues to store metadata only.
+
+## /predict-risk
+
+### Request 1 - HTTP 200 - 41.06 ms
+
+**Request JSON**
+
+\`\`\`json
+{
+  "order_id": "ORD001627",
+  "customer_id": "C0878",
+  "order_date": "2026-03-16",
+  "order_hour": 22,
+  "city": "Mumbai",
+  "city_tier": "Metro",
+  "cuisine_category": "Biryani",
+  "membership_level": "Silver",
+  "payment_mode": "UPI",
+  "weather": "Clear",
+  "items_count": 4,
+  "order_value_inr": 864,
+  "delivery_distance_km": 3.0,
+  "promised_eta_min": 33,
+  "actual_delivery_min": 57,
+  "restaurant_rating": 3.4,
+  "customer_age": 29.0,
+  "customer_tenure_days": 654,
+  "orders_last_90d": 4,
+  "avg_order_value_inr": 766,
+  "is_high_value_order": true
+}
+\`\`\`
+
+**Response JSON**
+
+\`\`\`json
+{
+  "status": "success",
+  "prediction": {
+    "refund_risk_probability": 0.746194,
+    "risk_level": "HIGH",
+    "high_risk": true,
+    "decision_threshold": 0.5,
+    "model_version": "v2",
+    "model_name": "XGBoost Tuned",
+    "order_id": "ORD001627"
+  }
+}
+\`\`\`
+
+### Request 2 - HTTP 200 - 28.15 ms
+
+**Request JSON**
+
+\`\`\`json
+{
+  "order_id": "ORD001259",
+  "customer_id": "C0788",
+  "order_date": "2026-06-17",
+  "order_hour": 14,
+  "city": "Jaipur",
+  "city_tier": "Tier-2",
+  "cuisine_category": "North Indian",
+  "membership_level": "Gold",
+  "payment_mode": "UPI",
+  "weather": "Clear",
+  "items_count": 4,
+  "order_value_inr": 276,
+  "delivery_distance_km": 6.5,
+  "promised_eta_min": 44,
+  "actual_delivery_min": 55,
+  "restaurant_rating": 4.1,
+  "customer_age": 21.0,
+  "customer_tenure_days": 633,
+  "orders_last_90d": 21,
+  "avg_order_value_inr": 337,
+  "is_high_value_order": false
+}
+\`\`\`
+
+**Response JSON**
+
+\`\`\`json
+{
+  "status": "success",
+  "prediction": {
+    "refund_risk_probability": 0.289579,
+    "risk_level": "NORMAL",
+    "high_risk": false,
+    "decision_threshold": 0.5,
+    "model_version": "v2",
+    "model_name": "XGBoost Tuned",
+    "order_id": "ORD001259"
+  }
+}
+\`\`\`
+
+### Request 3 - HTTP 422 - 2.03 ms
+
+**Request JSON**
+
+\`\`\`json
+{
+  "order_id": "ORD001627",
+  "order_date": "2026-03-16",
+  "order_hour": 22,
+  "city": "Mumbai",
+  "city_tier": "Metro",
+  "cuisine_category": "Biryani",
+  "membership_level": "Silver",
+  "payment_mode": "UPI",
+  "weather": "Clear",
+  "items_count": 4,
+  "order_value_inr": 864,
+  "delivery_distance_km": 3.0,
+  "promised_eta_min": 33,
+  "actual_delivery_min": 57,
+  "restaurant_rating": 3.4,
+  "customer_age": 29.0,
+  "customer_tenure_days": 654,
+  "orders_last_90d": 4,
+  "avg_order_value_inr": 766,
+  "is_high_value_order": true
+}
+\`\`\`
+
+**Response JSON**
+
+\`\`\`json
+{
+  "detail": [
+    {
+      "type": "missing",
+      "loc": [
+        "body",
+        "customer_id"
+      ],
+      "msg": "Field required",
+      "input": {
+        "order_id": "ORD001627",
+        "order_date": "2026-03-16",
+        "order_hour": 22,
+        "city": "Mumbai",
+        "city_tier": "Metro",
+        "cuisine_category": "Biryani",
+        "membership_level": "Silver",
+        "payment_mode": "UPI",
+        "weather": "Clear",
+        "items_count": 4,
+        "order_value_inr": 864,
+        "delivery_distance_km": 3.0,
+        "promised_eta_min": 33,
+        "actual_delivery_min": 57,
+        "restaurant_rating": 3.4,
+        "customer_age": 29.0,
+        "customer_tenure_days": 654,
+        "orders_last_90d": 4,
+        "avg_order_value_inr": 766,
+        "is_high_value_order": true
+      }
+    }
+  ]
+}
+\`\`\`
+
+## /triage
+
+### Request 1 - HTTP 200 - 5.46 ms
+
+**Request JSON**
+
+\`\`\`json
+{
+  "ticket_text": "My refund has not arrived after seven days."
+}
+\`\`\`
+
+**Response JSON**
+
+\`\`\`json
+{
+  "status": "success",
+  "classification": {
+    "category": "refund_status",
+    "confidence": 0.894,
+    "probabilities": {
+      "app_or_account": 0.0215,
+      "food_quality": 0.0171,
+      "late_delivery": 0.0516,
+      "payment_failure": 0.0096,
+      "refund_status": 0.894,
+      "wrong_or_missing_item": 0.0062
+    }
+  }
+}
+\`\`\`
+
+### Request 2 - HTTP 200 - 2.74 ms
+
+**Request JSON**
+
+\`\`\`json
+{
+  "ticket_text": "The app freezes whenever I open the cart."
+}
+\`\`\`
+
+**Response JSON**
+
+\`\`\`json
+{
+  "status": "success",
+  "classification": {
+    "category": "app_or_account",
+    "confidence": 0.9691,
+    "probabilities": {
+      "app_or_account": 0.9691,
+      "food_quality": 0.0139,
+      "late_delivery": 0.0028,
+      "payment_failure": 0.0023,
+      "refund_status": 0.0046,
+      "wrong_or_missing_item": 0.0072
+    }
+  }
+}
+\`\`\`
+
+### Request 3 - HTTP 422 - 1.78 ms
+
+**Request JSON**
+
+\`\`\`json
+{
+  "ticket_text": "   "
+}
+\`\`\`
+
+**Response JSON**
+
+\`\`\`json
+{
+  "detail": [
+    {
+      "type": "value_error",
+      "loc": [
+        "body",
+        "ticket_text"
+      ],
+      "msg": "Value error, ticket_text cannot be blank.",
+      "input": "   ",
+      "ctx": {
+        "error": {}
+      }
+    }
+  ]
+}
+\`\`\`
+
+## /ask
+
+### Request 1 - HTTP 200 - 1343.51 ms
+
+**Request JSON**
+
+\`\`\`json
+{
+  "message": "How long does a UPI refund take after approval?",
+  "session_id": "evidence-upi"
+}
+\`\`\`
+
+**Response JSON**
+
+\`\`\`json
+{
+  "status": "success",
+  "session_id": "evidence-upi",
+  "answer": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
+  "trace": [
+    {
+      "thought": "Identify the customer's request and any known order context.",
+      "action": "PERCEIVE",
+      "action_input": {
+        "message": "How long does a UPI refund take after approval?"
+      },
+      "observation": {
+        "order_id": null,
+        "order_reference": false,
+        "delay_intent": false,
+        "risk_intent": false,
+        "ticket_category": "refund_status",
+        "malformed_order_id": false,
+        "extracted_facts": {}
+      }
+    },
+    {
+      "thought": "Choose the smallest relevant tool plan for this request.",
+      "action": "REASON",
+      "action_input": {
+        "message": "How long does a UPI refund take after approval?",
+        "order_id": null
+      },
+      "observation": {
+        "plan": [
+          {
+            "tool": "search_policy",
+            "input": {
+              "query": "How long does a UPI refund take after approval?"
+            }
+          }
+        ],
+        "explanation": "Selected tools according to the customer request."
+      }
+    },
+    {
+      "thought": "Execute search_policy to obtain relevant customer-care information.",
+      "action": "search_policy",
+      "action_input": {
+        "query": "How long does a UPI refund take after approval?"
+      },
+      "observation": {
+        "status": "success",
+        "tool": "search_policy",
+        "data": {
+          "query": "How long does a UPI refund take after approval?",
+          "answer": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
+          "top1_score": 0.65224,
+          "sufficient": true,
+          "policy_reference": "P02"
+        }
+      }
+    },
+    {
+      "thought": "Review the tool observations and provide a grounded response.",
+      "action": "OBSERVE",
+      "action_input": {
+        "tool_names": [
+          "search_policy"
+        ]
+      },
+      "observation": {
+        "response": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]"
+      }
+    }
+  ]
+}
+\`\`\`
+
+### Request 2 - HTTP 200 - 56.28 ms
+
+**Request JSON**
+
+\`\`\`json
+{
+  "message": "Can I use two promo codes?",
+  "session_id": "evidence-promo"
+}
+\`\`\`
+
+**Response JSON**
+
+\`\`\`json
+{
+  "status": "success",
+  "session_id": "evidence-promo",
+  "answer": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
+  "trace": [
+    {
+      "thought": "Identify the customer's request and any known order context.",
+      "action": "PERCEIVE",
+      "action_input": {
+        "message": "Can I use two promo codes?"
+      },
+      "observation": {
+        "order_id": null,
+        "order_reference": false,
+        "delay_intent": false,
+        "risk_intent": false,
+        "ticket_category": "app_or_account",
+        "malformed_order_id": false,
+        "extracted_facts": {}
+      }
+    },
+    {
+      "thought": "Choose the smallest relevant tool plan for this request.",
+      "action": "REASON",
+      "action_input": {
+        "message": "Can I use two promo codes?",
+        "order_id": null
+      },
+      "observation": {
+        "plan": [
+          {
+            "tool": "search_policy",
+            "input": {
+              "query": "Can I use two promo codes?"
+            }
+          }
+        ],
+        "explanation": "Selected tools according to the customer request."
+      }
+    },
+    {
+      "thought": "Execute search_policy to obtain relevant customer-care information.",
+      "action": "search_policy",
+      "action_input": {
+        "query": "Can I use two promo codes?"
+      },
+      "observation": {
+        "status": "success",
+        "tool": "search_policy",
+        "data": {
+          "query": "Can I use two promo codes?",
+          "answer": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
+          "top1_score": 0.660147,
+          "sufficient": true,
+          "policy_reference": "P08"
+        }
+      }
+    },
+    {
+      "thought": "Review the tool observations and provide a grounded response.",
+      "action": "OBSERVE",
+      "action_input": {
+        "tool_names": [
+          "search_policy"
+        ]
+      },
+      "observation": {
+        "response": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]"
+      }
+    }
+  ]
+}
+\`\`\`
+
+### Request 3 - HTTP 422 - 2.29 ms
+
+**Request JSON**
+
+\`\`\`json
+{
+  "message": "   ",
+  "session_id": "evidence-invalid"
+}
+\`\`\`
+
+**Response JSON**
+
+\`\`\`json
+{
+  "detail": [
+    {
+      "type": "value_error",
+      "loc": [
+        "body",
+        "message"
+      ],
+      "msg": "Value error, message cannot be blank.",
+      "input": "   ",
+      "ctx": {
+        "error": {}
+      }
+    }
+  ]
+}
+\`\`\`
+
+## Batch versus real-time prediction
+
+| Mode | Calls / records | Total or average time (ms) | Per-order time (ms) |
+|---|---:|---:|---:|
+| Real-time predict_one | 100 calls | 26.034 average | 26.034 average |
+| Batch predict_batch | 4000 orders | 102755.496 total | 25.689 |
+
+The batch inference function checks the first 20 in-memory probabilities against independent predict_one calls with an absolute tolerance of 1e-9 before it writes the output CSV.
+
+Use batch mode for scheduled proactive scans, nightly prioritisation and bulk reconciliation because throughput matters more than interactive latency. Use predict_one for a live care conversation or a single incoming order because the result is needed immediately and only one record is evaluated.
+
+Batch output: \`data/processed/batch_predictions_4000.csv\`.

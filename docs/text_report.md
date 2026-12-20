@@ -28,22 +28,22 @@ The implementation uses Porter stemming; it does not claim to perform lemmatizat
 ## 3. Bag of Words
 
 - Vectorizer: scikit-learn `CountVectorizer`.
-- Training matrix: (720, 173)
-- Testing matrix: (180, 173)
-- Vocabulary size: 173
-- Training matrix density: 3.937861%
-- Training matrix sparsity: 96.062139%
+- Training matrix: (720, 170)
+- Testing matrix: (180, 170)
+- Vocabulary size: 170
+- Training matrix density: 3.859477%
+- Training matrix sparsity: 96.140523%
 
 BoW represents each document using token occurrence counts.
 
 ## 4. TF-IDF and manual verification
 
 - Vectorizer: scikit-learn `TfidfVectorizer`.
-- Training matrix: (720, 173)
-- Testing matrix: (180, 173)
-- Vocabulary size: 173
-- Training matrix density: 3.937861%
-- Training matrix sparsity: 96.062139%
+- Training matrix: (720, 170)
+- Testing matrix: (180, 170)
+- Vocabulary size: 170
+- Training matrix density: 3.859477%
+- Training matrix sparsity: 96.140523%
 - Manual TF-IDF maximum absolute difference on five training documents: 0.000000000000
 - Verification result: PASSED (acceptance tolerance: 1e-6).
 
@@ -74,17 +74,17 @@ The following values are calculated from the first saved training document.
 - Maximum iterations: 2000.
 - Class weighting: balanced.
 - Regularization parameter C: 5.0.
-- Accuracy from saved confusion matrix: 0.9500.
+- Accuracy from saved confusion matrix: 0.9556.
 
 ### Per-class metrics
 
 | Category              |   Precision |   Recall |   F1-score |   Support |
 |:----------------------|------------:|---------:|-----------:|----------:|
-| app_or_account        |      0.9310 |   0.9000 |     0.9153 |        30 |
+| app_or_account        |      0.9333 |   0.9333 |     0.9333 |        30 |
 | food_quality          |      1.0000 |   0.9667 |     0.9831 |        30 |
 | late_delivery         |      0.9355 |   0.9667 |     0.9508 |        30 |
 | payment_failure       |      0.9375 |   1.0000 |     0.9677 |        30 |
-| refund_status         |      0.9643 |   0.9000 |     0.9310 |        30 |
+| refund_status         |      1.0000 |   0.9000 |     0.9474 |        30 |
 | wrong_or_missing_item |      0.9355 |   0.9667 |     0.9508 |        30 |
 
 ### Confusion matrix
@@ -93,7 +93,7 @@ Rows represent actual categories; columns represent predicted categories.
 
 |                       |   app_or_account |   food_quality |   late_delivery |   payment_failure |   refund_status |   wrong_or_missing_item |
 |:----------------------|-----------------:|---------------:|----------------:|------------------:|----------------:|------------------------:|
-| app_or_account        |               27 |              0 |               1 |                 1 |               1 |                       0 |
+| app_or_account        |               28 |              0 |               1 |                 1 |               0 |                       0 |
 | food_quality          |                0 |             29 |               0 |                 0 |               0 |                       1 |
 | late_delivery         |                1 |              0 |              29 |                 0 |               0 |                       0 |
 | payment_failure       |                0 |              0 |               0 |                30 |               0 |                       0 |
@@ -112,7 +112,12 @@ Rows represent actual categories; columns represent predicted categories.
 - Input dimensions: 384.
 - Hidden layers: 128 and 64.
 - Activation: ReLU.
+- Optimizer: Adam.
+- Learning rate: 0.001.
+- Weight decay: 0.0001.
 - Dropout: 0.25 and 0.15.
+- Regularisation rationale: dropout and weight decay reduce overfitting on the small synthetic training split.
+- Loss: CrossEntropyLoss applied to raw logits and integer class indices.
 - Output: six ticket categories.
 - Training epochs: 100.
 - Accuracy from saved confusion matrix: 0.9778.
@@ -121,16 +126,16 @@ Rows represent actual categories; columns represent predicted categories.
 
 |   epoch |   training_loss |
 |--------:|----------------:|
-|      10 |        0.110531 |
-|      20 |        0.035207 |
-|      30 |        0.016446 |
-|      40 |        0.012532 |
-|      50 |        0.007246 |
-|      60 |        0.010058 |
-|      70 |        0.004737 |
-|      80 |        0.005647 |
-|      90 |        0.003564 |
-|     100 |        0.007032 |
+|      10 |        0.098847 |
+|      20 |        0.035535 |
+|      30 |        0.018609 |
+|      40 |        0.012101 |
+|      50 |        0.009778 |
+|      60 |        0.011118 |
+|      70 |        0.007389 |
+|      80 |        0.003437 |
+|      90 |        0.004652 |
+|     100 |        0.003639 |
 
 ### Per-class metrics
 
@@ -160,29 +165,21 @@ Rows represent actual categories; columns represent predicted categories.
 
 | model                        |   accuracy |   macro_precision |   macro_recall |   macro_f1 |
 |:-----------------------------|-----------:|------------------:|---------------:|-----------:|
-| TF-IDF + Logistic Regression |     0.9500 |            0.9506 |         0.9500 |     0.9498 |
+| TF-IDF + Logistic Regression |     0.9556 |            0.9570 |         0.9556 |     0.9555 |
 | MiniLM + PyTorch MLP         |     0.9778 |            0.9783 |         0.9778 |     0.9779 |
 
 | Measure | TF-IDF + Logistic Regression | MiniLM + MLP |
 |---|---:|---:|
-| Accuracy | 0.9500 | 0.9778 |
-| Incorrect predictions | 9 | 4 |
+| Accuracy | 0.9556 | 0.9778 |
+| Incorrect predictions | 8 | 4 |
 
 ## 9. Error analysis
 
-- TF-IDF incorrect predictions: 9.
+- TF-IDF incorrect predictions: 8.
 - MiniLM + MLP incorrect predictions: 4.
-- Distinct tickets with at least one model error: 10.
+- Distinct tickets with at least one model error: 9.
 
 The first five distinct tickets with at least one incorrect prediction are shown below. A ticket can contain more than one intent, while the classifier is trained to return one category. These overlapping intents can create classification ambiguity.
-
-### Ticket T0861
-- Actual category: `app_or_account`
-- TF-IDF prediction: `refund_status`
-- MiniLM + MLP prediction: `app_or_account`
-- TF-IDF correct: False
-- MLP correct: True
-- Ticket text: CANNOT LOG IN, THE OTP NEVER ARRIVES ON MY PHONE, ALSO PLEASE SHARE THE REFUND REFERENCE, KINDLY RESOLVE order #ORD000263
 
 ### Ticket T0596
 - Actual category: `refund_status`
@@ -190,6 +187,7 @@ The first five distinct tickets with at least one incorrect prediction are shown
 - MiniLM + MLP prediction: `refund_status`
 - TF-IDF correct: False
 - MLP correct: True
+- Likely cause: A second distracting complaint introduces vocabulary from another category.
 - Ticket text: Cancelled my order last week and the money has not returned, also they packed the wrong item and forgot the extra side, this is urgent!!!
 
 ### Ticket T0547
@@ -198,6 +196,7 @@ The first five distinct tickets with at least one incorrect prediction are shown
 - MiniLM + MLP prediction: `refund_status`
 - TF-IDF correct: False
 - MLP correct: True
+- Likely cause: A second distracting complaint introduces vocabulary from another category.
 - Ticket text: refund shows processed but I have not received it in my bank, also transaction declined error but balance reduced, thanks
 
 ### Ticket T0514
@@ -206,6 +205,7 @@ The first five distinct tickets with at least one incorrect prediction are shown
 - MiniLM + MLP prediction: `app_or_account`
 - TF-IDF correct: False
 - MLP correct: False
+- Likely cause: A second distracting complaint introduces vocabulary from another category.
 - Ticket text: cancelled my order last week and the money has not returned, also the app crashes every time I open the cart, thanks order #ORD000755 @support #worstservice
 
 ### Ticket T0177
@@ -214,7 +214,17 @@ The first five distinct tickets with at least one incorrect prediction are shown
 - MiniLM + MLP prediction: `wrong_or_missing_item`
 - TF-IDF correct: False
 - MLP correct: True
+- Likely cause: A second distracting complaint introduces vocabulary from another category.
 - Ticket text: MY COLD COFFEE WAS NOT IN THE PACKAGE AT ALL, ALSO THE DELIVERY PARTNER IS TAKING FOREVER AND THE TRACKER IS STUCK order #ORD000288 @support #worstservice
+
+### Ticket T0646
+- Actual category: `food_quality`
+- TF-IDF prediction: `food_quality`
+- MiniLM + MLP prediction: `refund_status`
+- TF-IDF correct: True
+- MLP correct: False
+- Likely cause: A second distracting complaint introduces vocabulary from another category.
+- Ticket text: The food was cold and tasted stale when it arrived, also i was promised a refund but nothing has come back to my account, this is urgent!!!
 
 
 ## 10. Inference interface
@@ -229,7 +239,9 @@ The first five distinct tickets with at least one incorrect prediction are shown
 
 - `models/ticket_bow_vectorizer.joblib`
 - `models/ticket_tfidf_model.joblib`
+- `models/ticket_tfidf_v1.pkl`
 - `models/ticket_minilm_mlp.pt`
+- `models/ticket_mlp_v1.pt`
 - `models/ticket_label_encoder.joblib`
 - `data/processed/ticket_embeddings.csv`
 - `data/processed/ticket_model_comparison.csv`
@@ -247,3 +259,59 @@ The first five distinct tickets with at least one incorrect prediction are shown
 - Tickets containing multiple issues are assigned one target category.
 - The test set is held out from classifier fitting.
 - Report statistics are calculated from the saved training, test and evaluation artifacts; this report-building step does not retrain either classifier.
+
+
+## 13. Assignment-defined manual TF-IDF
+
+The required unsmoothed calculation uses TF = count(term in document) / total preprocessed terms in the document and IDF = log(N / DF(term)). For the selected training ticket, the term is 'refund'.
+
+- N (training documents): 720
+- TF numerator (term count): 1
+- TF denominator (document terms): 3
+- TF: 0.33333333
+- DF (training documents containing the term): 102
+- IDF = log(720 / 102): 1.95427840
+- Manual TF-IDF result: 0.65142613
+
+### Five highest-scoring terms for the selected ticket
+
+| Term    |         TF |   DF |        IDF |     TF-IDF |
+|:--------|-----------:|-----:|-----------:|-----------:|
+| reflect | 0.33333333 |   20 | 3.58351894 | 1.19450631 |
+| day     | 0.33333333 |   32 | 3.11351531 | 1.03783844 |
+| refund  | 0.33333333 |  102 | 1.95427840 | 0.65142613 |
+
+## 14. Five original tickets and cleaned text
+
+| Ticket | Original text | clean_text output |
+|---|---|---|
+| T0545 | I was promised a refund but nothing has come back to my account, very disappointed!!! | i was promised a refund but nothing has come back to my account very disappointed |
+| T0161 | GOT PANEER INSTEAD OF CHICKEN, WRONG ITEM DELIVERED, THIS IS URGENT | got paneer instead of chicken wrong item delivered this is urgent |
+| T0439 | CARD WAS CHARGED AND THE APP SAYS PAYMENT PENDING, THIS IS URGENT | card was charged and the app says payment pending this is urgent |
+| T0261 | incomplete order delivered, the raita is absent https://help.example.com/t/6474 | incomplete order delivered the raita is absent |
+| T0033 | order delayed by almost an hour, nobody is updating me, thanks | order delayed by almost an hour nobody is updating me thanks |
+
+## 15. Class balance
+
+| category              |   ticket_count |
+|:----------------------|---------------:|
+| app_or_account        |            150 |
+| food_quality          |            150 |
+| late_delivery         |            150 |
+| payment_failure       |            150 |
+| refund_status         |            150 |
+| wrong_or_missing_item |            150 |
+
+## 16. Stemming versus lemmatization
+
+Porter stemming was selected because it is fast and maps many inflected forms to a shared token, improving vocabulary overlap for care-routing. It is more aggressive than lemmatization and can produce non-dictionary stems.
+
+| Corpus word | Porter stem | Lemmatized form (verb sense) |
+|---|---|---|
+| arrived | arriv | arrive |
+| sent | sent | send |
+| found | found | find |
+
+## 17. Training behaviour and routing choice
+
+The MLP training loss is recorded every ten epochs and falls from 0.098847 at epoch 10 to 0.003639 at epoch 100, with small later fluctuations. Its held-out macro-F1 is 0.9779; the separate test result suggests useful generalisation on this synthetic split, but the loss curve alone cannot quantify a train-versus-test metric gap or rule out overfitting. The TF-IDF classifier is used for routing because its macro-F1 is 0.9555 already exceeds the 0.85 acceptance threshold and has a simpler, lighter inference path; the MiniLM model remains a comparison model.

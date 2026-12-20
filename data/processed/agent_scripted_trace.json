@@ -15,6 +15,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "app_or_account",
+          "malformed_order_id": false,
           "extracted_facts": {
             "customer_name": "Aarav",
             "city": "Pune"
@@ -49,7 +51,7 @@
   {
     "turn": 2,
     "customer_message": "My order ORD000266 was very late.",
-    "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours.",
+    "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours. [P01]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -62,6 +64,8 @@
           "order_reference": true,
           "delay_intent": true,
           "risk_intent": false,
+          "ticket_category": "late_delivery",
+          "malformed_order_id": false,
           "extracted_facts": {
             "last_order_id": "ORD000266"
           }
@@ -109,7 +113,6 @@
           "tool": "get_order_details",
           "data": {
             "order_id": "ORD000266",
-            "customer_id": "C0861",
             "city": "Bengaluru",
             "membership_level": "Gold",
             "payment_mode": "UPI",
@@ -117,7 +120,7 @@
             "promised_eta_min": 30,
             "actual_delivery_min": 134,
             "delivery_delay_min": 104,
-            "refund_requested": 1
+            "delay_min": 104
           }
         }
       },
@@ -172,7 +175,7 @@
           ]
         },
         "observation": {
-          "response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours."
+          "response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours. [P01]"
         }
       }
     ],
@@ -182,7 +185,6 @@
         "tool": "get_order_details",
         "data": {
           "order_id": "ORD000266",
-          "customer_id": "C0861",
           "city": "Bengaluru",
           "membership_level": "Gold",
           "payment_mode": "UPI",
@@ -190,7 +192,7 @@
           "promised_eta_min": 30,
           "actual_delivery_min": 134,
           "delivery_delay_min": 104,
-          "refund_requested": 1
+          "delay_min": 104
         }
       },
       "check_delay_compensation": {
@@ -224,7 +226,7 @@
   {
     "turn": 3,
     "customer_message": "Will I get any compensation for it?",
-    "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours.",
+    "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours. [P01]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -237,6 +239,8 @@
           "order_reference": true,
           "delay_intent": true,
           "risk_intent": false,
+          "ticket_category": "app_or_account",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -282,7 +286,6 @@
           "tool": "get_order_details",
           "data": {
             "order_id": "ORD000266",
-            "customer_id": "C0861",
             "city": "Bengaluru",
             "membership_level": "Gold",
             "payment_mode": "UPI",
@@ -290,7 +293,7 @@
             "promised_eta_min": 30,
             "actual_delivery_min": 134,
             "delivery_delay_min": 104,
-            "refund_requested": 1
+            "delay_min": 104
           }
         }
       },
@@ -345,7 +348,7 @@
           ]
         },
         "observation": {
-          "response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours."
+          "response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours. [P01]"
         }
       }
     ],
@@ -355,7 +358,6 @@
         "tool": "get_order_details",
         "data": {
           "order_id": "ORD000266",
-          "customer_id": "C0861",
           "city": "Bengaluru",
           "membership_level": "Gold",
           "payment_mode": "UPI",
@@ -363,7 +365,7 @@
           "promised_eta_min": 30,
           "actual_delivery_min": 134,
           "delivery_delay_min": 104,
-          "refund_requested": 1
+          "delay_min": 104
         }
       },
       "check_delay_compensation": {
@@ -410,6 +412,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "refund_status",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -493,6 +497,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "app_or_account",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -576,6 +582,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "app_or_account",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -659,6 +667,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "wrong_or_missing_item",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -742,6 +752,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "app_or_account",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -825,6 +837,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "refund_status",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -908,6 +922,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "payment_failure",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -978,7 +994,7 @@
   {
     "turn": 11,
     "customer_message": "Remind me which order I complained about and what is my name?",
-    "assistant_response": "Your name is Aarav, and the order you complained about was ORD000266.",
+    "assistant_response": "Your name is Aarav, and the order you complained about was ORD000266. [MEMORY]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -991,6 +1007,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "payment_failure",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -1027,7 +1045,7 @@
           "tool_names": []
         },
         "observation": {
-          "response": "Your name is Aarav, and the order you complained about was ORD000266."
+          "response": "Your name is Aarav, and the order you complained about was ORD000266. [MEMORY]"
         }
       }
     ],
@@ -1036,7 +1054,7 @@
   {
     "turn": 12,
     "customer_message": "What did I ask earlier about changing my number?",
-    "assistant_response": "Earlier, you asked: \"How do I change my registered mobile number?\"",
+    "assistant_response": "Earlier, in turn 6, you asked: \"How do I change my registered mobile number?\" [MEMORY]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -1049,6 +1067,8 @@
           "order_reference": false,
           "delay_intent": false,
           "risk_intent": false,
+          "ticket_category": "app_or_account",
+          "malformed_order_id": false,
           "extracted_facts": {}
         }
       },
@@ -1071,7 +1091,9 @@
           "query": "How do I change my registered mobile number?"
         },
         "observation": {
-          "matched_memory": "User: How do I change my registered mobile number?"
+          "matched_memory": "User: How do I change my registered mobile number?",
+          "recalled_turn_number": 6,
+          "similarity": 0.946117639541626
         }
       },
       {
@@ -1081,7 +1103,7 @@
           "tool_names": []
         },
         "observation": {
-          "response": "Earlier, you asked: \"How do I change my registered mobile number?\""
+          "response": "Earlier, in turn 6, you asked: \"How do I change my registered mobile number?\" [MEMORY]"
         }
       }
     ],

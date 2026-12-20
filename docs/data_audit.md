@@ -2,7 +2,7 @@
 
 ## Environment versions
 
-- Python: 3.9.6
+- Python: 3.9.25
 - NumPy: 1.26.4
 - Pandas: 2.2.3
 

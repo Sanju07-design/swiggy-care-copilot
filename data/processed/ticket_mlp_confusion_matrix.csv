@@ -1,0 +1,7 @@
+,app_or_account,food_quality,late_delivery,payment_failure,refund_status,wrong_or_missing_item
+app_or_account,29,0,0,1,0,0
+food_quality,0,29,0,0,1,0
+late_delivery,1,0,29,0,0,0
+payment_failure,0,0,0,30,0,0
+refund_status,1,0,0,0,29,0
+wrong_or_missing_item,0,0,0,0,0,30

@@ -129,6 +129,7 @@ class ConversationMemory:
             "text": text,
             "kind": kind,
             "fact_key": fact_key,
+            "turn_number": len(self.conversation_history),
         })
         self.memory_embeddings.append(vector)
 

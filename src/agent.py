@@ -323,6 +323,14 @@ class SwiggyCareAgent:
                     "matched_memory": (
                         previous_question.get("text")
                         if previous_question else None
+                    ),
+                    "recalled_turn_number": (
+                        previous_question.get("turn_number")
+                        if previous_question else None
+                    ),
+                    "similarity": (
+                        previous_question.get("score")
+                        if previous_question else None
                     )
                 },
             )
@@ -331,7 +339,8 @@ class SwiggyCareAgent:
                 original_message = previous_question["text"].split(
                     ":", 1
                 )[1].strip()
-                return f'Earlier, you asked: "{original_message}"'
+                recalled_turn = previous_question.get("turn_number", "an earlier turn")
+                return f'Earlier, in turn {recalled_turn}, you asked: "{original_message}"'
 
             return (
                 "I could not find the earlier mobile-number question "
@@ -480,7 +489,20 @@ class SwiggyCareAgent:
             raise TypeError("Customer message must be a string.")
 
         if not user_message.strip():
-            raise ValueError("Customer message cannot be empty.")
+            self.trace = []
+            self._add_trace(
+                thought="Reject an empty customer message without invoking tools.",
+                action="VALIDATION",
+                action_input={"message": user_message},
+                observation={"valid": False},
+            )
+            return {
+                "response": "I did not receive a message. Please type your question so I can help.",
+                "trace": list(self.trace),
+                "tool_results": {},
+                "customer_facts": self.memory.get_facts(),
+                "stages": ["Perceive", "Reason", "Act", "Observe"],
+            }
 
         self.trace = []
         self.last_prompt = None

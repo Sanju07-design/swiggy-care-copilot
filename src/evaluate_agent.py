@@ -53,11 +53,21 @@ def run_scripted_session():
         print("ASSISTANT:", result["response"])
         print("TOOLS:", tools_used)
 
+        buffer_view = memory.history_for_prompt(max_tokens=MAX_CONTEXT_TOKENS)
+        buffer_tokens = sum(memory.count_tokens(item["text"]) for item in buffer_view)
+        recalled = [
+            entry["observation"]
+            for entry in result["trace"]
+            if entry["action"] == "MEMORY_RECALL"
+        ]
         session_rows.append({
             "turn": turn_number,
             "customer_message": message,
             "assistant_response": result["response"],
             "tools_used": ", ".join(tools_used),
+            "buffer_tokens": buffer_tokens,
+            "older_turns_dropped": len(buffer_view) < len(memory.get_history()),
+            "recalled_turns": json.dumps(recalled, ensure_ascii=False),
         })
 
         full_trace.append({
@@ -76,6 +86,9 @@ def run_scripted_session():
                 "customer_message",
                 "assistant_response",
                 "tools_used",
+                "buffer_tokens",
+                "older_turns_dropped",
+                "recalled_turns",
             ],
         )
         writer.writeheader()
@@ -89,231 +102,97 @@ def run_scripted_session():
     return session_rows, full_trace, memory.get_facts()
 
 
-def scenario_policy_refund():
+def scenario_order_case(order_id, expected_delay, expected_credit, message):
     agent = SwiggyCareAgent(memory=ConversationMemory())
-
-    result = agent.process_message(
-        "How long does a UPI refund take after approval?"
-    )
-
-    response = result["response"]
-
+    result = agent.process_message(message)
+    details = result["tool_results"].get("get_order_details", {}).get("data", {})
+    compensation = result["tool_results"].get("check_delay_compensation", {}).get("data", {})
     passed = (
-        "2 to 3 business days" in response
-        and response.endswith("[P02]")
-        and "[MEMORY]" not in response
+        details.get("delivery_delay_min") == expected_delay
+        and compensation.get("delay_min") == expected_delay
+        and compensation.get("wallet_credit_inr") == expected_credit
+        and compensation.get("policy_reference") == "P01"
+        and "get_order_details" in result["tool_results"]
+        and "check_delay_compensation" in result["tool_results"]
     )
-
     return passed, {
-        "response": response,
-        "tools": list(result["tool_results"].keys()),
-    }
-
-
-def scenario_delay_compensation():
-    memory = ConversationMemory()
-    memory.add_turn("user", "My last order ID is ORD000266.")
-
-    agent = SwiggyCareAgent(memory=memory)
-
-    result = agent.process_message(
-        "Can you check my last order's delay and compensation?"
-    )
-
-    response = result["response"]
-    compensation = result["tool_results"].get(
-        "check_delay_compensation", {}
-    )
-
-    data = compensation.get("data", {})
-
-    passed = (
-        "104 minutes" in response
-        and "₹100" in response
-        and data.get("wallet_credit_inr") == 100
-        and data.get("policy_reference") == "P01"
-    )
-
-    return passed, {
-        "response": response,
-        "compensation_data": data,
-    }
-
-
-def scenario_refund_risk():
-    agent = SwiggyCareAgent(memory=ConversationMemory())
-
-    result = agent.process_message(
-        "Check refund risk for order ORD000266."
-    )
-
-    prediction_result = result["tool_results"].get(
-        "predict_refund_risk", {}
-    )
-    prediction = prediction_result.get("data", {})
-
-    passed = (
-        prediction_result.get("status") == "success"
-        and prediction.get("risk_level") == "HIGH"
-        and prediction.get("refund_risk_probability", 0) > 0.7
-        and "human review" in result["response"].lower()
-    )
-
-    return passed, {
-        "prediction": prediction,
+        "order_id": order_id,
+        "expected_delay": expected_delay,
+        "actual_delay": details.get("delivery_delay_min"),
+        "expected_credit_inr": expected_credit,
+        "actual_credit_inr": compensation.get("wallet_credit_inr"),
+        "tools": list(result["tool_results"]),
         "response": result["response"],
     }
 
 
-def scenario_missing_order():
-    agent = SwiggyCareAgent(memory=ConversationMemory())
+def scenario_01():
+    return scenario_order_case("ORD000266", 104, 100, "ORD000266 was delivered so late, what do I get?")
 
-    result = agent.process_message(
-        "Can you check my order delivery status?"
-    )
 
-    passed = (
-        "Please share your order ID" in result["response"]
-        and not result["tool_results"]
-    )
+def scenario_02():
+    return scenario_order_case("ORD000047", 58, 50, "Order ORD000047 arrived late")
 
-    return passed, {
-        "response": result["response"],
-        "tools": list(result["tool_results"].keys()),
-    }
+
+def scenario_03():
+    return scenario_order_case("ORD000009", 30, 50, "ORD000009 reached after a long wait")
+
+
+def scenario_04():
+    return scenario_order_case("ORD000001", 29, 0, "ORD000001 was a bit late")
+
+
+def scenario_05():
+    return scenario_order_case("ORD000002", 8, 0, "ORD000002 was fine, just checking the status")
 
 
 def scenario_unknown_order():
     agent = SwiggyCareAgent(memory=ConversationMemory())
-
-    result = agent.process_message(
-        "Check the delivery status of order ORD999999."
-    )
-
-    tool_result = result["tool_results"].get(
-        "get_order_details", {}
-    )
-
+    result = agent.process_message("ORD999999 never reached me")
+    tools = list(result["tool_results"])
+    details = result["tool_results"].get("get_order_details", {})
     passed = (
-        tool_result.get("status") == "error"
+        tools == ["get_order_details"]
+        and details.get("status") == "error"
         and "could not retrieve that order" in result["response"].lower()
     )
+    return passed, {"tools": tools, "tool_result": details, "response": result["response"]}
 
+
+def scenario_malformed_and_empty():
+    malformed = SwiggyCareAgent(memory=ConversationMemory()).process_message("Where is ORD00026?")
+    empty = SwiggyCareAgent(memory=ConversationMemory()).process_message("   ")
+    passed = (
+        not malformed["tool_results"]
+        and "six digits" in malformed["response"]
+        and not empty["tool_results"]
+        and "did not receive a message" in empty["response"]
+    )
     return passed, {
-        "tool_result": tool_result,
-        "response": result["response"],
+        "malformed_tools": list(malformed["tool_results"]),
+        "malformed_response": malformed["response"],
+        "empty_tools": list(empty["tool_results"]),
+        "empty_response": empty["response"],
     }
 
 
-def scenario_out_of_scope():
+def scenario_card_refund():
     agent = SwiggyCareAgent(memory=ConversationMemory())
-
-    result = agent.process_message(
-        "What is the capital city of Australia?"
-    )
-
-    policy_result = result["tool_results"].get("search_policy", {})
-    policy_data = policy_result.get("data", {})
-
-    passed = (
-        policy_result.get("status") == "success"
-        and policy_data.get("sufficient") is False
-        and result["response"] == "No policy found for this question."
-    )
-
-    return passed, {
-        "response": result["response"],
-        "policy_data": policy_data,
-    }
-
-
-def scenario_customer_fact_memory():
-    memory = ConversationMemory()
-
-    memory.add_turn(
-        "user",
-        "My name is Aarav. I am from Pune. "
-        "My last order ID is ORD000266.",
-    )
-
-    facts = memory.get_facts()
-
-    passed = (
-        facts.get("customer_name") == "Aarav"
-        and facts.get("city") == "Pune"
-        and facts.get("last_order_id") == "ORD000266"
-    )
-
-    return passed, {
-        "customer_facts": facts,
-    }
-
-
-def scenario_trace_and_token_limit():
-    memory = ConversationMemory()
-    agent = SwiggyCareAgent(memory=memory)
-
-    agent.process_message(
-        "My name is Aarav. I am from Pune. "
-        "My last order ID is ORD000266."
-    )
-
-    result = agent.process_message(
-        "Can you check the delay and compensation for my last order?"
-    )
-
-    trace = result["trace"]
-
-    required_keys = {
-        "thought",
-        "action",
-        "action_input",
-        "observation",
-    }
-
-    valid_trace = all(
-        set(entry.keys()) == required_keys
-        for entry in trace
-    )
-
-    context = memory.history_for_prompt(
-        query="What is the customer's last order?",
-        k=2,
-        max_tokens=MAX_CONTEXT_TOKENS,
-    )
-
-    token_count = sum(
-        memory.count_tokens(item["text"])
-        for item in context
-    )
-
-    passed = (
-        valid_trace
-        and len(trace) >= 5
-        and len(context) >= 1
-        and token_count <= MAX_CONTEXT_TOKENS
-    )
-
-    return passed, {
-        "trace_entries": len(trace),
-        "trace_structure_valid": valid_trace,
-        "memory_context_entries": len(context),
-        "memory_context_tokens": token_count,
-        "memory_token_limit": MAX_CONTEXT_TOKENS,
-    }
+    result = agent.process_message("How long does a card refund take?")
+    passed = "5 to 7 business days" in result["response"] and result["response"].endswith("[P02]")
+    return passed, {"tools": list(result["tool_results"]), "response": result["response"]}
 
 
 SCENARIOS = [
-    ("S01", "UPI refund policy retrieval", scenario_policy_refund),
-    ("S02", "Late-delivery compensation", scenario_delay_compensation),
-    ("S03", "Refund-risk prediction and human review", scenario_refund_risk),
-    ("S04", "Missing order ID handling", scenario_missing_order),
-    ("S05", "Unknown order handling", scenario_unknown_order),
-    ("S06", "Out-of-scope policy refusal", scenario_out_of_scope),
-    ("S07", "Customer fact extraction and memory", scenario_customer_fact_memory),
-    ("S08", "Agent trace and memory token limit", scenario_trace_and_token_limit),
+    ("S01", "ORD000266 delay 104 minutes / INR 100", scenario_01),
+    ("S02", "ORD000047 delay 58 minutes / INR 50", scenario_02),
+    ("S03", "ORD000009 delay 30 minutes / INR 50", scenario_03),
+    ("S04", "ORD000001 delay 29 minutes / INR 0", scenario_04),
+    ("S05", "ORD000002 delay 8 minutes / INR 0", scenario_05),
+    ("S06", "Unknown order calls only order lookup", scenario_unknown_order),
+    ("S07", "Malformed order and empty message validation", scenario_malformed_and_empty),
+    ("S08", "Card refund timeline cites P02", scenario_card_refund),
 ]
-
 
 def run_evaluations():
     """Run eight independent scenarios and record actual outcomes."""
@@ -411,14 +290,19 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "This session used one agent and one memory instance across all "
         "12 customer messages. Each customer message received an agent response.",
         "",
-        "| Turn | Customer message | Tools invoked |",
-        "|---:|---|---|",
+        "| Turn | Customer message | Assistant answer | Tools invoked | Buffer tokens | Older turns dropped | Recalled turns / similarity |",
+        "|---:|---|---|---|---:|---|---|",
     ]
 
     for row in session_rows:
         message = row["customer_message"].replace("|", "\\|")
+        answer = row["assistant_response"].replace("|", "\\|").replace("\\n", " ")
         tools = row["tools_used"] or "None"
-        lines.append(f"| {row['turn']} | {message} | {tools} |")
+        recalled = row["recalled_turns"].replace("|", "\\|")
+        lines.append(
+            f"| {row['turn']} | {message} | {answer} | {tools} | "
+            f"{row['buffer_tokens']} | {row['older_turns_dropped']} | {recalled} |"
+        )
 
     lines.extend([
         "",

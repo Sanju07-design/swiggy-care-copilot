@@ -2,7 +2,6 @@
 
 from pathlib import Path
 import json
-import pickle
 import warnings
 
 import joblib
@@ -796,12 +795,9 @@ joblib.dump(
     MODEL_DIR / "refund_risk_v2.joblib",
 )
 
-# Create assignment-compatible pickle artefacts.
-with open(MODEL_DIR / "model_v1.pkl", "wb") as file:
-    pickle.dump(model_v1_bundle, file)
-
-with open(MODEL_DIR / "model_v2.pkl", "wb") as file:
-    pickle.dump(model_v2_bundle, file)
+# Create the assignment-compatible version files with joblib.
+joblib.dump(model_v1_bundle, MODEL_DIR / "model_v1.pkl")
+joblib.dump(model_v2_bundle, MODEL_DIR / "model_v2.pkl")
 
 print("\nSaved model_v1.pkl, model_v2.pkl and both joblib bundles.")
 

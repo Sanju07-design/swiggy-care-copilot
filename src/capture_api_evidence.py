@@ -101,6 +101,14 @@ def main():
         "Request bodies are shown here for the assignment; the application request log "
         "continues to store metadata only.",
         "",
+        "## API Request Log",
+        "",
+        "Operational request metadata is appended below by the FastAPI middleware; "
+        "request bodies are deliberately excluded from this operational log.",
+        "",
+        "| UTC timestamp | Request ID | Method | Path | Status | Duration (ms) |",
+        "|---|---|---|---|---:|---:|",
+        "",
     ]
 
     for path in ("/predict-risk", "/triage", "/ask"):

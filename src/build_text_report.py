@@ -370,7 +370,9 @@ The first five distinct tickets with at least one incorrect prediction are shown
 
 - `models/ticket_bow_vectorizer.joblib`
 - `models/ticket_tfidf_model.joblib`
+- `models/ticket_tfidf_v1.pkl`
 - `models/ticket_minilm_mlp.pt`
+- `models/ticket_mlp_v1.pt`
 - `models/ticket_label_encoder.joblib`
 - `data/processed/ticket_embeddings.csv`
 - `data/processed/ticket_model_comparison.csv`

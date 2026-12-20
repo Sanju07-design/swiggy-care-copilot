@@ -64,6 +64,9 @@ class SwiggyCareAgent:
         malformed_order_id = any(len(value) != 9 for value in explicit_ids)
         ticket_category, ticket_confidence = classify_ticket(text)
 
+        remembered_order = self.memory.get_facts().get("last_order_id", None)
+        delay_intent = self._contains_any(lower, self.DELAY_TERMS)
+
         order_reference = bool(
             explicit_ids
             or "last order" in lower
@@ -73,9 +76,8 @@ class SwiggyCareAgent:
             or "that order" in lower
             or "for it" in lower
             or "about it" in lower
+            or (remembered_order and delay_intent)
         )
-
-        remembered_order = self.memory.get_facts().get("last_order_id", None)
 
         if explicit_ids:
             order_id = explicit_ids[-1].upper()
@@ -84,7 +86,6 @@ class SwiggyCareAgent:
         else:
             order_id = None
 
-        delay_intent = self._contains_any(lower, self.DELAY_TERMS)
         risk_intent = self._contains_any(lower, self.RISK_TERMS)
 
         refund_intent = self._contains_any(

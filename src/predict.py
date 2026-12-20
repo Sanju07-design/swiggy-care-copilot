@@ -3,7 +3,6 @@
 from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
-import pickle
 from typing import Any, Optional
 
 import joblib
@@ -24,8 +23,7 @@ def load_model(version="v2"):
         raise ValueError("version must be 'v1' or 'v2'.")
     path = PROJECT_ROOT / "models" / f"model_{version}.pkl"
     if path.exists():
-        with path.open("rb") as file:
-            bundle = pickle.load(file)
+        bundle = joblib.load(path)
     else:
         fallback = PROJECT_ROOT / "models" / f"refund_risk_{version}.joblib"
         if not fallback.exists():

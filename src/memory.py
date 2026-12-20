@@ -242,7 +242,6 @@ class ConversationMemory:
 
     def count_tokens(self, text):
         """Count MiniLM tokenizer tokens without special tokens."""
-        tokenizer = self._get_model().tokenizer
         # The assignment approximates tokens as whitespace-separated words.
         return len(str(text).split())
 
@@ -253,10 +252,8 @@ class ConversationMemory:
         max_tokens=MAX_CONTEXT_TOKENS,
     ):
         """
-        Return relevant memory context within the requested token budget.
-
-        When a query is supplied, use semantic recall.
-        Without a query, use the most recent conversation memories.
+        Return the most recent conversation turns that fit the word budget.
+        Semantic vector recall is a separate operation via recall(query, k).
         """
         if not isinstance(max_tokens, int) or max_tokens < 1:
             raise ValueError("max_tokens must be a positive integer.")

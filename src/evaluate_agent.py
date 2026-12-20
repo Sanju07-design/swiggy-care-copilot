@@ -277,7 +277,7 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "The memory module stores complete conversation turns, extracts "
         "customer facts and supports MiniLM semantic recall.",
         "",
-        f"- Prompt memory limit: {MAX_CONTEXT_TOKENS} MiniLM tokenizer tokens.",
+        f"- Prompt memory limit: {MAX_CONTEXT_TOKENS} whitespace-separated words.",
         "- Default semantic recall: two relevant memory entries.",
         "- Customer facts recorded in the scripted session:",
         "",

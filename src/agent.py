@@ -686,11 +686,16 @@ class SwiggyCareAgent:
 
 
 def run_agent(message, session=None):
-    """Run a message in a supplied session (agent or Memory) or a new session."""
+    """Run a message and return both answer/response aliases plus the trace."""
     if isinstance(session, SwiggyCareAgent):
-        return session.process_message(message)
-    agent = SwiggyCareAgent(memory=session)
-    return agent.process_message(message)
+        result = session.process_message(message)
+    else:
+        agent = SwiggyCareAgent(memory=session)
+        result = agent.process_message(message)
+    # Preserve the existing response key while exposing the rubric's
+    # explicit final-answer field for callers.
+    result["answer"] = result["response"]
+    return result
 
 
 if __name__ == "__main__":

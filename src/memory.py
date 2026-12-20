@@ -241,8 +241,7 @@ class ConversationMemory:
         return results
 
     def count_tokens(self, text):
-        """Count MiniLM tokenizer tokens without special tokens."""
-        # The assignment approximates tokens as whitespace-separated words.
+        """Count assignment-defined tokens as whitespace-separated words."""
         return len(str(text).split())
 
     def history_for_prompt(
@@ -305,7 +304,7 @@ class ConversationMemory:
 # Module-level memory instance for simple use by the agent.
 DEFAULT_MEMORY = ConversationMemory()
 
-# Convenient module-level functions.
+# Assignment-facing class name; retain the descriptive compatibility name too.\nMemory = ConversationMemory\n\n# Convenient module-level functions.
 def add_turn(role, text):
     return DEFAULT_MEMORY.add_turn(role, text)
 

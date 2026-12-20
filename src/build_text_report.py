@@ -183,9 +183,15 @@ def main():
             ["true", "1", "yes"]
         )
 
-    actual_errors = errors[
-        (~errors["tfidf_correct"]) | (~errors["mlp_correct"])
-    ].drop_duplicates(subset=["ticket_id"])
+    # The MiniLM + MLP model has the better macro-F1 on this split.
+    # Show all of its errors first, then add TF-IDF errors until five distinct
+    # tickets are listed, as required by the assignment.
+    mlp_error_rows = errors.loc[~errors["mlp_correct"]]
+    tfidf_error_rows = errors.loc[~errors["tfidf_correct"]]
+    actual_errors = pd.concat(
+        [mlp_error_rows, tfidf_error_rows],
+        ignore_index=True,
+    ).drop_duplicates(subset=["ticket_id"]).head(5)
 
     tfidf_error_count = int((~errors["tfidf_correct"]).sum())
     mlp_error_count = int((~errors["mlp_correct"]).sum())
@@ -482,8 +488,8 @@ Porter stemming was selected because it is fast and maps many inflected forms to
 | Corpus word | Porter stem | Lemmatized form (verb sense) |
 |---|---|---|
 | arrived | arriv | arrive |
-| sent | sent | send |
-| found | found | find |
+| received | receiv | receive |
+| delivered | deliv | deliver |
 
 ## 17. Training behaviour and routing choice
 

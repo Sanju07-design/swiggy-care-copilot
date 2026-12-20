@@ -135,9 +135,9 @@ def main():
         "against independent predict_one calls with an absolute tolerance of 1e-9 "
         "before it writes the output CSV.",
         "",
-        "- Batch mode: use for nightly scans that rank all unreviewed orders for proactive care outreach.\\n"
-        "- Batch mode: use for bulk reconciliation after a delivery or payment incident because many orders are evaluated together.\\n"
-        "- Real-time predict_one: use when a care agent opens one order during a live conversation and needs an immediate risk estimate.\\n"
+        "- Batch mode: use for nightly scans that rank all unreviewed orders for proactive care outreach.",
+        "- Batch mode: use for bulk reconciliation after a delivery or payment incident because many orders are evaluated together.",
+        "- Real-time predict_one: use when a care agent opens one order during a live conversation and needs an immediate risk estimate.",
         "- Real-time predict_one: use for an individual incoming order where waiting for the next batch would delay human review.",
         "",
         f"Batch output: \`{OUTPUT_CSV.relative_to(ROOT)}\`.",

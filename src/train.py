@@ -906,7 +906,7 @@ report.extend(
         "## Feature importance",
         "",
         "Permutation importance was calculated on the held-out test set "
-        "using average precision. Native model importance or absolute "
+        "using ROC-AUC. Native model importance or absolute "
         "standardised logistic coefficients are also reported where available.",
         "",
         "## Limitations",

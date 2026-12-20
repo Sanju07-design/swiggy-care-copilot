@@ -10,9 +10,16 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 
 The following request/response pairs and durations were captured by \`src/capture_api_evidence.py\` against the running localhost server. Request bodies are shown here for the assignment; the application request log continues to store metadata only.
 
+## API Request Log
+
+Operational request metadata is appended below by the FastAPI middleware; request bodies are deliberately excluded from this operational log.
+
+| UTC timestamp | Request ID | Method | Path | Status | Duration (ms) |
+|---|---|---|---|---:|---:|
+
 ## /predict-risk
 
-### Request 1 - HTTP 200 - 41.06 ms
+### Request 1 - HTTP 200 - 42.06 ms
 
 **Request JSON**
 
@@ -59,7 +66,7 @@ The following request/response pairs and durations were captured by \`src/captur
 }
 \`\`\`
 
-### Request 2 - HTTP 200 - 28.15 ms
+### Request 2 - HTTP 200 - 28.73 ms
 
 **Request JSON**
 
@@ -106,7 +113,7 @@ The following request/response pairs and durations were captured by \`src/captur
 }
 \`\`\`
 
-### Request 3 - HTTP 422 - 2.03 ms
+### Request 3 - HTTP 422 - 2.51 ms
 
 **Request JSON**
 
@@ -176,7 +183,7 @@ The following request/response pairs and durations were captured by \`src/captur
 
 ## /triage
 
-### Request 1 - HTTP 200 - 5.46 ms
+### Request 1 - HTTP 200 - 6.08 ms
 
 **Request JSON**
 
@@ -206,7 +213,7 @@ The following request/response pairs and durations were captured by \`src/captur
 }
 \`\`\`
 
-### Request 2 - HTTP 200 - 2.74 ms
+### Request 2 - HTTP 200 - 3.28 ms
 
 **Request JSON**
 
@@ -236,7 +243,7 @@ The following request/response pairs and durations were captured by \`src/captur
 }
 \`\`\`
 
-### Request 3 - HTTP 422 - 1.78 ms
+### Request 3 - HTTP 422 - 2.19 ms
 
 **Request JSON**
 
@@ -269,7 +276,7 @@ The following request/response pairs and durations were captured by \`src/captur
 
 ## /ask
 
-### Request 1 - HTTP 200 - 1343.51 ms
+### Request 1 - HTTP 200 - 1405.71 ms
 
 **Request JSON**
 
@@ -357,7 +364,7 @@ The following request/response pairs and durations were captured by \`src/captur
 }
 \`\`\`
 
-### Request 2 - HTTP 200 - 56.28 ms
+### Request 2 - HTTP 200 - 59.61 ms
 
 **Request JSON**
 
@@ -445,7 +452,7 @@ The following request/response pairs and durations were captured by \`src/captur
 }
 \`\`\`
 
-### Request 3 - HTTP 422 - 2.29 ms
+### Request 3 - HTTP 422 - 2.66 ms
 
 **Request JSON**
 
@@ -481,8 +488,8 @@ The following request/response pairs and durations were captured by \`src/captur
 
 | Mode | Calls / records | Total or average time (ms) | Per-order time (ms) |
 |---|---:|---:|---:|
-| Real-time predict_one | 100 calls | 26.034 average | 26.034 average |
-| Batch predict_batch | 4000 orders | 102755.496 total | 25.689 |
+| Real-time predict_one | 100 calls | 26.976 average | 26.976 average |
+| Batch predict_batch | 4000 orders | 104244.431 total | 26.061 |
 
 The batch inference function checks the first 20 in-memory probabilities against independent predict_one calls with an absolute tolerance of 1e-9 before it writes the output CSV.
 
@@ -492,11 +499,3 @@ The batch inference function checks the first 20 in-memory probabilities against
 - Real-time predict_one: use for an individual incoming order where waiting for the next batch would delay human review.
 
 Batch output: \`data/processed/batch_predictions_4000.csv\`.
-
-
-## API Request Log
-
-Operational request metadata is appended below by the FastAPI middleware; request bodies are deliberately excluded from this operational log.
-
-| UTC timestamp | Request ID | Method | Path | Status | Duration (ms) |
-|---|---|---|---|---:|---:|

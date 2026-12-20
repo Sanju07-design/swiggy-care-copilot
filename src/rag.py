@@ -28,7 +28,7 @@ EMBEDDING_DIMENSIONS = 384
 FIXED_CHUNK_SIZE = 200
 
 # Initial threshold. The exact 15-question evaluation below checks it.
-MIN_SCORE = 0.22
+MIN_SCORE = 0.35
 
 REFUSAL_MESSAGE = "No policy found for this question."
 
@@ -666,7 +666,9 @@ def answer(query):
 
     section_store = load_store("section")
 
-    results = hybrid_retrieve(
+    # The confidence gate uses the raw top-1 MiniLM cosine score returned
+    # by retrieve(), as required by the policy-answer threshold contract.
+    results = retrieve(
         query=query,
         store=section_store,
         k=3,
@@ -822,11 +824,11 @@ def write_report(
 
     lines.extend([
         "",
-        "## 4. Hybrid retrieval used for answer generation",
+        "## 4. Cosine retrieval used for answer generation",
         "",
-        "The answer-generation pipeline uses a hybrid ranking method combining MiniLM semantic similarity (55%) and normalized policy vocabulary overlap (45%).",
-        "Customer-language variants are normalized into policy concepts to reduce vocabulary mismatch. For example, late-delivery phrases are distinguished from food-quality complaints, and unresolved-issue phrases are distinguished from refund timelines.",
-        f"- Hybrid answer retrieval threshold: {MIN_SCORE:.2f}",
+        "The answer-generation pipeline uses section-based MiniLM retrieval and compares the top-1 raw cosine similarity with MIN_SCORE. The score is not combined with the keyword baseline or a lexical-overlap term.",
+        "Vocabulary gaps and keyword-baseline results are evaluated separately in Section 3; the answer path keeps the confidence score interpretable and consistent with the cosine-threshold contract.",
+        f"- Cosine answer retrieval threshold: {MIN_SCORE:.2f}",
         f"- Correct in-scope answers using hybrid retrieval: {correct_in_scope}/12",
         f"- Correct out-of-scope refusals: {refused_out_scope}/3",
         f"- In-scope questions wrongly refused: {wrongly_refused}/12",

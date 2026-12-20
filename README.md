@@ -40,6 +40,18 @@ python -m src.build_submission_summary
 python -m pytest -q
 ```
 
+To capture the required real localhost request/response pairs and batch benchmark, start the API in Terminal 1 and run the evidence script in Terminal 2:
+
+```bash
+# Terminal 1
+uvicorn app:app --host 127.0.0.1 --port 8000
+
+# Terminal 2
+python -m src.capture_api_evidence
+```
+
+The script records three requests for each assignment POST endpoint, including invalid payloads, and refreshes `docs/api_log.md` with measured response times. It also measures 100 single predictions and a batch of all 4,000 cleaned orders.
+
 Start the local API:
 
 ```bash

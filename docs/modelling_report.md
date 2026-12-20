@@ -24,12 +24,12 @@
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC |
 |---|---:|---:|---:|---:|---:|---:|
-| XGBoost Tuned | 0.7488 | 0.2290 | 0.5765 | 0.3278 | 0.7739 | 0.4633 |
+| XGBoost Tuned | 0.7550 | 0.2419 | 0.6118 | 0.3467 | 0.7804 | 0.4715 |
 | Logistic Regression L1 | 0.7425 | 0.2426 | 0.6706 | 0.3563 | 0.7957 | 0.4633 |
 | Logistic Regression L2 | 0.7438 | 0.2436 | 0.6706 | 0.3574 | 0.7946 | 0.4623 |
 | XGBoost Base | 0.7625 | 0.2388 | 0.5647 | 0.3357 | 0.7706 | 0.4598 |
 | Random Forest | 0.9137 | 0.9000 | 0.2118 | 0.3429 | 0.7595 | 0.4448 |
-| Random Forest Tuned | 0.9137 | 0.9000 | 0.2118 | 0.3429 | 0.7580 | 0.4435 |
+| Random Forest Tuned | 0.8938 | 0.5000 | 0.2824 | 0.3609 | 0.7651 | 0.4344 |
 | Dummy Baseline | 0.8938 | 0.0000 | 0.0000 | 0.0000 | 0.5000 | 0.1062 |
 
 ## Cross-validation
@@ -37,27 +37,27 @@
 Five-fold stratified cross-validation was performed on the training set.
 Random Forest was tuned using GridSearchCV with 3 values each for n_estimators and max_depth.
 XGBoost was tuned using RandomizedSearchCV with a fixed n_iter of 6.
-The champion was selected using mean five-fold validation PR-AUC.
+The champion was selected using the highest mean five-fold validation ROC-AUC. The held-out test set was not used for champion selection.
 
-Selected model: **Logistic Regression L2**
+Selected model: **XGBoost Tuned**
 
-| Model | Mean CV ROC-AUC | Mean CV PR-AUC |
+| Model | CV ROC-AUC (mean ± std) | CV PR-AUC (mean ± std) |
 |---|---:|---:|
-| Logistic Regression L2 | 0.7648 | 0.4074 |
-| Random Forest | 0.7465 | 0.3816 |
-| XGBoost Base | 0.7491 | 0.3735 |
-| Random Forest Tuned | 0.7492 | 0.3846 |
-| XGBoost Tuned | 0.7665 | 0.3942 |
+| Logistic Regression L2 | 0.7648 ± 0.0223 | 0.4074 ± 0.0588 |
+| Random Forest | 0.7465 ± 0.0197 | 0.3816 ± 0.0605 |
+| XGBoost Base | 0.7491 ± 0.0194 | 0.3735 ± 0.0484 |
+| Random Forest Tuned | 0.7607 ± 0.0194 | 0.3805 ± 0.0545 |
+| XGBoost Tuned | 0.7676 ± 0.0290 | 0.3853 ± 0.0477 |
 
 ## Selected model test performance
 
 - Threshold: 0.50
-- Accuracy: 0.7438
-- Precision: 0.2436
-- Recall: 0.6706
-- F1: 0.3574
-- ROC-AUC: 0.7946
-- PR-AUC: 0.4623
+- Accuracy: 0.7550
+- Precision: 0.2419
+- Recall: 0.6118
+- F1: 0.3467
+- ROC-AUC: 0.7804
+- PR-AUC: 0.4715
 
 ## Threshold cost analysis
 

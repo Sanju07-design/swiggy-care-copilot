@@ -1,4 +1,4 @@
 {
-  "max_depth": null,
+  "max_depth": 10,
   "n_estimators": 200
 }

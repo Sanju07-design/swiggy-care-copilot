@@ -419,7 +419,7 @@ search = RandomizedSearchCV(
     estimator=xgb_base,
     param_distributions=parameter_options,
     n_iter=6,
-    scoring="average_precision",
+    scoring="roc_auc",
     cv=cv,
     random_state=RANDOM_STATE,
     n_jobs=1,
@@ -431,7 +431,7 @@ search.fit(X_train, y_train)
 
 xgb_tuned = search.best_estimator_
 
-print("Best XGBoost CV PR-AUC:", round(search.best_score_, 4))
+print("Best XGBoost CV ROC-AUC:", round(search.best_score_, 4))
 print("Best XGBoost parameters:")
 print(search.best_params_)
 
@@ -458,7 +458,7 @@ rf_parameter_grid = {
 rf_search = GridSearchCV(
     estimator=random_forest,
     param_grid=rf_parameter_grid,
-    scoring="average_precision",
+    scoring="roc_auc",
     cv=cv,
     n_jobs=1,
     refit=True,
@@ -468,7 +468,7 @@ rf_search = GridSearchCV(
 rf_search.fit(X_train, y_train)
 rf_tuned = rf_search.best_estimator_
 
-print("Best Random Forest CV PR-AUC:", round(rf_search.best_score_, 4))
+print("Best Random Forest CV ROC-AUC:", round(rf_search.best_score_, 4))
 print("Best Random Forest parameters:")
 print(rf_search.best_params_)
 
@@ -572,7 +572,7 @@ comparison.to_csv(
 
 
 # ---------------------------------------------------------------------
-# 8. Select the final model using five-fold training CV PR-AUC
+# 8. Select the final model using five-fold training CV ROC-AUC
 # ---------------------------------------------------------------------
 
 selected_models = {
@@ -584,7 +584,7 @@ selected_models = {
 }
 
 cv_selection_scores = {
-    row["model"]: float(row["average_precision_mean"])
+    row["model"]: float(row["roc_auc_mean"])
     for _, row in cv_results.iterrows()
     if row["model"] in selected_models
 }
@@ -597,7 +597,7 @@ selected_name = max(
 best_model = clone(selected_models[selected_name])
 best_model.fit(X_train, y_train)
 
-print("\nSelected model based on five-fold training CV PR-AUC:", selected_name)
+print("\nSelected model based on five-fold training CV ROC-AUC:", selected_name)
 print("CV selection scores:", cv_selection_scores)
 
 
@@ -725,6 +725,8 @@ model_v1_bundle = {
     "threshold": 0.5,
     "version": "v1",
     "target": TARGET,
+    "selected_model_name": "Logistic Regression L2",
+    "selection_metric": "five-fold CV ROC-AUC",
 }
 
 model_v2_bundle = {
@@ -734,6 +736,19 @@ model_v2_bundle = {
     "version": "v2",
     "target": TARGET,
     "selected_model_name": selected_name,
+    "selection_metric": "five-fold CV ROC-AUC",
+    "cv_roc_auc_mean": float(
+        cv_results.loc[
+            cv_results["model"] == selected_name,
+            "roc_auc_mean",
+        ].iloc[0]
+    ),
+    "cv_roc_auc_std": float(
+        cv_results.loc[
+            cv_results["model"] == selected_name,
+            "roc_auc_std",
+        ].iloc[0]
+    ),
     "false_negative_cost": FALSE_NEGATIVE_COST,
     "false_positive_cost": FALSE_POSITIVE_COST,
 }
@@ -813,19 +828,19 @@ report.extend(
         "Five-fold stratified cross-validation was performed on the training set.",
         "Random Forest was tuned using GridSearchCV with 3 values each for n_estimators and max_depth.",
 "XGBoost was tuned using RandomizedSearchCV with a fixed n_iter of 6.",
-"The champion was selected using mean five-fold validation PR-AUC.",
+"The champion was selected using the highest mean five-fold validation ROC-AUC. The held-out test set was not used for champion selection.",
         "",
         f"Selected model: **{selected_name}**",
         "",
-        "| Model | Mean CV ROC-AUC | Mean CV PR-AUC |",
+        "| Model | CV ROC-AUC (mean ± std) | CV PR-AUC (mean ± std) |",
         "|---|---:|---:|",
     ]
 )
 
 for _, row in cv_results.iterrows():
     report.append(
-        f"| {row['model']} | {row['roc_auc_mean']:.4f} | "
-        f"{row['average_precision_mean']:.4f} |"
+        f"| {row['model']} | {row['roc_auc_mean']:.4f} ± {row['roc_auc_std']:.4f} | "
+        f"{row['average_precision_mean']:.4f} ± {row['average_precision_std']:.4f} |"
     )
 
 report.extend(

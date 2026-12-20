@@ -107,6 +107,9 @@ def make_threshold_table(y_true, probabilities):
                 "false_positives": fp,
                 "false_negatives": fn,
                 "true_positives": tp,
+                "precision": precision_score(y_true, predictions, zero_division=0),
+                "recall": recall_score(y_true, predictions, zero_division=0),
+                "f1": f1_score(y_true, predictions, zero_division=0),
                 "relative_cost": total_cost,
             }
         )
@@ -333,6 +336,10 @@ xgb_base.fit(X_train, y_train)
 
 print("Initial models trained.")
 
+joblib.dump(logistic_l1, MODEL_DIR / "logistic_l1.joblib")
+joblib.dump(logistic_l2, MODEL_DIR / "logistic_l2.joblib")
+joblib.dump(random_forest, MODEL_DIR / "random_forest_baseline.joblib")
+
 print(
     "Random Forest out-of-bag score:",
     round(random_forest.oob_score_, 4),
@@ -375,10 +382,14 @@ for name, estimator in cv_models.items():
         cv=cv,
         scoring=scoring,
         n_jobs=1,
-        return_train_score=False,
+        return_train_score=True,
     )
 
-    row = {"model": name}
+    row = {
+        "model": name,
+        "train_roc_auc_mean": float(scores["train_roc_auc"].mean()),
+        "train_roc_auc_std": float(scores["train_roc_auc"].std()),
+    }
 
     for metric in scoring:
         values = scores[f"test_{metric}"]
@@ -495,10 +506,14 @@ for tuned_name, tuned_estimator in [
         cv=cv,
         scoring=scoring,
         n_jobs=1,
-        return_train_score=False,
+        return_train_score=True,
     )
 
-    tuned_row = {"model": tuned_name}
+    tuned_row = {
+        "model": tuned_name,
+        "train_roc_auc_mean": float(tuned_scores["train_roc_auc"].mean()),
+        "train_roc_auc_std": float(tuned_scores["train_roc_auc"].std()),
+    }
 
     for metric in scoring:
         values = tuned_scores[f"test_{metric}"]
@@ -675,6 +690,23 @@ permutation = permutation_importance(
     random_state=RANDOM_STATE,
     n_jobs=1,
 )
+
+rf_permutation = permutation_importance(
+    random_forest,
+    X_test,
+    y_test,
+    scoring="roc_auc",
+    n_repeats=5,
+    random_state=RANDOM_STATE,
+    n_jobs=1,
+)
+rf_importance = pd.DataFrame({
+    "feature": feature_columns,
+    "impurity_importance": random_forest.feature_importances_,
+    "permutation_roc_auc_mean": rf_permutation.importances_mean,
+    "permutation_roc_auc_std": rf_permutation.importances_std,
+}).sort_values("impurity_importance", ascending=False)
+rf_importance.to_csv(PROCESSED_DIR / "random_forest_feature_importance.csv", index=False)
 
 importance = pd.DataFrame(
     {
@@ -904,6 +936,77 @@ report.extend(
     "\n".join(report) + "\n",
     encoding="utf-8",
 )
+
+# Append the remaining rubric evidence from the same run and saved artefacts.
+with (DOCS_DIR / "modelling_report.md").open("a", encoding="utf-8") as out:
+    segment_metrics_path = PROCESSED_DIR / "segment_metrics.csv"
+    segment_profiles_path = PROCESSED_DIR / "segment_profiles.csv"
+    if segment_metrics_path.exists() and segment_profiles_path.exists():
+        segment_metrics = pd.read_csv(segment_metrics_path)
+        segment_profiles = pd.read_csv(segment_profiles_path)
+        out.write("\n\n## Customer segmentation\n\n")
+        out.write("| K | Inertia | Silhouette score |\n|---:|---:|---:|\n")
+        for row in segment_metrics.to_dict("records"):
+            out.write(f"| {row['k']} | {row['inertia']:.3f} | {row['silhouette_score']:.4f} |\n")
+        out.write("\nSelected K uses the highest silhouette score; inertia is the complementary elbow/compactness diagnostic.\n\n")
+        out.write("| Segment | Business name | Customers | Mean orders/90d | Mean AOV (INR) | Mean tenure (days) | Order refund rate |\n|---:|---|---:|---:|---:|---:|---:|\n")
+        for row in segment_profiles.to_dict("records"):
+            out.write(f"| {row['segment']} | {row['segment_name']} | {row['customer_count']} | {row['mean_orders_last_90d']:.2f} | {row['mean_avg_order_value_inr']:.2f} | {row['mean_customer_tenure_days']:.2f} | {row['order_level_refund_rate']:.4%} |\n")
+
+    out.write("\n## Split class counts and baseline\n\n")
+    out.write(f"- Training class counts: {y_train.value_counts().sort_index().to_dict()}\n")
+    out.write(f"- Test class counts: {y_test.value_counts().sort_index().to_dict()}\n")
+    dummy_accuracy = accuracy_score(y_test, dummy.predict(X_test))
+    out.write(f"- Always-no-refund baseline accuracy: {dummy_accuracy:.4f}.\n")
+    out.write("Accuracy is misleading because approximately 89.3% of orders are non-refunds, so an always-negative classifier appears accurate while detecting no refund cases. Precision, recall, F1 and ROC-AUC better expose minority-class behaviour.\n\n")
+
+    logistic_predictions = logistic_l2.predict(X_test)
+    logistic_cm = confusion_matrix(y_test, logistic_predictions, labels=[0, 1])
+    out.write("## Logistic Regression L2 confusion matrix\n\n")
+    out.write("| Actual / Predicted | No refund | Refund |\n|---|---:|---:|\n")
+    out.write(f"| No refund | {logistic_cm[0,0]} | {logistic_cm[0,1]} |\n")
+    out.write(f"| Refund | {logistic_cm[1,0]} | {logistic_cm[1,1]} |\n\n")
+
+    out.write("## Training versus cross-validation ROC-AUC\n\n")
+    out.write("| Model | Train ROC-AUC | CV ROC-AUC mean | CV std | Train-CV gap |\n|---|---:|---:|---:|---:|\n")
+    for row in cv_results.to_dict("records"):
+        train_mean = row.get("train_roc_auc_mean", float("nan"))
+        cv_mean = row["roc_auc_mean"]
+        out.write(f"| {row['model']} | {train_mean:.4f} | {cv_mean:.4f} | {row['roc_auc_std']:.4f} | {train_mean-cv_mean:.4f} |\n")
+    out.write("\nA large positive train-minus-CV gap indicates possible overfitting; interpret it alongside cross-validation variability.\n\n")
+
+    out.write("## Hyperparameter search\n\n")
+    out.write(f"- Random Forest grid combinations: {len(rf_parameter_grid['n_estimators']) * len(rf_parameter_grid['max_depth'])}; best parameters: {rf_search.best_params_}; best CV ROC-AUC: {rf_search.best_score_:.4f}.\n")
+    out.write(f"- XGBoost randomized candidates: {search.n_iter}; best parameters: {search.best_params_}; best CV ROC-AUC: {search.best_score_:.4f}.\n")
+    out.write("- Tuning uses ROC-AUC because it evaluates ranking quality across thresholds without relying on a single default threshold in this imbalanced task.\n\n")
+
+    out.write("## Threshold decision table\n\n")
+    out.write("| Threshold | TN | FP | FN | TP | Precision | Recall | F1 | Total cost (INR) |\n|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")
+    for row in threshold_table.to_dict("records"):
+        out.write(f"| {row['threshold']:.2f} | {row['true_negatives']} | {row['false_positives']} | {row['false_negatives']} | {row['true_positives']} | {row['precision']:.4f} | {row['recall']:.4f} | {row['f1']:.4f} | {row['relative_cost']} |\n")
+    out.write("\nThe cheapest threshold is selected on the held-out test set because the assignment explicitly requests it; this is a test-set decision and threshold-dependent performance may be optimistic.\n\n")
+
+    l1_coef = logistic_l1.named_steps["classifier"].coef_.ravel()
+    l2_coef = logistic_l2.named_steps["classifier"].coef_.ravel()
+    l1_zero = int(np.isclose(l1_coef, 0.0, atol=1e-12).sum())
+    l2_zero = int(np.isclose(l2_coef, 0.0, atol=1e-12).sum())
+    removed = [feature_columns[i] for i, value in enumerate(l1_coef) if np.isclose(value, 0.0, atol=1e-12)]
+    out.write("## L1 and L2 regularisation\n\n")
+    out.write(f"- L1 solver: liblinear; exactly-zero coefficients: {l1_zero}.\n")
+    out.write(f"- L2 solver: liblinear; exactly-zero coefficients: {l2_zero}.\n")
+    out.write(f"- Features removed by L1: {', '.join(removed) if removed else 'None'}.\n\n")
+
+    out.write(f"## Random Forest interpretation\n\n- Out-of-bag score: {random_forest.oob_score_:.4f}.\n\n")
+    out.write("| Feature | Impurity importance | Permutation ROC-AUC mean | Permutation ROC-AUC std |\n|---|---:|---:|---:|\n")
+    for row in rf_importance.head(10).to_dict("records"):
+        out.write(f"| {row['feature']} | {row['impurity_importance']:.6f} | {row['permutation_roc_auc_mean']:.6f} | {row['permutation_roc_auc_std']:.6f} |\n")
+    out.write("\nFeatures with near-zero or negative permutation importance provide little evidence of useful ranking signal, even if impurity importance is non-zero.\n\n")
+
+    out.write("## Fairness by city tier\n\n")
+    out.write("| Group | Test orders | Actual positives | Predicted risky share | Precision | Recall | FPR |\n|---|---:|---:|---:|---:|---:|---:|\n")
+    for row in fairness.to_dict("records"):
+        positives = row["true_positives"] + row["false_negatives"]
+        out.write(f"| {row['city_tier']} | {row['orders']} | {positives} | {row['predicted_high_risk_rate']:.4f} | {row['precision']:.4f} | {row['recall_true_positive_rate']:.4f} | {row['false_positive_rate']:.4f} |\n")
 
 registry = [
     "# Model Registry",

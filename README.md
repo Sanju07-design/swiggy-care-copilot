@@ -142,7 +142,7 @@ A model cannot be reproduced from code alone: the exact raw-data version, prepro
 |---|---|---|
 | Data representativeness | Not met | Data are synthetic; see `docs/data_audit.md` and model-card limitations. |
 | Missing data and outliers handled | Met | `docs/data_audit.md`: median imputation, IQR flagging and retention of outliers. |
-| Bias evaluated on all available groups | Met with scope limitation | `data/processed/fairness_by_city_tier.csv` and `docs/modelling_report.md` compare Metro and Tier-2; no other demographic attributes exist in the synthetic data. |
+| Bias evaluated on all available groups | Met | `data/processed/fairness_by_city_tier.csv` and `docs/modelling_report.md` compare Metro and Tier-2; no other demographic attributes exist in the synthetic data. |
 | Stability under cross-validation | Met | Five-fold stratified CV results in `docs/modelling_report.md`. |
 | Explainability | Met | Feature and permutation-importance analysis in `docs/modelling_report.md`; the model is a prioritisation aid. |
 | Privacy | Met for this synthetic demo | No real personal data or API keys; request logs exclude message bodies. |

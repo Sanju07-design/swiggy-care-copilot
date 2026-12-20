@@ -1,0 +1,881 @@
+"""Train and evaluate refund-risk prediction models."""
+
+from pathlib import Path
+import json
+import warnings
+
+import joblib
+import numpy as np
+import pandas as pd
+
+from sklearn.base import clone
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
+from sklearn.model_selection import (
+    RandomizedSearchCV,
+    StratifiedKFold,
+    cross_val_predict,
+    cross_validate,
+    train_test_split,
+)
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+from xgboost import XGBClassifier
+
+
+warnings.filterwarnings("ignore")
+
+DATA_PATH = Path("data/processed/orders_features.csv")
+PROCESSED_DIR = Path("data/processed")
+MODEL_DIR = Path("models")
+DOCS_DIR = Path("docs")
+
+for folder in [PROCESSED_DIR, MODEL_DIR, DOCS_DIR]:
+    folder.mkdir(parents=True, exist_ok=True)
+
+RANDOM_STATE = 42
+TEST_SIZE = 0.20
+
+# Working assumptions for relative business-cost analysis.
+FALSE_NEGATIVE_COST = 5
+FALSE_POSITIVE_COST = 1
+
+
+def calculate_metrics(y_true, probabilities, threshold=0.5):
+    """Calculate classification metrics at a selected threshold."""
+    predictions = (probabilities >= threshold).astype(int)
+
+    return {
+        "accuracy": accuracy_score(y_true, predictions),
+        "precision": precision_score(
+            y_true, predictions, zero_division=0
+        ),
+        "recall": recall_score(
+            y_true, predictions, zero_division=0
+        ),
+        "f1": f1_score(
+            y_true, predictions, zero_division=0
+        ),
+        "roc_auc": roc_auc_score(y_true, probabilities),
+        "average_precision": average_precision_score(
+            y_true, probabilities
+        ),
+    }
+
+
+def get_confusion_counts(y_true, predictions):
+    """Return TN, FP, FN and TP."""
+    tn, fp, fn, tp = confusion_matrix(
+        y_true, predictions, labels=[0, 1]
+    ).ravel()
+
+    return int(tn), int(fp), int(fn), int(tp)
+
+
+def make_threshold_table(y_true, probabilities):
+    """Evaluate business cost at multiple probability thresholds."""
+    rows = []
+
+    thresholds = np.round(np.arange(0.05, 1.00, 0.05), 2)
+
+    for threshold in thresholds:
+        predictions = (probabilities >= threshold).astype(int)
+        tn, fp, fn, tp = get_confusion_counts(y_true, predictions)
+
+        total_cost = (
+            FALSE_NEGATIVE_COST * fn
+            + FALSE_POSITIVE_COST * fp
+        )
+
+        rows.append(
+            {
+                "threshold": float(threshold),
+                "true_negatives": tn,
+                "false_positives": fp,
+                "false_negatives": fn,
+                "true_positives": tp,
+                "relative_cost": total_cost,
+            }
+        )
+
+    return pd.DataFrame(rows)
+
+
+def evaluate_city_tier(
+    test_orders, y_true, probabilities, threshold
+):
+    """Evaluate model error rates separately for Metro and Tier-2."""
+    rows = []
+    predictions = (probabilities >= threshold).astype(int)
+
+    groups = {
+        "Metro": test_orders["city_tier_Metro"].astype(bool),
+        "Tier-2": test_orders["city_tier_Tier-2"].astype(bool),
+    }
+
+    for group_name, mask in groups.items():
+        if int(mask.sum()) == 0:
+            continue
+
+        actual = np.asarray(y_true)[mask.to_numpy()]
+        predicted = predictions[mask.to_numpy()]
+
+        tn, fp, fn, tp = get_confusion_counts(actual, predicted)
+
+        rows.append(
+            {
+                "city_tier": group_name,
+                "orders": int(mask.sum()),
+                "actual_refund_rate": float(actual.mean()),
+                "predicted_high_risk_rate": float(predicted.mean()),
+                "precision": precision_score(
+                    actual, predicted, zero_division=0
+                ),
+                "recall_true_positive_rate": recall_score(
+                    actual, predicted, zero_division=0
+                ),
+                "false_positive_rate": (
+                    fp / (fp + tn) if (fp + tn) else 0.0
+                ),
+                "true_positives": tp,
+                "false_positives": fp,
+                "false_negatives": fn,
+                "true_negatives": tn,
+            }
+        )
+
+    return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------
+# 1. Load data and prepare the modelling table
+# ---------------------------------------------------------------------
+
+if not DATA_PATH.exists():
+    raise FileNotFoundError(
+        "Feature file not found. Run python -m src.data and "
+        "python -m src.features first."
+    )
+
+orders = pd.read_csv(DATA_PATH)
+
+TARGET = "refund_requested"
+
+if TARGET not in orders.columns:
+    raise ValueError(f"Target column '{TARGET}' was not found.")
+
+# Retain numeric and Boolean predictor columns.
+# IDs, dates stored as text, and raw categories are excluded.
+excluded_columns = {
+    "order_id",
+    "customer_id",
+    TARGET,
+}
+
+feature_columns = [
+    column
+    for column in orders.select_dtypes(
+        include=["number", "bool"]
+    ).columns
+    if column not in excluded_columns
+]
+
+if not feature_columns:
+    raise ValueError("No numeric modelling features were found.")
+
+X = orders[feature_columns].copy()
+y = orders[TARGET].astype(int).copy()
+
+if X.isnull().any().any():
+    missing = X.columns[X.isnull().any()].tolist()
+    raise ValueError(
+        f"Missing feature values found: {missing}. "
+        "Resolve these before training."
+    )
+
+if set(y.unique()) != {0, 1}:
+    raise ValueError(
+        f"Expected a binary target containing 0 and 1; found {sorted(y.unique())}"
+    )
+
+print("Loaded dataset:", orders.shape)
+print("Number of customers:", orders["customer_id"].nunique())
+print("Number of modelling features:", len(feature_columns))
+print("Feature columns:", feature_columns)
+print("Target distribution:")
+print(y.value_counts().sort_index())
+print(f"Refund rate: {y.mean() * 100:.2f}%")
+
+
+# ---------------------------------------------------------------------
+# 2. Stratified train/test split
+# ---------------------------------------------------------------------
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=TEST_SIZE,
+    random_state=RANDOM_STATE,
+    stratify=y,
+)
+
+print("\nTraining rows:", len(X_train))
+print("Test rows:", len(X_test))
+print(
+    "Training refund rate:",
+    round(y_train.mean() * 100, 2),
+    "%",
+)
+print(
+    "Test refund rate:",
+    round(y_test.mean() * 100, 2),
+    "%",
+)
+
+
+# ---------------------------------------------------------------------
+# 3. Define the models
+# ---------------------------------------------------------------------
+
+logistic_l2 = Pipeline(
+    steps=[
+        ("scaler", StandardScaler()),
+        (
+            "classifier",
+            LogisticRegression(
+                penalty="l2",
+                C=1.0,
+                solver="liblinear",
+                class_weight="balanced",
+                max_iter=3000,
+                random_state=RANDOM_STATE,
+            ),
+        ),
+    ]
+)
+
+logistic_l1 = Pipeline(
+    steps=[
+        ("scaler", StandardScaler()),
+        (
+            "classifier",
+            LogisticRegression(
+                penalty="l1",
+                C=1.0,
+                solver="liblinear",
+                class_weight="balanced",
+                max_iter=3000,
+                random_state=RANDOM_STATE,
+            ),
+        ),
+    ]
+)
+
+random_forest = RandomForestClassifier(
+    n_estimators=250,
+    max_depth=None,
+    min_samples_split=5,
+    min_samples_leaf=2,
+    max_features="sqrt",
+    class_weight="balanced_subsample",
+    bootstrap=True,
+    oob_score=True,
+    random_state=RANDOM_STATE,
+    n_jobs=-1,
+)
+
+positive_count = int(y_train.sum())
+negative_count = int(len(y_train) - positive_count)
+scale_pos_weight = negative_count / positive_count
+
+xgb_base = XGBClassifier(
+    n_estimators=200,
+    max_depth=3,
+    learning_rate=0.05,
+    subsample=0.85,
+    colsample_bytree=0.85,
+    reg_lambda=2.0,
+    scale_pos_weight=scale_pos_weight,
+    eval_metric="logloss",
+    tree_method="hist",
+    random_state=RANDOM_STATE,
+    n_jobs=4,
+    verbosity=0,
+)
+
+
+# ---------------------------------------------------------------------
+# 4. Fit baseline and initial models
+# ---------------------------------------------------------------------
+
+print("\nTraining initial models...")
+
+dummy = DummyClassifier(strategy="prior")
+dummy.fit(X_train, y_train)
+
+logistic_l2.fit(X_train, y_train)
+logistic_l1.fit(X_train, y_train)
+random_forest.fit(X_train, y_train)
+xgb_base.fit(X_train, y_train)
+
+print("Initial models trained.")
+
+print(
+    "Random Forest out-of-bag score:",
+    round(random_forest.oob_score_, 4),
+)
+
+
+# ---------------------------------------------------------------------
+# 5. Cross-validation
+# ---------------------------------------------------------------------
+
+print("\nRunning 3-fold stratified cross-validation...")
+
+cv = StratifiedKFold(
+    n_splits=3,
+    shuffle=True,
+    random_state=RANDOM_STATE,
+)
+
+scoring = {
+    "roc_auc": "roc_auc",
+    "average_precision": "average_precision",
+    "precision": "precision",
+    "recall": "recall",
+    "f1": "f1",
+}
+
+cv_models = {
+    "Logistic Regression L2": logistic_l2,
+    "Random Forest": random_forest,
+    "XGBoost Base": xgb_base,
+}
+
+cv_rows = []
+
+for name, estimator in cv_models.items():
+    scores = cross_validate(
+        estimator,
+        X_train,
+        y_train,
+        cv=cv,
+        scoring=scoring,
+        n_jobs=1,
+        return_train_score=False,
+    )
+
+    row = {"model": name}
+
+    for metric in scoring:
+        values = scores[f"test_{metric}"]
+        row[f"{metric}_mean"] = float(values.mean())
+        row[f"{metric}_std"] = float(values.std())
+
+    cv_rows.append(row)
+
+    print(
+        f"{name}: "
+        f"CV PR-AUC={row['average_precision_mean']:.4f}, "
+        f"CV ROC-AUC={row['roc_auc_mean']:.4f}"
+    )
+
+cv_results = pd.DataFrame(cv_rows)
+cv_results.to_csv(
+    PROCESSED_DIR / "cross_validation_results.csv",
+    index=False,
+)
+
+
+# ---------------------------------------------------------------------
+# 6. Hyperparameter tuning for XGBoost
+# ---------------------------------------------------------------------
+
+print("\nTuning XGBoost hyperparameters...")
+
+parameter_options = {
+    "n_estimators": [100, 150, 200, 250, 300],
+    "max_depth": [2, 3, 4],
+    "learning_rate": [0.03, 0.05, 0.08],
+    "subsample": [0.80, 0.90, 1.00],
+    "colsample_bytree": [0.80, 0.90, 1.00],
+    "reg_lambda": [1.0, 2.0, 4.0],
+}
+
+search = RandomizedSearchCV(
+    estimator=xgb_base,
+    param_distributions=parameter_options,
+    n_iter=6,
+    scoring="average_precision",
+    cv=cv,
+    random_state=RANDOM_STATE,
+    n_jobs=1,
+    refit=True,
+    verbose=1,
+)
+
+search.fit(X_train, y_train)
+
+xgb_tuned = search.best_estimator_
+
+print("Best XGBoost CV PR-AUC:", round(search.best_score_, 4))
+print("Best XGBoost parameters:")
+print(search.best_params_)
+
+with open(
+    MODEL_DIR / "xgboost_best_params.json",
+    "w",
+    encoding="utf-8",
+) as file:
+    json.dump(search.best_params_, file, indent=2)
+
+
+# ---------------------------------------------------------------------
+# 7. Compare models on the untouched test set
+# ---------------------------------------------------------------------
+
+print("\nEvaluating models on the test set...")
+
+test_models = {
+    "Dummy Baseline": dummy,
+    "Logistic Regression L1": logistic_l1,
+    "Logistic Regression L2": logistic_l2,
+    "Random Forest": random_forest,
+    "XGBoost Base": xgb_base,
+    "XGBoost Tuned": xgb_tuned,
+}
+
+test_probabilities = {}
+comparison_rows = []
+
+for name, estimator in test_models.items():
+    probabilities = estimator.predict_proba(X_test)[:, 1]
+    test_probabilities[name] = probabilities
+
+    model_metrics = calculate_metrics(
+        y_test,
+        probabilities,
+        threshold=0.5,
+    )
+
+    comparison_rows.append(
+        {
+            "model": name,
+            **model_metrics,
+        }
+    )
+
+    print(
+        f"{name}: "
+        f"PR-AUC={model_metrics['average_precision']:.4f}, "
+        f"ROC-AUC={model_metrics['roc_auc']:.4f}, "
+        f"F1={model_metrics['f1']:.4f}"
+    )
+
+comparison = pd.DataFrame(comparison_rows).sort_values(
+    "average_precision",
+    ascending=False,
+)
+
+comparison.to_csv(
+    PROCESSED_DIR / "model_comparison.csv",
+    index=False,
+)
+
+
+# ---------------------------------------------------------------------
+# 8. Select the final model using training-set CV PR-AUC
+# ---------------------------------------------------------------------
+
+cv_selection_scores = {
+    "Logistic Regression L2": float(
+        cv_results.loc[
+            cv_results["model"] == "Logistic Regression L2",
+            "average_precision_mean",
+        ].iloc[0]
+    ),
+    "Random Forest": float(
+        cv_results.loc[
+            cv_results["model"] == "Random Forest",
+            "average_precision_mean",
+        ].iloc[0]
+    ),
+    "XGBoost Tuned": float(search.best_score_),
+}
+
+selected_name = max(
+    cv_selection_scores,
+    key=cv_selection_scores.get,
+)
+
+selected_models = {
+    "Logistic Regression L2": logistic_l2,
+    "Random Forest": random_forest,
+    "XGBoost Tuned": xgb_tuned,
+}
+
+best_model = clone(selected_models[selected_name])
+best_model.fit(X_train, y_train)
+
+print("\nSelected model based on training CV PR-AUC:", selected_name)
+print("CV selection scores:", cv_selection_scores)
+
+
+# ---------------------------------------------------------------------
+# 9. Select a decision threshold from training out-of-fold predictions
+# ---------------------------------------------------------------------
+
+print("\nSelecting a decision threshold from training out-of-fold predictions...")
+
+oof_probabilities = cross_val_predict(
+    best_model,
+    X_train,
+    y_train,
+    cv=cv,
+    method="predict_proba",
+    n_jobs=1,
+)[:, 1]
+
+oof_cost_table = make_threshold_table(
+    y_train,
+    oof_probabilities,
+)
+
+best_cost_row = oof_cost_table.sort_values(
+    ["relative_cost", "threshold"],
+    ascending=[True, False],
+).iloc[0]
+
+selected_threshold = float(best_cost_row["threshold"])
+
+# Evaluate all thresholds on the held-out test set.
+threshold_table = make_threshold_table(
+    y_test,
+    best_model.predict_proba(X_test)[:, 1],
+)
+
+threshold_table["selected_training_threshold"] = (
+    threshold_table["threshold"] == selected_threshold
+)
+
+threshold_table.to_csv(
+    PROCESSED_DIR / "threshold_cost_analysis.csv",
+    index=False,
+)
+
+print("Selected threshold:", selected_threshold)
+print(
+    "Training out-of-fold relative cost:",
+    int(best_cost_row["relative_cost"]),
+)
+print(
+    "False-negative cost assumption:",
+    FALSE_NEGATIVE_COST,
+)
+print(
+    "False-positive cost assumption:",
+    FALSE_POSITIVE_COST,
+)
+
+
+# ---------------------------------------------------------------------
+# 10. Fairness analysis by city tier
+# ---------------------------------------------------------------------
+
+best_test_probabilities = best_model.predict_proba(X_test)[:, 1]
+
+test_orders = orders.loc[X_test.index].copy()
+
+fairness = evaluate_city_tier(
+    test_orders,
+    y_test,
+    best_test_probabilities,
+    selected_threshold,
+)
+
+fairness.to_csv(
+    PROCESSED_DIR / "fairness_by_city_tier.csv",
+    index=False,
+)
+
+print("\nFairness analysis by city tier:")
+print(fairness.to_string(index=False))
+
+
+# ---------------------------------------------------------------------
+# 11. Native and permutation feature importance
+# ---------------------------------------------------------------------
+
+print("\nCalculating permutation feature importance...")
+
+permutation = permutation_importance(
+    best_model,
+    X_test,
+    y_test,
+    scoring="average_precision",
+    n_repeats=5,
+    random_state=RANDOM_STATE,
+    n_jobs=1,
+)
+
+importance = pd.DataFrame(
+    {
+        "feature": feature_columns,
+        "permutation_importance_mean": permutation.importances_mean,
+        "permutation_importance_std": permutation.importances_std,
+    }
+)
+
+# Add native importance where supported.
+classifier = best_model
+
+if isinstance(best_model, Pipeline):
+    classifier = best_model.named_steps["classifier"]
+
+if hasattr(classifier, "feature_importances_"):
+    importance["model_importance"] = classifier.feature_importances_
+
+elif hasattr(classifier, "coef_"):
+    importance["model_importance"] = np.abs(
+        classifier.coef_[0]
+    )
+
+else:
+    importance["model_importance"] = np.nan
+
+importance = importance.sort_values(
+    "permutation_importance_mean",
+    ascending=False,
+)
+
+importance.to_csv(
+    PROCESSED_DIR / "feature_importance.csv",
+    index=False,
+)
+
+print("\nTop 10 features:")
+print(importance.head(10).to_string(index=False))
+
+
+# ---------------------------------------------------------------------
+# 12. Save model versions
+# ---------------------------------------------------------------------
+
+# Version 1: Logistic Regression L2 reference model.
+joblib.dump(
+    {
+        "model": logistic_l2,
+        "feature_columns": feature_columns,
+        "threshold": 0.5,
+        "version": "v1",
+        "target": TARGET,
+    },
+    MODEL_DIR / "refund_risk_v1.joblib",
+)
+
+# Version 2: model selected by training cross-validation.
+joblib.dump(
+    {
+        "model": best_model,
+        "feature_columns": feature_columns,
+        "threshold": selected_threshold,
+        "version": "v2",
+        "target": TARGET,
+        "selected_model_name": selected_name,
+        "false_negative_cost": FALSE_NEGATIVE_COST,
+        "false_positive_cost": FALSE_POSITIVE_COST,
+    },
+    MODEL_DIR / "refund_risk_v2.joblib",
+)
+
+
+# ---------------------------------------------------------------------
+# 13. Write modelling report and registry
+# ---------------------------------------------------------------------
+
+best_test_metrics = calculate_metrics(
+    y_test,
+    best_test_probabilities,
+    threshold=selected_threshold,
+)
+
+report = [
+    "# Refund-Risk Modelling Report",
+    "",
+    "## Dataset and split",
+    "",
+    f"- Total orders: {len(orders)}",
+    f"- Unique customers: {orders['customer_id'].nunique()}",
+    f"- Target: `{TARGET}`",
+    f"- Refund rate: {y.mean() * 100:.2f}%",
+    f"- Train/test split: {1 - TEST_SIZE:.0%}/{TEST_SIZE:.0%}",
+    f"- Random state: {RANDOM_STATE}",
+    f"- Numeric and Boolean features: {len(feature_columns)}",
+    "",
+    "## Models evaluated",
+    "",
+    "- Dummy prior baseline",
+    "- Logistic Regression with L1 regularisation",
+    "- Logistic Regression with L2 regularisation",
+    "- Random Forest with out-of-bag evaluation",
+    "- XGBoost baseline",
+    "- Tuned XGBoost",
+    "",
+    "## Test-set model comparison",
+    "",
+    "| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC |",
+    "|---|---:|---:|---:|---:|---:|---:|",
+]
+
+for _, row in comparison.iterrows():
+    report.append(
+        f"| {row['model']} | {row['accuracy']:.4f} | "
+        f"{row['precision']:.4f} | {row['recall']:.4f} | "
+        f"{row['f1']:.4f} | {row['roc_auc']:.4f} | "
+        f"{row['average_precision']:.4f} |"
+    )
+
+report.extend(
+    [
+        "",
+        "## Cross-validation",
+        "",
+        "Three-fold stratified cross-validation was performed on the training set.",
+        "The final model was selected using mean validation PR-AUC.",
+        "",
+        f"Selected model: **{selected_name}**",
+        "",
+        "| Model | Mean CV ROC-AUC | Mean CV PR-AUC |",
+        "|---|---:|---:|",
+    ]
+)
+
+for _, row in cv_results.iterrows():
+    report.append(
+        f"| {row['model']} | {row['roc_auc_mean']:.4f} | "
+        f"{row['average_precision_mean']:.4f} |"
+    )
+
+report.extend(
+    [
+        f"| XGBoost Tuned | Not separately reported | {search.best_score_:.4f} |",
+        "",
+        "## Selected model test performance",
+        "",
+        f"- Threshold: {selected_threshold:.2f}",
+        f"- Accuracy: {best_test_metrics['accuracy']:.4f}",
+        f"- Precision: {best_test_metrics['precision']:.4f}",
+        f"- Recall: {best_test_metrics['recall']:.4f}",
+        f"- F1: {best_test_metrics['f1']:.4f}",
+        f"- ROC-AUC: {best_test_metrics['roc_auc']:.4f}",
+        f"- PR-AUC: {best_test_metrics['average_precision']:.4f}",
+        "",
+        "## Threshold cost analysis",
+        "",
+        f"- False-negative relative cost: {FALSE_NEGATIVE_COST}",
+        f"- False-positive relative cost: {FALSE_POSITIVE_COST}",
+        "- The threshold was selected using training-set out-of-fold predictions.",
+        "- Test-set threshold results are saved separately.",
+        "",
+        "## Fairness analysis",
+        "",
+        "Error rates were compared for Metro and Tier-2 city groups. "
+        "Review the group sample sizes, recall and false-positive rates "
+        "before operational use.",
+        "",
+        "## Feature importance",
+        "",
+        "Permutation importance was calculated on the held-out test set "
+        "using average precision. Native model importance or absolute "
+        "standardised logistic coefficients are also reported where available.",
+        "",
+        "## Limitations",
+        "",
+        "- The dataset is synthetic and does not establish real-world Swiggy performance.",
+        "- Relative error costs are working assumptions, not measured financial costs.",
+        "- Fairness metrics can be unstable for small subgroups.",
+        "- The model predicts the supplied refund-request target, not fraud or refund validity.",
+        "",
+        "## Generated files",
+        "",
+        "- `data/processed/model_comparison.csv`",
+        "- `data/processed/cross_validation_results.csv`",
+        "- `data/processed/threshold_cost_analysis.csv`",
+        "- `data/processed/fairness_by_city_tier.csv`",
+        "- `data/processed/feature_importance.csv`",
+        "- `models/refund_risk_v1.joblib`",
+        "- `models/refund_risk_v2.joblib`",
+        "- `models/xgboost_best_params.json`",
+    ]
+)
+
+(DOCS_DIR / "modelling_report.md").write_text(
+    "\n".join(report) + "\n",
+    encoding="utf-8",
+)
+
+registry = [
+    "# Model Registry",
+    "",
+    "## Refund-risk models",
+    "",
+    "| Version | Model | Purpose |",
+    "|---|---|---|",
+    "| v1 | Logistic Regression L2 | Reference/baseline interpretable model |",
+    f"| v2 | {selected_name} | Model selected using training CV PR-AUC |",
+    "",
+    "### v2 details",
+    "",
+    f"- Target: `{TARGET}`",
+    f"- Selected threshold: {selected_threshold:.2f}",
+    f"- Test PR-AUC: {best_test_metrics['average_precision']:.4f}",
+    f"- Test ROC-AUC: {best_test_metrics['roc_auc']:.4f}",
+    f"- Random state: {RANDOM_STATE}",
+    "",
+    "Model files are stored as joblib artifacts. The dataset is synthetic; "
+    "these models are for the assignment and demonstration only.",
+]
+
+(MODEL_DIR / "model_registry.md").write_text(
+    "\n".join(registry) + "\n",
+    encoding="utf-8",
+)
+
+
+# ---------------------------------------------------------------------
+# 14. Final summary
+# ---------------------------------------------------------------------
+
+print("\n========== TRAINING COMPLETE ==========")
+print("Selected model:", selected_name)
+print("Selected threshold:", selected_threshold)
+print("Test metrics:")
+for key, value in best_test_metrics.items():
+    print(f"{key}: {value:.4f}")
+
+print("\nGenerated model and report files:")
+for path in [
+    PROCESSED_DIR / "model_comparison.csv",
+    PROCESSED_DIR / "cross_validation_results.csv",
+    PROCESSED_DIR / "threshold_cost_analysis.csv",
+    PROCESSED_DIR / "fairness_by_city_tier.csv",
+    PROCESSED_DIR / "feature_importance.csv",
+    MODEL_DIR / "refund_risk_v1.joblib",
+    MODEL_DIR / "refund_risk_v2.joblib",
+    MODEL_DIR / "xgboost_best_params.json",
+    MODEL_DIR / "model_registry.md",
+    DOCS_DIR / "modelling_report.md",
+]:
+    print("-", path)

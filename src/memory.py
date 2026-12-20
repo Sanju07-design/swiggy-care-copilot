@@ -142,11 +142,11 @@ class ConversationMemory:
 
         normalized_role = role.strip().lower()
 
-        if normalized_role in ("ai", "bot"):
-            normalized_role = "assistant"
+        if normalized_role in ("assistant", "bot", "ai"):
+            normalized_role = "AI"
 
-        if normalized_role not in ("user", "assistant"):
-            raise ValueError("Role must be 'user' or 'assistant'.")
+        if normalized_role not in ("user", "AI"):
+            raise ValueError("Role must be 'user' or 'AI'.")
 
         clean_text = text.strip()
 
@@ -239,12 +239,8 @@ class ConversationMemory:
     def count_tokens(self, text):
         """Count MiniLM tokenizer tokens without special tokens."""
         tokenizer = self._get_model().tokenizer
-        return len(
-            tokenizer.encode(
-                text,
-                add_special_tokens=False,
-            )
-        )
+        # The assignment approximates tokens as whitespace-separated words.
+        return len(str(text).split())
 
     def history_for_prompt(
         self,
@@ -261,10 +257,15 @@ class ConversationMemory:
         if not isinstance(max_tokens, int) or max_tokens < 1:
             raise ValueError("max_tokens must be a positive integer.")
 
-        if query is not None:
-            candidates = self.recall(query, k=k)
-        else:
-            candidates = list(reversed(self.memory_items))
+        # Buffer view: most recent full conversation turns first.
+        # Semantic recall remains available independently through recall(query, k).
+        candidates = [
+            {
+                "text": f"{turn['role']}: {turn['text']}",
+                "kind": "conversation",
+            }
+            for turn in reversed(self.conversation_history)
+        ]
 
         selected = []
         used_tokens = 0

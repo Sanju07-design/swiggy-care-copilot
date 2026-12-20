@@ -6,6 +6,7 @@ from typing import Optional
 from src.llm import build_prompt, mock_llm
 from src.memory import ConversationMemory, MAX_CONTEXT_TOKENS
 from src.tools import execute_tool
+from src.text_inference import classify_ticket
 
 
 class SwiggyCareAgent:
@@ -59,6 +60,8 @@ class SwiggyCareAgent:
             text,
             flags=re.IGNORECASE,
         )
+        malformed_order_id = any(len(value) != 9 for value in explicit_ids)
+        ticket_category, ticket_confidence = classify_ticket(text)
 
         order_reference = bool(
             explicit_ids
@@ -112,6 +115,9 @@ class SwiggyCareAgent:
 
         return {
             "message": text,
+            "ticket_category": ticket_category,
+            "ticket_confidence": ticket_confidence,
+            "malformed_order_id": malformed_order_id,
             "order_reference": order_reference,
             "order_id": order_id,
             "delay_intent": delay_intent,
@@ -132,6 +138,14 @@ class SwiggyCareAgent:
         refund_intent = perception["refund_intent"]
 
         plan = []
+
+        if perception.get("malformed_order_id"):
+            return {
+                "plan": [],
+                "missing_order_id": False,
+                "malformed_order_id": True,
+                "explanation": "Reject an order reference that is not ORD followed by exactly six digits.",
+            }
 
         if perception.get("greeting_intent"):
             return {
@@ -160,11 +174,12 @@ class SwiggyCareAgent:
                 {"order_id": order_id},
             ))
 
-            if delay_intent:
-                plan.append((
-                    "check_delay_compensation",
-                    {"order_id": order_id},
-                ))
+            # Every well-formed order reference is checked against the
+            # order record and P01 regardless of its classifier category.
+            plan.append((
+                "check_delay_compensation",
+                {"order_id": order_id},
+            ))
 
             if risk_intent:
                 plan.append((
@@ -216,6 +231,9 @@ class SwiggyCareAgent:
                 action_input=tool_input,
                 observation=result,
             )
+            # Stop after an unknown order lookup; no other tool is permitted.
+            if tool_name == "get_order_details" and result.get("status") == "error":
+                break
 
         return results
 
@@ -482,6 +500,8 @@ class SwiggyCareAgent:
                 "order_reference": perception["order_reference"],
                 "delay_intent": perception["delay_intent"],
                 "risk_intent": perception["risk_intent"],
+                "ticket_category": perception["ticket_category"],
+                "malformed_order_id": perception["malformed_order_id"],
                 "extracted_facts": turn["extracted_facts"],
             },
         )
@@ -508,7 +528,10 @@ class SwiggyCareAgent:
         )
 
         # Ask for an order ID when it is essential but not available.
-        if reasoning["missing_order_id"]:
+        if reasoning.get("malformed_order_id"):
+            response = "I could not recognise that order ID. Please use ORD followed by exactly six digits."
+            results = {}
+        elif reasoning["missing_order_id"]:
             response = (
                 "I can check that for you. Please share your order ID "
                 "(for example, ORD000266)."

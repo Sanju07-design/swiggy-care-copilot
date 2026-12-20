@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.agent import SwiggyCareAgent
 from src.memory import ConversationMemory
-from src.predict import predict_one, predict_order_risk
+from src.predict import predict_one, predict_order_risk, load_model
 from src.rag import answer as search_policy_answer
 from src.text_inference import classify_ticket_details
 
@@ -253,6 +253,7 @@ def health_check():
     return {
         "status": "ok" if all_available else "degraded",
         "service": "Swiggy Care Copilot API",
+        "model_version": load_model("v2").get("version", "v2"),
         "artefacts": artefacts,
     }
 
@@ -311,7 +312,6 @@ def ticket_classification(request: TicketRequest):
         raise HTTPException(status_code=503, detail=str(exc))
 
 
-@app.post("/ask", tags=["Policy RAG"])
 @app.post("/search_policy", tags=["Policy RAG"])
 @app.post("/search-policy", tags=["Policy RAG"], include_in_schema=False)
 def policy_search(request: PolicyRequest):
@@ -333,6 +333,22 @@ def policy_search(request: PolicyRequest):
         raise HTTPException(status_code=422, detail=str(exc))
     except FileNotFoundError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
+
+
+@app.post("/ask", tags=["Customer Care Agent"])
+def ask_agent(request: ChatRequest):
+    """Run the session-aware care agent using the assignment /ask contract."""
+    try:
+        agent = _get_agent(request.session_id)
+        result = agent.process_message(request.message)
+        return {
+            "status": "success",
+            "session_id": request.session_id,
+            "answer": result["response"],
+            "trace": result["trace"],
+        }
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
 
 @app.post("/chat", tags=["Customer Care Agent"])

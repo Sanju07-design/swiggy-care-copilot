@@ -38,7 +38,7 @@ from xgboost import XGBClassifier
 
 warnings.filterwarnings("ignore")
 
-DATA_PATH = Path("data/processed/orders_features.csv")
+DATA_PATH = Path("data/processed/orders_model.csv")
 PROCESSED_DIR = Path("data/processed")
 MODEL_DIR = Path("models")
 DOCS_DIR = Path("docs")
@@ -670,7 +670,7 @@ permutation = permutation_importance(
     best_model,
     X_test,
     y_test,
-    scoring="average_precision",
+    scoring="roc_auc",
     n_repeats=5,
     random_state=RANDOM_STATE,
     n_jobs=1,
@@ -913,7 +913,7 @@ registry = [
     "| Version | Model | Purpose |",
     "|---|---|---|",
     "| v1 | Logistic Regression L2 | Reference/baseline interpretable model |",
-    f"| v2 | {selected_name} | Model selected using training CV PR-AUC |",
+    f"| v2 | {selected_name} | Model selected using five-fold training CV ROC-AUC |",
     "",
     "### v2 details",
     "",

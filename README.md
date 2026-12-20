@@ -36,6 +36,7 @@ python -m src.text
 python -m src.build_text_report
 python -m src.rag
 python -m src.evaluate_agent
+python -m src.build_submission_summary
 python -m pytest -q
 ```
 

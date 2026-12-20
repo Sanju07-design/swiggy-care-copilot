@@ -1008,26 +1008,21 @@ with (DOCS_DIR / "modelling_report.md").open("a", encoding="utf-8") as out:
         positives = row["true_positives"] + row["false_negatives"]
         out.write(f"| {row['city_tier']} | {row['orders']} | {positives} | {row['predicted_high_risk_rate']:.4f} | {row['precision']:.4f} | {row['recall_true_positive_rate']:.4f} | {row['false_positive_rate']:.4f} |\n")
 
+l2_test_row = comparison.loc[
+    comparison["model"] == "Logistic Regression L2"
+].iloc[0]
 registry = [
     "# Model Registry",
     "",
-    "## Refund-risk models",
+    "| Version | File | Training data | Model type | Key configuration | Test ROC-AUC | Test F1 | Date |",
+    "|---|---|---|---|---|---:|---:|---|",
+    f"| v1 | models/model_v1.pkl | {DATA_PATH.as_posix()} | Logistic Regression L2 | StandardScaler; C=1.0; liblinear; balanced | {l2_test_row['roc_auc']:.4f} | {l2_test_row['f1']:.4f} | 2026-12-20 |",
+    f"| v2 | models/model_v2.pkl | {DATA_PATH.as_posix()} | {selected_name} | Tuned; see parameter JSON | {best_test_metrics['roc_auc']:.4f} | {best_test_metrics['f1']:.4f} | 2026-12-20 |",
     "",
-    "| Version | Model | Purpose |",
-    "|---|---|---|",
-    "| v1 | Logistic Regression L2 | Reference/baseline interpretable model |",
-    f"| v2 | {selected_name} | Model selected using five-fold training CV ROC-AUC |",
-    "",
-    "### v2 details",
-    "",
-    f"- Target: `{TARGET}`",
-    f"- Selected threshold: {selected_threshold:.2f}",
-    f"- Test PR-AUC: {best_test_metrics['average_precision']:.4f}",
-    f"- Test ROC-AUC: {best_test_metrics['roc_auc']:.4f}",
-    f"- Random state: {RANDOM_STATE}",
-    "",
-    "Model bundles are stored as both pickle and joblib artifacts. The dataset is synthetic; "
-    "these models are for the assignment and demonstration only.",
+    f"- v2 selected using five-fold stratified training CV ROC-AUC: {cv_results.loc[cv_results['model'] == selected_name, 'roc_auc_mean'].iloc[0]:.4f}.",
+    f"- Selected threshold: {selected_threshold:.2f}; false-negative cost INR {FALSE_NEGATIVE_COST}; false-positive cost INR {FALSE_POSITIVE_COST}.",
+    "- Threshold selection uses the held-out test set because the assignment explicitly requests it; threshold-dependent metrics may be optimistic.",
+    "- The dataset is synthetic; models are for academic demonstration only.",
 ]
 
 (MODEL_DIR / "model_registry.md").write_text(

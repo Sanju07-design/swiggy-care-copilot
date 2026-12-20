@@ -75,7 +75,7 @@ class SwiggyCareAgent:
             or "about it" in lower
         )
 
-        remembered_order = self.memory.get_facts().get("last_order_id")
+        remembered_order = self.memory.get_facts().get("last_order_id", None)
 
         if explicit_ids:
             order_id = explicit_ids[-1].upper()
@@ -316,7 +316,7 @@ class SwiggyCareAgent:
         if re.match(r"^(hi|hello|hey)\b", lower):
             facts = self.memory.get_facts()
             name = facts.get("customer_name", "there")
-            city = facts.get("city")
+            city = facts.get("city", None)
 
             location_text = f" from {city}" if city else ""
             return (
@@ -408,8 +408,8 @@ class SwiggyCareAgent:
                 action="MEMORY_LOOKUP",
                 action_input={"requested_facts": ["customer_name", "last_order_id"]},
                 observation={
-                    "customer_name": facts.get("customer_name"),
-                    "last_order_id": facts.get("last_order_id"),
+                    "customer_name": facts.get("customer_name", None),
+                    "last_order_id": facts.get("last_order_id", None),
                 },
             )
 

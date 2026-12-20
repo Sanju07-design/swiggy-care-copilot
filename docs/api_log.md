@@ -486,6 +486,9 @@ The following request/response pairs and durations were captured by \`src/captur
 
 The batch inference function checks the first 20 in-memory probabilities against independent predict_one calls with an absolute tolerance of 1e-9 before it writes the output CSV.
 
-Use batch mode for scheduled proactive scans, nightly prioritisation and bulk reconciliation because throughput matters more than interactive latency. Use predict_one for a live care conversation or a single incoming order because the result is needed immediately and only one record is evaluated.
+- Batch mode: use for nightly scans that rank all unreviewed orders for proactive care outreach.
+- Batch mode: use for bulk reconciliation after a delivery or payment incident because many orders are evaluated together.
+- Real-time predict_one: use when a care agent opens one order during a live conversation and needs an immediate risk estimate.
+- Real-time predict_one: use for an individual incoming order where waiting for the next batch would delay human review.
 
 Batch output: \`data/processed/batch_predictions_4000.csv\`.

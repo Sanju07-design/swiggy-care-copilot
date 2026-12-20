@@ -382,7 +382,7 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "- Missing and unknown order IDs are handled separately.",
         "- Out-of-scope policy questions are refused when the RAG confidence "
         "threshold is not met.",
-        "- Memory context is limited by the configured MiniLM tokenizer budget.",
+        "- The conversation buffer is limited to 150 whitespace-separated words; vector memory and key facts are retained.",
         "",
         "## 8. Trace format",
         "",

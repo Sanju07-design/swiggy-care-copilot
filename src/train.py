@@ -1019,7 +1019,7 @@ with (DOCS_DIR / "modelling_report.md").open("a", encoding="utf-8") as out:
             "recall": abs(float(fairness.iloc[0]["recall_true_positive_rate"]) - float(fairness.iloc[1]["recall_true_positive_rate"])),
             "false-positive rate": abs(float(fairness.iloc[0]["false_positive_rate"]) - float(fairness.iloc[1]["false_positive_rate"])),
         }
-        out.write("\nAbsolute Metro versus Tier-2 gaps: " + ", ".join(f"{name}={gap:.4f}" for name, gap in metric_gaps.items()) + ". The predicted-risk-share and recall gaps are material and are not treated as acceptable for an automated decision; the precision gap is smaller. Tier-2 positive support is small, so all estimates are indicative only. A concrete mitigation to test is recalibration or a threshold review on a separate validation set, followed by a fresh subgroup evaluation and human approval.\n")
+        out.write("\nAbsolute Metro versus Tier-2 gaps: " + ", ".join(f"{name}={gap:.4f}" for name, gap in metric_gaps.items()) + ". The predicted-risk-share, recall and false-positive-rate gaps are material and are not acceptable for an automated decision; the precision gap is comparatively small and provisionally acceptable for this synthetic evaluation. Tier-2 positive support is small, so all estimates are indicative only. A concrete mitigation to test is recalibration or a threshold review on a separate validation set, followed by a fresh subgroup evaluation and human approval.\n")
 
 l2_test_row = comparison.loc[
     comparison["model"] == "Logistic Regression L2"

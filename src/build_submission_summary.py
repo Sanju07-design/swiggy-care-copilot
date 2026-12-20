@@ -91,7 +91,11 @@ def main():
             f"{metro['predicted_high_risk_rate']:.2%} and {tier2['predicted_high_risk_rate']:.2%}; "
             f"precision is {metro['precision']:.2%} and {tier2['precision']:.2%}; "
             f"recall is {metro['recall_true_positive_rate']:.2%} and {tier2['recall_true_positive_rate']:.2%}. "
-            "Tier-2 positive support is small, so these estimates are indicative only."
+            f"Absolute gaps are {abs(metro['predicted_high_risk_rate']-tier2['predicted_high_risk_rate']):.2%} "
+            f"for predicted-risk share, {abs(metro['precision']-tier2['precision']):.2%} for precision, "
+            f"and {abs(metro['recall_true_positive_rate']-tier2['recall_true_positive_rate']):.2%} for recall. "
+            "The predicted-risk-share and recall gaps are material and not acceptable for automated decisions; "
+            "the precision gap is comparatively small. Tier-2 positive support is small, so these estimates are indicative only."
         )
         fair_start = readme.index("**Fairness findings:**")
         fair_end = readme.index("\n\n**Known limitations:**", fair_start)

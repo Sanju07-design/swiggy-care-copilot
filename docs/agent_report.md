@@ -62,7 +62,7 @@ The complete customer messages and agent responses are stored in `data/processed
 | Malformed order ID or blank message | Polite validation response; no tool call |
 | Any well-formed order ID | get_order_details and check_delay_compensation |
 | Valid order ID plus refund-risk request | Also call predict_refund_risk |
-| Policy question without an order ID | search_policy |
+| Policy question (with or without an order ID) | search_policy in addition to mandatory order tools |
 | Unknown order ID | Call get_order_details once, then stop and refuse politely |
 | Name/order memory question | Read key facts; no order tools |
 | Earlier-question memory request | Use vector recall and cite the recalled turn number in the trace |
@@ -96,7 +96,7 @@ Detailed scenario outputs are recorded in `data/processed/agent_evaluation.csv`.
 - High-risk cases are identified for human review under P12.
 - Missing and unknown order IDs are handled separately.
 - Out-of-scope policy questions are refused when the RAG confidence threshold is not met.
-- Memory context is limited by the configured MiniLM tokenizer budget.
+- The conversation buffer is limited to 150 whitespace-separated words; vector memory and key facts are retained.
 
 ## 8. Trace format
 

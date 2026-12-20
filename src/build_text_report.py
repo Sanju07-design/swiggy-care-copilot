@@ -320,7 +320,12 @@ Rows represent actual categories; columns represent predicted categories.
 - Input dimensions: 384.
 - Hidden layers: 128 and 64.
 - Activation: ReLU.
+- Optimizer: Adam.
+- Learning rate: 0.001.
+- Weight decay: 0.0001.
 - Dropout: 0.25 and 0.15.
+- Regularisation rationale: dropout and weight decay reduce overfitting on the small synthetic training split.
+- Loss: CrossEntropyLoss applied to raw logits and integer class indices.
 - Output: six ticket categories.
 - Training epochs: {len(history)}.
 - Accuracy from saved confusion matrix: {mlp_accuracy:.4f}.

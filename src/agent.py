@@ -96,6 +96,13 @@ class SwiggyCareAgent:
                 "payment reversal",
             ),
         )
+        policy_question_intent = bool(
+            lower.endswith("?")
+            or re.match(
+                r"^(how|what|when|where|can|do|does|is|are|will|should)\\b",
+                lower,
+            )
+        )
 
         greeting_intent = bool(
             re.match(r"^(hi|hello|hey)\b", lower)
@@ -124,6 +131,7 @@ class SwiggyCareAgent:
             "delay_intent": delay_intent,
             "risk_intent": risk_intent,
             "refund_intent": refund_intent,
+            "policy_question_intent": policy_question_intent,
             "greeting_intent": greeting_intent,
             "memory_intent": (
                 previous_question_intent or customer_fact_intent
@@ -137,6 +145,16 @@ class SwiggyCareAgent:
         delay_intent = perception["delay_intent"]
         risk_intent = perception["risk_intent"]
         refund_intent = perception["refund_intent"]
+        policy_question_intent = perception["policy_question_intent"]
+        ticket_category = perception["ticket_category"]
+        policy_categories = {
+            "late_delivery",
+            "wrong_or_missing_item",
+            "payment_failure",
+            "refund_status",
+            "food_quality",
+            "app_or_account",
+        }
 
         plan = []
 
@@ -206,7 +224,9 @@ class SwiggyCareAgent:
                 {"query": perception["message"]},
             ))
 
-        elif not order_id:
+        elif (policy_question_intent or not order_id) and ticket_category in policy_categories:
+            # The classifier selects the policy-question route only. It never
+            # suppresses the mandatory order-detail and P01 checks above.
             plan.append((
                 "search_policy",
                 {"query": perception["message"]},

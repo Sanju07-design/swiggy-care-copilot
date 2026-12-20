@@ -105,12 +105,12 @@ def main():
         "",
         "The server was started locally in a separate terminal using:",
         "",
-        "\`\`\`bash",
+        "```bash",
         "uvicorn app:app --host 127.0.0.1 --port 8000",
-        "\`\`\`",
+        "```",
         "",
         "The following request/response pairs and durations were captured by "
-        "\`src/capture_api_evidence.py\` against the running localhost server. "
+        "`src/capture_api_evidence.py` against the running localhost server. "
         "Request bodies are shown here for the assignment; the application request log "
         "continues to store metadata only.",
         "",
@@ -143,15 +143,15 @@ def main():
                 "",
                 "**Request JSON**",
                 "",
-                "\`\`\`json",
+                "```json",
                 json.dumps(item["request"], indent=2, ensure_ascii=False),
-                "\`\`\`",
+                "```",
                 "",
                 "**Response JSON**",
                 "",
-                "\`\`\`json",
+                "```json",
                 json.dumps(item["response"], indent=2, ensure_ascii=False),
-                "\`\`\`",
+                "```",
                 "",
             ]
 
@@ -172,7 +172,7 @@ def main():
         "- Real-time predict_one: use when a care agent opens one order during a live conversation and needs an immediate risk estimate.",
         "- Real-time predict_one: use for an individual incoming order where waiting for the next batch would delay human review.",
         "",
-        f"Batch output: \`{OUTPUT_CSV.relative_to(ROOT)}\`.",
+        f"Batch output: `{OUTPUT_CSV.relative_to(ROOT)}`.",
         "",
     ]
 

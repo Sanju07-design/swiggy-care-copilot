@@ -1,4 +1,4 @@
-name: Swiggy Care Copilot Reproducible Submission
+name: Swiggy Care Copilot CI
 
 on:
   push:
@@ -7,17 +7,18 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: swiggy-care-copilot-${{ github.ref }}
+  group: swiggy-care-copilot-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  reproduce-test-and-publish:
-    if: github.actor != 'github-actions[bot]'
+  test:
     runs-on: ubuntu-22.04
-    timeout-minutes: 90
+    timeout-minutes: 45
+    env:
+      TOKENIZERS_PARALLELISM: "false"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -40,52 +41,5 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.2.2
           python -m pip install -r requirements.txt
 
-      - name: Regenerate every assignment artefact in dependency order
-        env:
-          TOKENIZERS_PARALLELISM: "false"
-        run: |
-          python src/generate_data.py
-          python -m src.data
-          python -m src.features
-          python -m src.segments
-          python -m src.train
-          python -m src.text
-          python -m src.build_text_report
-          python -m src.rag
-          python -m src.evaluate_agent
-          python -m src.build_submission_summary
-
       - name: Run automated regression tests
-        env:
-          TOKENIZERS_PARALLELISM: "false"
         run: python -m pytest -q
-
-      - name: Capture real localhost API examples and performance
-        env:
-          TOKENIZERS_PARALLELISM: "false"
-        run: |
-          uvicorn app:app --host 127.0.0.1 --port 8000 > /tmp/swiggy-api.log 2>&1 &
-          API_PID=$!
-          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 60); do
-            if curl --silent --fail http://127.0.0.1:8000/health >/dev/null; then
-              break
-            fi
-            sleep 2
-          done
-          curl --silent --fail http://127.0.0.1:8000/health
-          python -m src.capture_api_evidence
-
-      - name: Publish regenerated data, models and reports to main
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw data/processed models docs README.md
-          if git diff --cached --quiet; then
-            echo "All generated artefacts are already up to date."
-          else
-            git commit -m "chore: regenerate assignment data models and evidence"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi

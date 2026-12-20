@@ -398,3 +398,8 @@ if __name__ == "__main__":
     assert total_tokens <= MAX_CONTEXT_TOKENS
 
     print("\nPASS: Conversation memory checks completed.")
+
+
+# Assignment-facing class name; retain ConversationMemory for the API's
+# existing import compatibility.
+Memory = ConversationMemory

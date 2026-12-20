@@ -1,5 +1,6 @@
 """Swiggy Care Copilot agent: Perceive, Reason, Act and Observe."""
 
+import json
 import re
 from typing import Optional
 
@@ -516,7 +517,43 @@ class SwiggyCareAgent:
                 "order details."
             )
 
-        return "\n\n".join(parts)
+        response_text = "\n\n".join(parts)
+
+        # Feed the tool-derived response and structured tool observations to
+        # the deterministic mock LLM through the same labelled prompt contract.
+        # The natural-language summary is first so mock_llm can answer from it;
+        # raw observations and conversation context remain visible afterwards.
+        if "get_order_details" in results or "predict_refund_risk" in results:
+            tool_context = [{
+                "text": "Tool observations: " + json.dumps(
+                    results, ensure_ascii=False, default=str
+                ),
+                "source_tag": "MEMORY",
+            }]
+            facts = self.memory.get_facts()
+            if facts:
+                tool_context.insert(0, {
+                    "text": "Key facts: " + "; ".join(
+                        f"{key}={value}" for key, value in facts.items()
+                    ),
+                    "source_tag": "MEMORY",
+                })
+            tool_context.extend(
+                self.memory.history_for_prompt(max_tokens=MAX_CONTEXT_TOKENS)
+            )
+            source_tag = (
+                "P01"
+                if compensation_result and compensation_result.get("status") == "success"
+                else "MEMORY"
+            )
+            self.last_prompt = build_prompt(
+                query=user_message,
+                chunks=[{"source_tag": source_tag, "text": response_text}],
+                history=tool_context,
+            )
+            return mock_llm(self.last_prompt)
+
+        return response_text
 
     def process_message(self, user_message):
         """Run the complete Perceive → Reason → Act → Observe workflow."""

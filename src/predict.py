@@ -65,12 +65,79 @@ def load_model(version="v2"):
 
 
 def predict_one(order_dict, version="v2"):
-    """Predict refund risk for one order using engineered feature values."""
+    """
+    Predict refund risk for one order.
+
+    Accepts either:
+      1. A cleaned order row from orders_clean.csv.
+      2. An already engineered row from orders_features.csv.
+
+    For cleaned orders, feature engineering is performed here.
+    """
     if not isinstance(order_dict, Mapping):
         raise TypeError("order_dict must be a dictionary.")
 
     bundle = load_model(version)
-    frame = prepare_features(order_dict, bundle["feature_columns"])
+    feature_columns = bundle["feature_columns"]
+
+    # Existing model-ready input: use its engineered features directly.
+    if all(column in order_dict for column in feature_columns):
+        frame = prepare_features(order_dict, feature_columns)
+
+    else:
+        # Cleaned-order input: create the engineered features first.
+        from src.features import build_features
+
+        raw_record = dict(order_dict)
+
+        # The target is not a prediction input. The feature builder retains
+        # it for data-processing consistency, so use a harmless placeholder.
+        raw_record["refund_requested"] = 0
+
+        engineered = build_features(pd.DataFrame([raw_record]))
+
+        # Validate categorical values against the model's training vocabulary.
+        categorical_prefixes = (
+            "city_tier",
+            "cuisine_category",
+            "payment_mode",
+            "weather",
+        )
+
+        for prefix in categorical_prefixes:
+            allowed_values = {
+                column[len(prefix) + 1:]
+                for column in feature_columns
+                if column.startswith(prefix + "_")
+            }
+            supplied_value = str(raw_record[prefix])
+
+            if supplied_value not in allowed_values:
+                raise ValueError(
+                    f"Unknown {prefix} value: {supplied_value}"
+                )
+
+        # A one-row get_dummies call only creates columns for categories
+        # present in that row. Add absent trained categories as zero.
+        one_hot_prefixes = tuple(
+            prefix + "_"
+            for prefix in categorical_prefixes
+        )
+
+        for column in feature_columns:
+            if column not in engineered.columns:
+                if column.startswith(one_hot_prefixes):
+                    engineered[column] = 0
+                else:
+                    raise ValueError(
+                        f"Feature engineering did not create: {column}"
+                    )
+
+        frame = prepare_features(
+            engineered.iloc[0].to_dict(),
+            feature_columns,
+        )
+
     probability = float(bundle["model"].predict_proba(frame)[0, 1])
     threshold = float(bundle["threshold"])
 

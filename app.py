@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.agent import SwiggyCareAgent
 from src.memory import ConversationMemory
-from src.predict import predict_order_risk
+from src.predict import predict_one, predict_order_risk
 from src.rag import answer as search_policy_answer
 from src.text_inference import classify_ticket_details
 
@@ -46,6 +46,50 @@ class OrderRiskRequest(StrictRequest):
         value = value.strip()
         if not value:
             raise ValueError("order_id cannot be blank.")
+        return value
+
+
+class CleanedOrderRiskRequest(StrictRequest):
+    """A cleaned order record; refund_requested is deliberately excluded."""
+
+    order_id: str = Field(min_length=1, max_length=64)
+    customer_id: str = Field(min_length=1, max_length=64)
+    order_date: str = Field(min_length=1, max_length=32)
+    order_hour: int = Field(ge=0, le=23)
+    city: str = Field(min_length=1, max_length=100)
+    city_tier: str = Field(min_length=1, max_length=50)
+    cuisine_category: str = Field(min_length=1, max_length=100)
+    membership_level: str = Field(min_length=1, max_length=50)
+    payment_mode: str = Field(min_length=1, max_length=50)
+    weather: str = Field(min_length=1, max_length=50)
+    items_count: int = Field(gt=0)
+    order_value_inr: float = Field(ge=0)
+    delivery_distance_km: float = Field(ge=0)
+    promised_eta_min: int = Field(gt=0)
+    actual_delivery_min: int = Field(ge=0)
+    restaurant_rating: float = Field(ge=0, le=5)
+    customer_age: float = Field(ge=0, le=120)
+    customer_tenure_days: int = Field(ge=0)
+    orders_last_90d: int = Field(ge=0)
+    avg_order_value_inr: float = Field(ge=0)
+    is_high_value_order: bool
+
+    @field_validator(
+        "order_id",
+        "customer_id",
+        "order_date",
+        "city",
+        "city_tier",
+        "cuisine_category",
+        "membership_level",
+        "payment_mode",
+        "weather",
+    )
+    @classmethod
+    def strip_required_text(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("This field cannot be blank.")
         return value
 
 
@@ -231,6 +275,22 @@ def predict_refund(request: OrderRiskRequest):
         raise HTTPException(status_code=503, detail=str(exc))
 
 
+@app.post("/predict-risk", tags=["Prediction"])
+def predict_cleaned_order_risk(request: CleanedOrderRiskRequest):
+    """Predict refund risk from a cleaned order record."""
+    try:
+        result = predict_one(request.model_dump(), version="v2")
+        return {
+            "status": "success",
+            "prediction": result,
+        }
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
+@app.post("/triage", tags=["Ticket Classification"])
 @app.post("/classify_ticket", tags=["Ticket Classification"])
 @app.post(
     "/classify-ticket",
@@ -251,6 +311,7 @@ def ticket_classification(request: TicketRequest):
         raise HTTPException(status_code=503, detail=str(exc))
 
 
+@app.post("/ask", tags=["Policy RAG"])
 @app.post("/search_policy", tags=["Policy RAG"])
 @app.post("/search-policy", tags=["Policy RAG"], include_in_schema=False)
 def policy_search(request: PolicyRequest):

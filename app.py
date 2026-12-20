@@ -22,6 +22,7 @@ API_LOG_PATH = ROOT / "docs" / "api_log.md"
 LOG_LOCK = Lock()
 SESSION_LOCK = Lock()
 SESSION_AGENTS = {}
+SESSION_MEMORY = {}
 
 app = FastAPI(
     title="Swiggy Care Copilot API",
@@ -208,11 +209,16 @@ async def request_logging_middleware(request: Request, call_next):
 
 
 def _get_agent(session_id):
-    """Return the existing agent for a session or create a new one."""
+    """Return the session agent backed by its one dictionary-held Memory."""
     with SESSION_LOCK:
-        if session_id not in SESSION_AGENTS:
+        if session_id not in SESSION_MEMORY:
+            SESSION_MEMORY[session_id] = ConversationMemory()
+        if (
+            session_id not in SESSION_AGENTS
+            or SESSION_AGENTS[session_id].memory is not SESSION_MEMORY[session_id]
+        ):
             SESSION_AGENTS[session_id] = SwiggyCareAgent(
-                memory=ConversationMemory()
+                memory=SESSION_MEMORY[session_id]
             )
         return SESSION_AGENTS[session_id]
 
@@ -374,8 +380,12 @@ def chat(request: ChatRequest):
 def clear_session(session_id: str):
     """Clear the conversation memory associated with a session."""
     with SESSION_LOCK:
-        existed = session_id in SESSION_AGENTS
+        existed = (
+            session_id in SESSION_MEMORY
+            or session_id in SESSION_AGENTS
+        )
         SESSION_AGENTS.pop(session_id, None)
+        SESSION_MEMORY.pop(session_id, None)
 
     if not existed:
         raise HTTPException(

@@ -631,3 +631,15 @@ The test set is held out from model training.
 
 if __name__ == "__main__":
     main()
+
+
+
+def clean_text(s):
+    """Clean ticket text using the shared preprocessing pipeline."""
+    return clean_ticket_text(s)
+
+
+def classify_ticket(text):
+    """Return (predicted_category, confidence) for one ticket."""
+    from src.text_inference import classify_ticket as infer_ticket
+    return infer_ticket(text)

@@ -31,7 +31,7 @@ def load_ticket_classifier():
     return artifact
 
 
-def classify_ticket(ticket_text):
+def classify_ticket_details(ticket_text):
     """
     Predict a ticket category.
 
@@ -75,3 +75,10 @@ def classify_ticket(ticket_text):
             for category, probability in probabilities.items()
         },
     }
+
+
+
+def classify_ticket(ticket_text):
+    """Return the predicted ticket category and confidence as a tuple."""
+    result = classify_ticket_details(ticket_text)
+    return result["category"], result["confidence"]

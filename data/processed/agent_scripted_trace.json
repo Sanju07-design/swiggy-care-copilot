@@ -616,7 +616,7 @@
             "refund_risk_probability": 0.998814,
             "risk_level": "HIGH",
             "high_risk": true,
-            "decision_threshold": 0.7,
+            "decision_threshold": 0.5,
             "model_version": "v2",
             "model_name": "Logistic Regression L2",
             "order_id": "ORD000266"
@@ -681,7 +681,7 @@
           "refund_risk_probability": 0.998814,
           "risk_level": "HIGH",
           "high_risk": true,
-          "decision_threshold": 0.7,
+          "decision_threshold": 0.5,
           "model_version": "v2",
           "model_name": "Logistic Regression L2",
           "order_id": "ORD000266"
@@ -1232,7 +1232,7 @@
             "refund_risk_probability": 0.998814,
             "risk_level": "HIGH",
             "high_risk": true,
-            "decision_threshold": 0.7,
+            "decision_threshold": 0.5,
             "model_version": "v2",
             "model_name": "Logistic Regression L2",
             "order_id": "ORD000266"
@@ -1313,7 +1313,7 @@
           "refund_risk_probability": 0.998814,
           "risk_level": "HIGH",
           "high_risk": true,
-          "decision_threshold": 0.7,
+          "decision_threshold": 0.5,
           "model_version": "v2",
           "model_name": "Logistic Regression L2",
           "order_id": "ORD000266"

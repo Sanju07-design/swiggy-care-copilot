@@ -5,6 +5,8 @@ from collections.abc import Mapping
 from typing import Any, Optional
 
 import joblib
+import pickle
+from functools import lru_cache
 import numpy as np
 import pandas as pd
 
@@ -36,6 +38,81 @@ def load_model_bundle():
         )
 
     return bundle
+
+
+
+@lru_cache(maxsize=2)
+def load_model(version="v2"):
+    """Load a versioned refund-risk model bundle from its pickle artifact."""
+    if version not in {"v1", "v2"}:
+        raise ValueError("version must be 'v1' or 'v2'.")
+
+    model_path = PROJECT_ROOT / "models" / f"model_{version}.pkl"
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"Model not found at {model_path}. Run python -m src.train first."
+        )
+
+    with open(model_path, "rb") as file:
+        bundle = pickle.load(file)
+
+    required = {"model", "feature_columns", "threshold"}
+    missing = required - set(bundle)
+    if missing:
+        raise ValueError(f"Model bundle is missing keys: {sorted(missing)}")
+
+    return bundle
+
+
+def predict_one(order_dict, version="v2"):
+    """Predict refund risk for one order using engineered feature values."""
+    if not isinstance(order_dict, Mapping):
+        raise TypeError("order_dict must be a dictionary.")
+
+    bundle = load_model(version)
+    frame = prepare_features(order_dict, bundle["feature_columns"])
+    probability = float(bundle["model"].predict_proba(frame)[0, 1])
+    threshold = float(bundle["threshold"])
+
+    result = {
+        "refund_risk_probability": round(probability, 6),
+        "risk_level": "HIGH" if probability >= threshold else "NORMAL",
+        "high_risk": bool(probability >= threshold),
+        "decision_threshold": threshold,
+        "model_version": bundle.get("version", version),
+        "model_name": bundle.get("selected_model_name", "Refund Risk Model"),
+    }
+
+    if order_dict.get("order_id") is not None:
+        result["order_id"] = str(order_dict["order_id"])
+
+    return result
+
+
+def predict_batch(input_csv, output_csv, version="v2"):
+    """Predict refund risk for every row in an engineered-feature CSV."""
+    input_path = Path(input_csv)
+    output_path = Path(output_csv)
+
+    if not input_path.exists():
+        raise FileNotFoundError(f"Input CSV not found: {input_path}")
+
+    orders = pd.read_csv(input_path)
+    if orders.empty:
+        raise ValueError("Input CSV contains no orders.")
+
+    predictions = []
+    for _, row in orders.iterrows():
+        predictions.append(predict_one(row.to_dict(), version=version))
+
+    results = pd.DataFrame(predictions)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    results.to_csv(output_path, index=False)
+    return results
+
+
+# The default production/demo threshold is read from the saved v2 bundle.
+RISK_THRESHOLD = float(load_model("v2")["threshold"])
 
 
 def prepare_features(features: Mapping[str, Any], feature_columns):

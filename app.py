@@ -13,7 +13,7 @@ from src.agent import SwiggyCareAgent
 from src.memory import ConversationMemory
 from src.predict import predict_order_risk
 from src.rag import answer as search_policy_answer
-from src.text_inference import classify_ticket
+from src.text_inference import classify_ticket_details
 
 
 ROOT = Path(__file__).resolve().parent
@@ -240,7 +240,7 @@ def predict_refund(request: OrderRiskRequest):
 def ticket_classification(request: TicketRequest):
     """Classify a customer support ticket."""
     try:
-        result = classify_ticket(request.ticket_text)
+        result = classify_ticket_details(request.ticket_text)
         return {
             "status": "success",
             "classification": result,

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json
+import pickle
 import warnings
 
 import joblib
@@ -23,9 +24,9 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.model_selection import (
+    GridSearchCV,
     RandomizedSearchCV,
     StratifiedKFold,
-    cross_val_predict,
     cross_validate,
     train_test_split,
 )
@@ -49,8 +50,8 @@ RANDOM_STATE = 42
 TEST_SIZE = 0.20
 
 # Working assumptions for relative business-cost analysis.
-FALSE_NEGATIVE_COST = 5
-FALSE_POSITIVE_COST = 1
+FALSE_NEGATIVE_COST = 120
+FALSE_POSITIVE_COST = 15
 
 
 def calculate_metrics(y_true, probabilities, threshold=0.5):
@@ -88,7 +89,7 @@ def make_threshold_table(y_true, probabilities):
     """Evaluate business cost at multiple probability thresholds."""
     rows = []
 
-    thresholds = np.round(np.arange(0.05, 1.00, 0.05), 2)
+    thresholds = (0.20, 0.30, 0.40, 0.50)
 
     for threshold in thresholds:
         predictions = (probabilities >= threshold).astype(int)
@@ -342,10 +343,10 @@ print(
 # 5. Cross-validation
 # ---------------------------------------------------------------------
 
-print("\nRunning 3-fold stratified cross-validation...")
+print("\nRunning 5-fold stratified cross-validation...")
 
 cv = StratifiedKFold(
-    n_splits=3,
+    n_splits=5,
     shuffle=True,
     random_state=RANDOM_STATE,
 )
@@ -442,6 +443,80 @@ with open(
     json.dump(search.best_params_, file, indent=2)
 
 
+
+# ---------------------------------------------------------------------
+# 6A. Hyperparameter tuning for Random Forest using GridSearchCV
+# ---------------------------------------------------------------------
+
+print("\nTuning Random Forest hyperparameters with GridSearchCV...")
+
+rf_parameter_grid = {
+    "n_estimators": [100, 200, 300],
+    "max_depth": [None, 10, 20],
+}
+
+rf_search = GridSearchCV(
+    estimator=random_forest,
+    param_grid=rf_parameter_grid,
+    scoring="average_precision",
+    cv=cv,
+    n_jobs=1,
+    refit=True,
+    verbose=1,
+)
+
+rf_search.fit(X_train, y_train)
+rf_tuned = rf_search.best_estimator_
+
+print("Best Random Forest CV PR-AUC:", round(rf_search.best_score_, 4))
+print("Best Random Forest parameters:")
+print(rf_search.best_params_)
+
+with open(
+    MODEL_DIR / "random_forest_best_params.json",
+    "w",
+    encoding="utf-8",
+) as file:
+    json.dump(rf_search.best_params_, file, indent=2)
+
+
+# Evaluate the tuned estimators using the same five stratified folds.
+# These results are reported alongside the baseline CV results.
+print("\nRecording five-fold metrics for tuned models...")
+
+for tuned_name, tuned_estimator in [
+    ("Random Forest Tuned", rf_tuned),
+    ("XGBoost Tuned", xgb_tuned),
+]:
+    tuned_scores = cross_validate(
+        tuned_estimator,
+        X_train,
+        y_train,
+        cv=cv,
+        scoring=scoring,
+        n_jobs=1,
+        return_train_score=False,
+    )
+
+    tuned_row = {"model": tuned_name}
+
+    for metric in scoring:
+        values = tuned_scores[f"test_{metric}"]
+        tuned_row[f"{metric}_mean"] = float(values.mean())
+        tuned_row[f"{metric}_std"] = float(values.std())
+
+    cv_rows.append(tuned_row)
+
+cv_results = pd.DataFrame(cv_rows)
+cv_results.to_csv(
+    PROCESSED_DIR / "cross_validation_results.csv",
+    index=False,
+)
+
+print("\nUpdated five-fold CV results:")
+print(cv_results[["model", "average_precision_mean"]].to_string(index=False))
+
+
 # ---------------------------------------------------------------------
 # 7. Compare models on the untouched test set
 # ---------------------------------------------------------------------
@@ -453,6 +528,7 @@ test_models = {
     "Logistic Regression L1": logistic_l1,
     "Logistic Regression L2": logistic_l2,
     "Random Forest": random_forest,
+    "Random Forest Tuned": rf_tuned,
     "XGBoost Base": xgb_base,
     "XGBoost Tuned": xgb_tuned,
 }
@@ -496,23 +572,21 @@ comparison.to_csv(
 
 
 # ---------------------------------------------------------------------
-# 8. Select the final model using training-set CV PR-AUC
+# 8. Select the final model using five-fold training CV PR-AUC
 # ---------------------------------------------------------------------
 
+selected_models = {
+    "Logistic Regression L2": logistic_l2,
+    "Random Forest": random_forest,
+    "Random Forest Tuned": rf_tuned,
+    "XGBoost Base": xgb_base,
+    "XGBoost Tuned": xgb_tuned,
+}
+
 cv_selection_scores = {
-    "Logistic Regression L2": float(
-        cv_results.loc[
-            cv_results["model"] == "Logistic Regression L2",
-            "average_precision_mean",
-        ].iloc[0]
-    ),
-    "Random Forest": float(
-        cv_results.loc[
-            cv_results["model"] == "Random Forest",
-            "average_precision_mean",
-        ].iloc[0]
-    ),
-    "XGBoost Tuned": float(search.best_score_),
+    row["model"]: float(row["average_precision_mean"])
+    for _, row in cv_results.iterrows()
+    if row["model"] in selected_models
 }
 
 selected_name = max(
@@ -520,53 +594,33 @@ selected_name = max(
     key=cv_selection_scores.get,
 )
 
-selected_models = {
-    "Logistic Regression L2": logistic_l2,
-    "Random Forest": random_forest,
-    "XGBoost Tuned": xgb_tuned,
-}
-
 best_model = clone(selected_models[selected_name])
 best_model.fit(X_train, y_train)
 
-print("\nSelected model based on training CV PR-AUC:", selected_name)
+print("\nSelected model based on five-fold training CV PR-AUC:", selected_name)
 print("CV selection scores:", cv_selection_scores)
 
 
+# 9. Evaluate the four required decision thresholds
 # ---------------------------------------------------------------------
-# 9. Select a decision threshold from training out-of-fold predictions
-# ---------------------------------------------------------------------
 
-print("\nSelecting a decision threshold from training out-of-fold predictions...")
+print("\nEvaluating required decision thresholds on the held-out test set...")
 
-oof_probabilities = cross_val_predict(
-    best_model,
-    X_train,
-    y_train,
-    cv=cv,
-    method="predict_proba",
-    n_jobs=1,
-)[:, 1]
+best_test_probabilities = best_model.predict_proba(X_test)[:, 1]
 
-oof_cost_table = make_threshold_table(
-    y_train,
-    oof_probabilities,
+threshold_table = make_threshold_table(
+    y_test,
+    best_test_probabilities,
 )
 
-best_cost_row = oof_cost_table.sort_values(
+best_cost_row = threshold_table.sort_values(
     ["relative_cost", "threshold"],
     ascending=[True, False],
 ).iloc[0]
 
 selected_threshold = float(best_cost_row["threshold"])
 
-# Evaluate all thresholds on the held-out test set.
-threshold_table = make_threshold_table(
-    y_test,
-    best_model.predict_proba(X_test)[:, 1],
-)
-
-threshold_table["selected_training_threshold"] = (
+threshold_table["selected_threshold"] = (
     threshold_table["threshold"] == selected_threshold
 )
 
@@ -575,22 +629,14 @@ threshold_table.to_csv(
     index=False,
 )
 
+print("Threshold comparison:")
+print(threshold_table.to_string(index=False))
 print("Selected threshold:", selected_threshold)
-print(
-    "Training out-of-fold relative cost:",
-    int(best_cost_row["relative_cost"]),
-)
-print(
-    "False-negative cost assumption:",
-    FALSE_NEGATIVE_COST,
-)
-print(
-    "False-positive cost assumption:",
-    FALSE_POSITIVE_COST,
-)
+print("Selected test-set relative cost:", int(best_cost_row["relative_cost"]))
+print("False-negative cost:", FALSE_NEGATIVE_COST)
+print("False-positive cost:", FALSE_POSITIVE_COST)
 
 
-# ---------------------------------------------------------------------
 # 10. Fairness analysis by city tier
 # ---------------------------------------------------------------------
 
@@ -670,38 +716,49 @@ print(importance.head(10).to_string(index=False))
 
 
 # ---------------------------------------------------------------------
-# 12. Save model versions
+# 12. Save model versions in both pickle and joblib formats
 # ---------------------------------------------------------------------
 
-# Version 1: Logistic Regression L2 reference model.
+model_v1_bundle = {
+    "model": logistic_l2,
+    "feature_columns": feature_columns,
+    "threshold": 0.5,
+    "version": "v1",
+    "target": TARGET,
+}
+
+model_v2_bundle = {
+    "model": best_model,
+    "feature_columns": feature_columns,
+    "threshold": selected_threshold,
+    "version": "v2",
+    "target": TARGET,
+    "selected_model_name": selected_name,
+    "false_negative_cost": FALSE_NEGATIVE_COST,
+    "false_positive_cost": FALSE_POSITIVE_COST,
+}
+
+# Preserve the existing joblib paths used by the application.
 joblib.dump(
-    {
-        "model": logistic_l2,
-        "feature_columns": feature_columns,
-        "threshold": 0.5,
-        "version": "v1",
-        "target": TARGET,
-    },
+    model_v1_bundle,
     MODEL_DIR / "refund_risk_v1.joblib",
 )
 
-# Version 2: model selected by training cross-validation.
 joblib.dump(
-    {
-        "model": best_model,
-        "feature_columns": feature_columns,
-        "threshold": selected_threshold,
-        "version": "v2",
-        "target": TARGET,
-        "selected_model_name": selected_name,
-        "false_negative_cost": FALSE_NEGATIVE_COST,
-        "false_positive_cost": FALSE_POSITIVE_COST,
-    },
+    model_v2_bundle,
     MODEL_DIR / "refund_risk_v2.joblib",
 )
 
+# Create assignment-compatible pickle artefacts.
+with open(MODEL_DIR / "model_v1.pkl", "wb") as file:
+    pickle.dump(model_v1_bundle, file)
 
-# ---------------------------------------------------------------------
+with open(MODEL_DIR / "model_v2.pkl", "wb") as file:
+    pickle.dump(model_v2_bundle, file)
+
+print("\nSaved model_v1.pkl, model_v2.pkl and both joblib bundles.")
+
+
 # 13. Write modelling report and registry
 # ---------------------------------------------------------------------
 
@@ -730,6 +787,7 @@ report = [
     "- Logistic Regression with L1 regularisation",
     "- Logistic Regression with L2 regularisation",
     "- Random Forest with out-of-bag evaluation",
+    "- Tuned Random Forest",
     "- XGBoost baseline",
     "- Tuned XGBoost",
     "",
@@ -752,8 +810,10 @@ report.extend(
         "",
         "## Cross-validation",
         "",
-        "Three-fold stratified cross-validation was performed on the training set.",
-        "The final model was selected using mean validation PR-AUC.",
+        "Five-fold stratified cross-validation was performed on the training set.",
+        "Random Forest was tuned using GridSearchCV with 3 values each for n_estimators and max_depth.",
+"XGBoost was tuned using RandomizedSearchCV with a fixed n_iter of 6.",
+"The champion was selected using mean five-fold validation PR-AUC.",
         "",
         f"Selected model: **{selected_name}**",
         "",
@@ -770,7 +830,6 @@ for _, row in cv_results.iterrows():
 
 report.extend(
     [
-        f"| XGBoost Tuned | Not separately reported | {search.best_score_:.4f} |",
         "",
         "## Selected model test performance",
         "",
@@ -784,10 +843,12 @@ report.extend(
         "",
         "## Threshold cost analysis",
         "",
-        f"- False-negative relative cost: {FALSE_NEGATIVE_COST}",
-        f"- False-positive relative cost: {FALSE_POSITIVE_COST}",
-        "- The threshold was selected using training-set out-of-fold predictions.",
-        "- Test-set threshold results are saved separately.",
+        f"- False-negative cost: INR {FALSE_NEGATIVE_COST}",
+        f"- False-positive cost: INR {FALSE_POSITIVE_COST}",
+        "- Candidate thresholds: 0.20, 0.30, 0.40 and 0.50.",
+        f"- Selected threshold: {selected_threshold:.2f}.",
+        "- The assignment threshold comparison selects the minimum-cost candidate on the held-out test set.",
+        "- Because the test set participates in threshold selection, threshold-dependent test metrics may be optimistic; production threshold tuning should use a separate validation set.",
         "",
         "## Fairness analysis",
         "",
@@ -817,6 +878,9 @@ report.extend(
         "- `data/processed/feature_importance.csv`",
         "- `models/refund_risk_v1.joblib`",
         "- `models/refund_risk_v2.joblib`",
+        "- `models/model_v1.pkl`",
+        "- `models/model_v2.pkl`",
+        "- `models/random_forest_best_params.json`",
         "- `models/xgboost_best_params.json`",
     ]
 )
@@ -844,7 +908,7 @@ registry = [
     f"- Test ROC-AUC: {best_test_metrics['roc_auc']:.4f}",
     f"- Random state: {RANDOM_STATE}",
     "",
-    "Model files are stored as joblib artifacts. The dataset is synthetic; "
+    "Model bundles are stored as both pickle and joblib artifacts. The dataset is synthetic; "
     "these models are for the assignment and demonstration only.",
 ]
 

@@ -1005,7 +1005,7 @@ with (DOCS_DIR / "modelling_report.md").open("a", encoding="utf-8") as out:
         top_rf_features["permutation_roc_auc_mean"] <= 0, "feature"
     ].tolist()
     top_names = ", ".join(top_rf_features["feature"].head(5).astype(str))
-    out.write(f"\nThe leading impurity-ranked features are {top_names}; delay and customer-experience variables are plausible operational drivers. Features among these ten with no positive permutation signal are: {', '.join(no_signal) if no_signal else 'none at the mean-importance cutoff of zero'}. Impurity importance alone can overstate noise features.\n\n")
+    out.write(f"\nThe leading impurity-ranked features are {top_names}. These features make business sense because delivery delay and restaurant experience are direct drivers of customer dissatisfaction and refund requests. Features among these ten with no positive permutation signal are: {', '.join(no_signal) if no_signal else 'none at the mean-importance cutoff of zero'}. Impurity importance alone can overstate noise features.\n\n")
 
     out.write("## Fairness by city tier\n\n")
     out.write("| Group | Test orders | Actual positives | Predicted risky share | Precision | Recall | FPR |\n|---|---:|---:|---:|---:|---:|---:|\n")

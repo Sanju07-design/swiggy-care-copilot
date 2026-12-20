@@ -1,4 +1,4 @@
-"""Customer segmentation using K-Means clustering."""
+"""Customer-level K-Means segmentation and order-level modelling join."""
 
 from pathlib import Path
 
@@ -8,264 +8,191 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
-
-# Project paths
-DATA_PATH = Path("data/processed/orders_features.csv")
-OUTPUT_DIR = Path("data/processed")
-MODEL_DIR = Path("models")
-DOCS_DIR = Path("docs")
-
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-MODEL_DIR.mkdir(parents=True, exist_ok=True)
-DOCS_DIR.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = ROOT / "data" / "processed" / "orders_features.csv"
+OUTPUT_DIR = ROOT / "data" / "processed"
+MODEL_DIR = ROOT / "models"
+DOCS_DIR = ROOT / "docs"
 
 
-# 1. Load the engineered order-level data
-if not DATA_PATH.exists():
-    raise FileNotFoundError(
-        f"{DATA_PATH} not found. Run python -m src.data "
-        "and python -m src.features first."
+def build_customer_segments(orders):
+    """Fit K-Means on one row per customer and return all assignment artefacts."""
+    required = {
+        "customer_id", "order_id", "orders_last_90d",
+        "avg_order_value_inr", "customer_tenure_days", "refund_requested",
+    }
+    missing = required - set(orders.columns)
+    if missing:
+        raise ValueError(f"Missing required columns: {sorted(missing)}")
+
+    customers = (
+        orders.groupby("customer_id", as_index=False)
+        .agg(
+            orders_last_90d=("orders_last_90d", "max"),
+            avg_order_value_inr=("avg_order_value_inr", "mean"),
+            customer_tenure_days=("customer_tenure_days", "max"),
+        )
     )
+    feature_columns = [
+        "orders_last_90d", "avg_order_value_inr", "customer_tenure_days"
+    ]
+    scaler = StandardScaler()
+    scaled = scaler.fit_transform(customers[feature_columns])
 
-orders = pd.read_csv(DATA_PATH)
-
-required_columns = [
-    "customer_id",
-    "orders_last_90d",
-    "avg_order_value_inr",
-    "customer_tenure_days",
-]
-
-missing_columns = [
-    column for column in required_columns if column not in orders.columns
-]
-
-if missing_columns:
-    raise ValueError(f"Missing required columns: {missing_columns}")
-
-print("Loaded orders:", orders.shape)
-
-
-# 2. Create one row per customer
-# These are customer-level variables, not order-level observations.
-customers = (
-    orders.groupby("customer_id", as_index=False)
-    .agg(
-        orders_last_90d=("orders_last_90d", "max"),
-        avg_order_value_inr=("avg_order_value_inr", "mean"),
-        customer_tenure_days=("customer_tenure_days", "max"),
-        total_orders=("order_id", "count"),
-    )
-)
-
-feature_columns = [
-    "orders_last_90d",
-    "avg_order_value_inr",
-    "customer_tenure_days",
-]
-
-if customers[feature_columns].isnull().any().any():
-    raise ValueError("Missing values found in customer segmentation features.")
-
-print("Unique customers:", len(customers))
-print("Customer profile shape:", customers.shape)
-
-
-# 3. Scale the three clustering variables
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(customers[feature_columns])
-
-
-# 4. Evaluate K-Means for K = 2 through K = 6
-results = []
-trained_models = {}
-
-for k in range(2, 7):
-    model = KMeans(
-        n_clusters=k,
-        random_state=42,
-        n_init=20,
-    )
-
-    cluster_labels = model.fit_predict(X_scaled)
-
-    score = silhouette_score(X_scaled, cluster_labels)
-
-    results.append(
-        {
+    rows, candidates = [], {}
+    for k in range(2, 7):
+        model = KMeans(n_clusters=k, random_state=42, n_init=20)
+        labels = model.fit_predict(scaled)
+        score = float(silhouette_score(scaled, labels))
+        rows.append({
             "k": k,
-            "inertia": model.inertia_,
+            "inertia": float(model.inertia_),
             "silhouette_score": score,
-        }
+        })
+        candidates[k] = model
+
+    metrics = pd.DataFrame(rows)
+    # Highest silhouette is the selection rule; inertia is the complementary
+    # compactness/elbow diagnostic and is reported for every tested K.
+    best_k = int(metrics.loc[metrics["silhouette_score"].idxmax(), "k"])
+    model = candidates[best_k]
+    customers["segment"] = model.predict(scaled).astype(int)
+
+    mapping = customers[["customer_id", "segment"]].copy()
+    order_segment = orders.merge(
+        mapping, on="customer_id", how="left", validate="many_to_one"
+    )
+    if order_segment["segment"].isna().any():
+        raise AssertionError("Some orders did not receive a customer segment.")
+
+    order_refund = (
+        order_segment.groupby("segment", as_index=False)
+        .agg(order_level_refund_rate=("refund_requested", "mean"))
+    )
+    profiles = (
+        customers.groupby("segment", as_index=False)
+        .agg(
+            customer_count=("customer_id", "nunique"),
+            mean_orders_last_90d=("orders_last_90d", "mean"),
+            mean_avg_order_value_inr=("avg_order_value_inr", "mean"),
+            mean_customer_tenure_days=("customer_tenure_days", "mean"),
+            median_orders_last_90d=("orders_last_90d", "median"),
+            median_avg_order_value_inr=("avg_order_value_inr", "median"),
+            median_customer_tenure_days=("customer_tenure_days", "median"),
+        )
+        .merge(order_refund, on="segment", how="left")
     )
 
-    trained_models[k] = model
+    overall = customers[feature_columns].median()
 
-    print(
-        f"K={k} | "
-        f"Inertia={model.inertia_:.2f} | "
-        f"Silhouette={score:.4f}"
+    def business_name(row):
+        frequency = (
+            "Frequent" if row["median_orders_last_90d"] >= overall["orders_last_90d"]
+            else "Occasional"
+        )
+        spending = (
+            "High basket" if row["median_avg_order_value_inr"] >= overall["avg_order_value_inr"]
+            else "Value basket"
+        )
+        tenure = (
+            "Established" if row["median_customer_tenure_days"] >= overall["customer_tenure_days"]
+            else "Newer"
+        )
+        return f"{frequency} / {spending} / {tenure}"
+
+    profiles["segment_name"] = profiles.apply(business_name, axis=1)
+    mapping = mapping.merge(
+        profiles[["segment", "segment_name"]], on="segment", how="left"
+    )
+
+    model_table = order_segment.drop(columns=["segment"]).copy()
+    model_table["segment"] = order_segment["segment"].astype(int)
+    model_table = pd.get_dummies(
+        model_table, columns=["segment"], prefix="segment", dtype="int8"
+    )
+    return (
+        customers, mapping, profiles, metrics, model_table,
+        scaler, model, best_k, feature_columns,
     )
 
 
-# 5. Select the model with the highest silhouette score
-metrics = pd.DataFrame(results)
-metrics.to_csv(OUTPUT_DIR / "segment_metrics.csv", index=False)
+def main():
+    for folder in (OUTPUT_DIR, MODEL_DIR, DOCS_DIR):
+        folder.mkdir(parents=True, exist_ok=True)
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(
+            f"{DATA_PATH} not found. Run data preparation and feature engineering first."
+        )
 
-best_k = int(
-    metrics.loc[metrics["silhouette_score"].idxmax(), "k"]
-)
+    orders = pd.read_csv(DATA_PATH)
+    (
+        customers, mapping, profiles, metrics, model_table,
+        scaler, model, best_k, feature_columns,
+    ) = build_customer_segments(orders)
 
-best_model = trained_models[best_k]
-
-print(f"\nSelected K: {best_k}")
-
-
-# 6. Assign customer segments
-customers["cluster"] = best_model.predict(X_scaled)
-
-
-# 7. Build customer segment profiles
-profiles = (
-    customers.groupby("cluster")
-    .agg(
-        customer_count=("customer_id", "count"),
-        median_orders_last_90d=("orders_last_90d", "median"),
-        median_avg_order_value_inr=("avg_order_value_inr", "median"),
-        median_customer_tenure_days=("customer_tenure_days", "median"),
-        mean_orders_last_90d=("orders_last_90d", "mean"),
-        mean_avg_order_value_inr=("avg_order_value_inr", "mean"),
-        mean_customer_tenure_days=("customer_tenure_days", "mean"),
+    metrics.to_csv(OUTPUT_DIR / "segment_metrics.csv", index=False)
+    mapping[["customer_id", "segment"]].to_csv(
+        OUTPUT_DIR / "customer_segments.csv", index=False
     )
-    .reset_index()
-)
+    profiles.to_csv(OUTPUT_DIR / "segment_profiles.csv", index=False)
+    model_table.to_csv(OUTPUT_DIR / "orders_model.csv", index=False)
 
-# Add interpretable business labels using overall customer medians.
-overall_medians = customers[feature_columns].median()
-
-
-def describe_segment(row):
-    frequency = (
-        "High frequency"
-        if row["median_orders_last_90d"] >= overall_medians["orders_last_90d"]
-        else "Low frequency"
-    )
-
-    spending = (
-        "High spend"
-        if row["median_avg_order_value_inr"] >= overall_medians["avg_order_value_inr"]
-        else "Low spend"
-    )
-
-    tenure = (
-        "Established"
-        if row["median_customer_tenure_days"] >= overall_medians["customer_tenure_days"]
-        else "Newer"
-    )
-
-    return f"{frequency} | {spending} | {tenure}"
-
-
-profiles["segment_label"] = profiles.apply(describe_segment, axis=1)
-
-customers = customers.merge(
-    profiles[["cluster", "segment_label"]],
-    on="cluster",
-    how="left",
-)
-
-
-# 8. Save outputs
-customers.to_csv(OUTPUT_DIR / "customer_segments.csv", index=False)
-profiles.to_csv(OUTPUT_DIR / "segment_profiles.csv", index=False)
-
-joblib.dump(
-    {
+    segmenter = {
         "scaler": scaler,
-        "model": best_model,
+        "model": model,
         "feature_columns": feature_columns,
         "best_k": best_k,
-    },
-    MODEL_DIR / "customer_segmentation.joblib",
-)
+        "random_state": 42,
+    }
+    joblib.dump(segmenter, MODEL_DIR / "segmenter.pkl")
+    joblib.dump(segmenter, MODEL_DIR / "customer_segmentation.joblib")
 
-
-# 9. Create a segmentation report
-report_lines = [
-    "# Customer Segmentation Report",
-    "",
-    "## Method",
-    "",
-    "K-Means clustering was applied to customer-level data.",
-    "One row per customer was created before clustering.",
-    "",
-    "The three clustering variables were:",
-    "- Orders in the last 90 days",
-    "- Average order value (INR)",
-    "- Customer tenure (days)",
-    "",
-    "The variables were standardised using StandardScaler.",
-    "K values from 2 through 6 were evaluated using inertia and silhouette score.",
-    "",
-    f"## Selected model: K={best_k}",
-    "",
-    "## Model evaluation",
-    "",
-    "| K | Inertia | Silhouette score |",
-    "|---:|---:|---:|",
-]
-
-for row in results:
-    report_lines.append(
-        f"| {row['k']} | {row['inertia']:.2f} | "
-        f"{row['silhouette_score']:.4f} |"
+    lines = [
+        "# Customer Segmentation Report", "",
+        "## Method", "",
+        "One row per customer was formed from the engineered order table. The three "
+        "clustering variables were standardised with StandardScaler; K-Means was "
+        "evaluated for K=2..6 using random_state=42 and n_init=20.", "",
+        "| K | Inertia | Silhouette score |", "|---:|---:|---:|",
+    ]
+    for row in metrics.to_dict("records"):
+        lines.append(
+            f"| {row['k']} | {row['inertia']:.3f} | {row['silhouette_score']:.4f} |"
+        )
+    lines += [
+        "", f"Selected K={best_k}: the highest silhouette score was used to balance "
+        "cluster separation, while inertia was reviewed for diminishing returns. "
+        "The choice does not minimise inertia alone.", "",
+        "## Segment profiles", "",
+        "| Segment | Business name | Customers | Mean orders/90d | Mean AOV (INR) | Mean tenure (days) | Order refund rate |",
+        "|---:|---|---:|---:|---:|---:|---:|",
+    ]
+    for row in profiles.to_dict("records"):
+        lines.append(
+            f"| {row['segment']} | {row['segment_name']} | {row['customer_count']} | "
+            f"{row['mean_orders_last_90d']:.2f} | {row['mean_avg_order_value_inr']:.2f} | "
+            f"{row['mean_customer_tenure_days']:.2f} | {row['order_level_refund_rate']:.4%} |"
+        )
+    lines += [
+        "", "## Integration", "",
+        "- data/processed/customer_segments.csv contains the customer-to-segment mapping.",
+        "- data/processed/orders_model.csv joins segments to orders and includes one-hot segment_* columns.",
+        "- models/segmenter.pkl stores the fitted scaler, K-Means model and feature names.",
+        "- Customer clustering and its profile statistics use all rows by assignment design; this is a known transductive simplification.",
+    ]
+    (DOCS_DIR / "segmentation_report.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
+    print(
+        "Customer rows:", len(customers),
+        "| order rows:", len(model_table),
+        "| selected K:", best_k,
+    )
+    print(
+        "Saved orders_model.csv, customer_segments.csv, segment_profiles.csv, "
+        "segment_metrics.csv and segmenter.pkl"
     )
 
-report_lines.extend(
-    [
-        "",
-        "## Segment profiles",
-        "",
-        "| Cluster | Customers | Median orders (90d) | "
-        "Median average order value (INR) | Median tenure (days) | Segment label |",
-        "|---:|---:|---:|---:|---:|---|",
-    ]
-)
 
-for _, row in profiles.iterrows():
-    report_lines.append(
-        f"| {int(row['cluster'])} | {int(row['customer_count'])} | "
-        f"{row['median_orders_last_90d']:.1f} | "
-        f"{row['median_avg_order_value_inr']:.2f} | "
-        f"{row['median_customer_tenure_days']:.1f} | "
-        f"{row['segment_label']} |"
-    )
-
-report_lines.extend(
-    [
-        "",
-        "## Output files",
-        "",
-        "- `data/processed/segment_metrics.csv`",
-        "- `data/processed/customer_segments.csv`",
-        "- `data/processed/segment_profiles.csv`",
-        "- `models/customer_segmentation.joblib`",
-    ]
-)
-
-(DOCS_DIR / "segmentation_report.md").write_text(
-    "\n".join(report_lines) + "\n",
-    encoding="utf-8",
-)
-
-
-# 10. Print final results
-print("\nSEGMENT PROFILES")
-print(profiles.to_string(index=False))
-
-print("\nSaved:")
-print("- data/processed/segment_metrics.csv")
-print("- data/processed/customer_segments.csv")
-print("- data/processed/segment_profiles.csv")
-print("- models/customer_segmentation.joblib")
-print("- docs/segmentation_report.md")
+if __name__ == "__main__":
+    main()

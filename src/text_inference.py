@@ -9,18 +9,20 @@ from src.text_preprocessing import clean_ticket_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = ROOT / "models" / "ticket_tfidf_model.joblib"
+MODEL_PATH = ROOT / "models" / "ticket_tfidf_v1.pkl"
+FALLBACK_MODEL_PATH = ROOT / "models" / "ticket_tfidf_model.joblib"
 
 
 @lru_cache(maxsize=1)
 def load_ticket_classifier():
     """Load the saved TF-IDF vectorizer and classification model once."""
-    if not MODEL_PATH.exists():
+    model_path = MODEL_PATH if MODEL_PATH.exists() else FALLBACK_MODEL_PATH
+    if not model_path.exists():
         raise FileNotFoundError(
-            f"Ticket model not found: {MODEL_PATH}. Run python -m src.text first."
+            f"Ticket model not found: {MODEL_PATH} or {FALLBACK_MODEL_PATH}. Run python -m src.text first."
         )
 
-    artifact = joblib.load(MODEL_PATH)
+    artifact = joblib.load(model_path)
 
     if not isinstance(artifact, dict):
         raise ValueError("Unexpected ticket model artifact format.")

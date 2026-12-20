@@ -53,6 +53,36 @@ STEMMER = PorterStemmer()
 
 
 
+
+def tfidf_manual(corpus, doc_index, term):
+    """Return unsmoothed TF-IDF using TF=count/document terms and IDF=log(N/DF)."""
+    documents = [tokenize_and_stem(str(document)) for document in corpus]
+    if not isinstance(doc_index, int) or not 0 <= doc_index < len(documents):
+        raise IndexError("doc_index is outside the corpus.")
+    query_tokens = tokenize_and_stem(str(term))
+    if len(query_tokens) != 1:
+        raise ValueError("term must reduce to exactly one token.")
+    token = query_tokens[0]
+    document = documents[doc_index]
+    term_frequency = document.count(token) / len(document) if document else 0.0
+    document_frequency = sum(token in set(doc) for doc in documents)
+    inverse_document_frequency = (
+        float(np.log(len(documents) / document_frequency))
+        if documents and document_frequency else 0.0
+    )
+    return float(term_frequency * inverse_document_frequency)
+
+
+def clean_text(s):
+    """Return the assignment-defined cleaned ticket string."""
+    return clean_ticket_text(s)
+
+
+def preprocess(s):
+    """Return stop-word-removed Porter-stemmed tokens."""
+    return tokenize_and_stem(clean_ticket_text(s))
+
+
 def calculate_manual_tfidf(sample_count_matrix, reference_count_matrix):
     """Calculate smoothed TF-IDF manually using the full training corpus."""
     sample_counts = sample_count_matrix.toarray().astype(float)
@@ -282,6 +312,11 @@ def main():
         MODELS / "ticket_tfidf_model.joblib",
     )
 
+    joblib.dump(
+        {"vectorizer": tfidf_vectorizer, "model": tfidf_model, "model_name": "TF-IDF Logistic Regression"},
+        MODELS / "ticket_tfidf_v1.pkl",
+    )
+
     # ---------------------------------------------------------
     # 6. MiniLM sentence embeddings
     # ---------------------------------------------------------
@@ -462,6 +497,10 @@ def main():
         },
         MODELS / "ticket_minilm_mlp.pt",
     )
+    torch.save(
+        {"state_dict": mlp.state_dict(), "input_size": 384, "number_of_classes": len(label_encoder.classes_), "classes": label_encoder.classes_.tolist(), "epochs": EPOCHS},
+        MODELS / "ticket_mlp_v1.pt",
+    )
 
     joblib.dump(
         label_encoder,
@@ -633,10 +672,6 @@ if __name__ == "__main__":
     main()
 
 
-
-def clean_text(s):
-    """Clean ticket text using the shared preprocessing pipeline."""
-    return clean_ticket_text(s)
 
 
 def classify_ticket(text):

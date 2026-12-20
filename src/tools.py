@@ -168,6 +168,16 @@ def search_policy(query):
                     if result["sufficient"] and result["retrieved"]
                     else None
                 ),
+                "top_results": [
+                    {
+                        "chunk_id": item["chunk_id"],
+                        "policy_id": item["policy_id"],
+                        "policy_ids": item.get("policy_ids", []),
+                        "text": item["text"],
+                        "score": round(float(item["score"]), 6),
+                    }
+                    for item in result["retrieved"][:3]
+                ],
             },
         }
 

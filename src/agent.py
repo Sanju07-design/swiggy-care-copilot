@@ -593,10 +593,12 @@ class SwiggyCareAgent:
         return self.process_message(user_message)
 
 
-def run_agent(user_message, memory=None):
-    """Run one message using a new agent or a supplied memory instance."""
-    agent = SwiggyCareAgent(memory=memory)
-    return agent.process_message(user_message)
+def run_agent(message, session=None):
+    """Run a message in a supplied session (agent or Memory) or a new session."""
+    if isinstance(session, SwiggyCareAgent):
+        return session.process_message(message)
+    agent = SwiggyCareAgent(memory=session)
+    return agent.process_message(message)
 
 
 if __name__ == "__main__":

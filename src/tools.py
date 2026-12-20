@@ -54,6 +54,11 @@ def get_order_details(order_id):
                 int(order["actual_delivery_min"])
                 - int(order["promised_eta_min"]),
             ),
+            "delay_min": max(
+                0,
+                int(order["actual_delivery_min"])
+                - int(order["promised_eta_min"]),
+            ),
         }
 
         return {

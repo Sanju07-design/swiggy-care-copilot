@@ -88,6 +88,7 @@ class ConversationMemory:
 
     def __init__(self, embedding_model=None):
         self.conversation_history = []
+        self.user_turn_count = 0
         self.customer_facts = {}
         self.memory_items = []
         self.memory_embeddings = []
@@ -129,7 +130,7 @@ class ConversationMemory:
             "text": text,
             "kind": kind,
             "fact_key": fact_key,
-            "turn_number": len(self.conversation_history),
+            "turn_number": self.user_turn_count,
         })
         self.memory_embeddings.append(vector)
 
@@ -150,6 +151,8 @@ class ConversationMemory:
             raise ValueError("Role must be 'user' or 'AI'.")
 
         clean_text = text.strip()
+        if normalized_role == "user":
+            self.user_turn_count += 1
 
         # Keep every turn in chronological order.
         self.conversation_history.append({
@@ -291,6 +294,7 @@ class ConversationMemory:
     def clear(self):
         """Clear all conversation turns, facts and vector memories."""
         self.conversation_history.clear()
+        self.user_turn_count = 0
         self.customer_facts.clear()
         self.memory_items.clear()
         self.memory_embeddings.clear()

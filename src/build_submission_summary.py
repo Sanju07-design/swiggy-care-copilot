@@ -1,6 +1,7 @@
 """Refresh README result tables from the committed evaluation outputs."""
 
 from pathlib import Path
+import pickle
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,9 @@ def main():
     threshold_cost = pd.read_csv(DATA / "threshold_cost_analysis.csv")
     answer_eval = pd.read_csv(DATA / "rag_answer_eval.csv")
 
-    champion_name = "XGBoost Tuned"
+    with (ROOT / "models" / "model_v2.pkl").open("rb") as file:
+        model_bundle = pickle.load(file)
+    champion_name = model_bundle.get("selected_model_name", "XGBoost Tuned")
     champion = model.loc[model["model"] == champion_name].iloc[0]
     champion_cv = cv.loc[cv["model"] == champion_name].iloc[0]
     tfidf = text.loc[text["model"].str.contains("TF-IDF", case=False)].iloc[0]

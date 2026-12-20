@@ -145,6 +145,17 @@ def predict_batch(input_csv, output_csv, version="v2"):
         for row in orders.to_dict(orient="records")
     ]
     results = pd.DataFrame(predictions)
+
+    # Verify the first 20 in-memory batch probabilities against independent
+    # single-record calls before writing the output CSV, as required.
+    reference = np.asarray([
+        predict_one(row, version=version)["refund_risk_probability"]
+        for row in orders.head(20).to_dict(orient="records")
+    ], dtype=float)
+    batch_values = results.head(20)["refund_risk_probability"].to_numpy(dtype=float)
+    if not np.allclose(reference, batch_values, atol=1e-9, rtol=0):
+        raise AssertionError("Batch and single-order probabilities differ by more than 1e-9.")
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
     results.to_csv(output_path, index=False)
     return results

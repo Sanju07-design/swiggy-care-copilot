@@ -108,6 +108,15 @@ def main():
     classes = list(tfidf_matrix.columns)
     tfidf_class_metrics = calculate_class_metrics(tfidf_matrix)
     mlp_class_metrics = calculate_class_metrics(mlp_matrix)
+    per_class_f1 = tfidf_class_metrics[["Category", "F1-score"]].rename(
+        columns={"F1-score": "TF-IDF F1"}
+    ).merge(
+        mlp_class_metrics[["Category", "F1-score"]].rename(
+            columns={"F1-score": "MiniLM + MLP F1"}
+        ),
+        on="Category",
+        how="inner",
+    )
 
     # Recalculate BoW and TF-IDF matrices from the saved training split.
     train_text = train["clean_text"].fillna("").astype(str).tolist()
@@ -353,6 +362,13 @@ Rows represent actual categories; columns represent predicted categories.
 ## 8. Model comparison
 
 {comparison.to_markdown(index=False, floatfmt=".4f")}
+
+### Macro-F1 and per-class F1 comparison
+
+| Category | TF-IDF F1 | MiniLM + MLP F1 |
+|---|---:|---:|
+| Macro-F1 | {tfidf_macro_f1:.4f} | {mlp_macro_f1:.4f} |
+{chr(10).join(f"| {row['Category']} | {row['TF-IDF F1']:.4f} | {row['MiniLM + MLP F1']:.4f} |" for row in per_class_f1.to_dict("records"))}
 
 | Measure | TF-IDF + Logistic Regression | MiniLM + MLP |
 |---|---:|---:|

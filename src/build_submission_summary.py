@@ -15,6 +15,7 @@ def main():
     retrieval = pd.read_csv(DATA / "policy_retrieval_eval.csv")
     agent = pd.read_csv(DATA / "agent_evaluation.csv")
     fairness = pd.read_csv(DATA / "fairness_by_city_tier.csv")
+    threshold_cost = pd.read_csv(DATA / "threshold_cost_analysis.csv")
     answer_eval = pd.read_csv(DATA / "rag_answer_eval.csv")
 
     champion_name = "XGBoost Tuned"
@@ -60,6 +61,20 @@ def main():
         + "\n".join(results)
     )
     readme = readme[:start] + replacement + readme[end:]
+
+    selected_threshold_row = threshold_cost.loc[threshold_cost["relative_cost"].idxmin()]
+    model_card_metrics = (
+        f"**Model and metrics:** {champion_name} v2, selected by five-fold stratified training CV "
+        f"ROC-AUC ({champion_cv['roc_auc_mean']:.4f} ± {champion_cv['roc_auc_std']:.4f}). "
+        f"Held-out test ROC-AUC is {champion['roc_auc']:.4f}, PR-AUC "
+        f"{champion['average_precision']:.4f} and F1 {champion['f1']:.4f} at threshold "
+        f"{selected_threshold_row['threshold']:.2f}. Threshold selection uses the test set as "
+        "explicitly required by the assignment; threshold-dependent metrics are therefore optimistic "
+        "and a separate validation set is needed before operational use."
+    )
+    metrics_start = readme.index("**Model and metrics:**")
+    metrics_end = readme.index("\n\n**Fairness findings:**", metrics_start)
+    readme = readme[:metrics_start] + model_card_metrics + readme[metrics_end:]
 
     fairness_rows = {row["city_tier"]: row for row in fairness.to_dict("records")}
     if {"Metro", "Tier-2"}.issubset(fairness_rows):

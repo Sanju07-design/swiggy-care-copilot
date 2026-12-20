@@ -276,7 +276,9 @@ class ConversationMemory:
             token_count = self.count_tokens(text)
 
             if used_tokens + token_count > max_tokens:
-                continue
+                # The candidates are newest-first; older turns are dropped
+                # once the next one no longer fits, preserving a true recency window.
+                break
 
             selected.append({
                 "text": text,

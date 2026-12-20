@@ -1024,13 +1024,37 @@ with (DOCS_DIR / "modelling_report.md").open("a", encoding="utf-8") as out:
 l2_test_row = comparison.loc[
     comparison["model"] == "Logistic Regression L2"
 ].iloc[0]
+
+if selected_name == "Random Forest Tuned":
+    registry_parameters = rf_search.best_params_
+elif selected_name == "XGBoost Tuned":
+    registry_parameters = search.best_params_
+elif selected_name == "Random Forest":
+    registry_parameters = {
+        "n_estimators": 250,
+        "max_depth": None,
+        "min_samples_split": 5,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "class_weight": "balanced_subsample",
+    }
+else:
+    registry_parameters = {
+        "C": 1.0,
+        "penalty": "l2",
+        "solver": "liblinear",
+        "class_weight": "balanced",
+    }
+registry_configuration = "; ".join(
+    f"{key}={value}" for key, value in registry_parameters.items()
+)
 registry = [
     "# Model Registry",
     "",
     "| Version | File | Training data | Model type | Key configuration | Test ROC-AUC | Test F1 | Date |",
     "|---|---|---|---|---|---:|---:|---|",
     f"| v1 | models/model_v1.pkl | {DATA_PATH.as_posix()} | Logistic Regression L2 | StandardScaler; C=1.0; liblinear; balanced | {l2_test_row['roc_auc']:.4f} | {l2_test_row['f1']:.4f} | 2026-12-20 |",
-    f"| v2 | models/model_v2.pkl | {DATA_PATH.as_posix()} | {selected_name} | Tuned; see parameter JSON | {best_test_metrics['roc_auc']:.4f} | {best_test_metrics['f1']:.4f} | 2026-12-20 |",
+    f"| v2 | models/model_v2.pkl | {DATA_PATH.as_posix()} | {selected_name} | {registry_configuration} | {best_test_metrics['roc_auc']:.4f} | {best_test_metrics['f1']:.4f} | 2026-12-20 |",
     "",
     f"- v2 selected using five-fold stratified training CV ROC-AUC: {cv_results.loc[cv_results['model'] == selected_name, 'roc_auc_mean'].iloc[0]:.4f}.",
     f"- Selected threshold: {selected_threshold:.2f}; false-negative cost INR {FALSE_NEGATIVE_COST}; false-positive cost INR {FALSE_POSITIVE_COST}.",

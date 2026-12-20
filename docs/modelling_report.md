@@ -182,7 +182,7 @@ The cheapest threshold is selected on the held-out test set because the assignme
 | delivery_distance_km | 0.049154 | -0.004482 | 0.003035 |
 | customer_age | 0.045698 | -0.001376 | 0.003733 |
 
-The leading impurity-ranked features are delay_min, delay_ratio, actual_delivery_min, restaurant_rating, value_per_item; delay and customer-experience variables are plausible operational drivers. Features among these ten with no positive permutation signal are: value_per_item, order_value_inr, delivery_distance_km, customer_age. Impurity importance alone can overstate noise features.
+The leading impurity-ranked features are delay_min, delay_ratio, actual_delivery_min, restaurant_rating, value_per_item. These features make business sense because delivery delay and restaurant experience are direct drivers of customer dissatisfaction and refund requests. Features among these ten with no positive permutation signal are: value_per_item, order_value_inr, delivery_distance_km, customer_age. Impurity importance alone can overstate noise features.
 
 ## Fairness by city tier
 

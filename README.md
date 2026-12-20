@@ -97,7 +97,7 @@ The values below are regenerated from the committed evaluation CSVs. They are sy
 | D | Section semantic retrieval | Hit@1 / Hit@3 | 10/12 / 11/12 |
 | D | Fixed-size semantic retrieval | Hit@1 / Hit@3 | 10/12 / 11/12 |
 | D | Keyword baseline | Hit@1 / Hit@3 | 6/12 / 9/12 |
-| D | Hybrid answer evaluation | Correct in-scope / refused out-of-scope | 12/12 / 3/3 |
+| D | Hybrid answer evaluation | Correct in-scope / refused out-of-scope | 8/12 / 3/3 |
 | E | Curated agent scenarios | Passed | 8/8 |
 
 Detailed metric tables and evaluation outputs are in `docs/modelling_report.md`, `docs/text_report.md`, `docs/rag_report.md` and `docs/agent_report.md`.

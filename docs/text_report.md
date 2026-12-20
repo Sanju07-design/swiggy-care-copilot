@@ -168,6 +168,18 @@ Rows represent actual categories; columns represent predicted categories.
 | TF-IDF + Logistic Regression |     0.9556 |            0.9570 |         0.9556 |     0.9555 |
 | MiniLM + PyTorch MLP         |     0.9778 |            0.9783 |         0.9778 |     0.9779 |
 
+### Macro-F1 and per-class F1 comparison
+
+| Category | TF-IDF F1 | MiniLM + MLP F1 |
+|---|---:|---:|
+| Macro-F1 | 0.9555 | 0.9779 |
+| app_or_account | 0.9333 | 0.9508 |
+| food_quality | 0.9831 | 0.9831 |
+| late_delivery | 0.9508 | 0.9831 |
+| payment_failure | 0.9677 | 0.9836 |
+| refund_status | 0.9474 | 0.9667 |
+| wrong_or_missing_item | 0.9508 | 1.0000 |
+
 | Measure | TF-IDF + Logistic Regression | MiniLM + MLP |
 |---|---:|---:|
 | Accuracy | 0.9556 | 0.9778 |
@@ -177,27 +189,9 @@ Rows represent actual categories; columns represent predicted categories.
 
 - TF-IDF incorrect predictions: 8.
 - MiniLM + MLP incorrect predictions: 4.
-- Distinct tickets with at least one model error: 9.
+- Distinct tickets with at least one model error: 5.
 
 The first five distinct tickets with at least one incorrect prediction are shown below. A ticket can contain more than one intent, while the classifier is trained to return one category. These overlapping intents can create classification ambiguity.
-
-### Ticket T0596
-- Actual category: `refund_status`
-- TF-IDF prediction: `wrong_or_missing_item`
-- MiniLM + MLP prediction: `refund_status`
-- TF-IDF correct: False
-- MLP correct: True
-- Likely cause: A second distracting complaint introduces vocabulary from another category.
-- Ticket text: Cancelled my order last week and the money has not returned, also they packed the wrong item and forgot the extra side, this is urgent!!!
-
-### Ticket T0547
-- Actual category: `refund_status`
-- TF-IDF prediction: `payment_failure`
-- MiniLM + MLP prediction: `refund_status`
-- TF-IDF correct: False
-- MLP correct: True
-- Likely cause: A second distracting complaint introduces vocabulary from another category.
-- Ticket text: refund shows processed but I have not received it in my bank, also transaction declined error but balance reduced, thanks
 
 ### Ticket T0514
 - Actual category: `refund_status`
@@ -208,15 +202,6 @@ The first five distinct tickets with at least one incorrect prediction are shown
 - Likely cause: A second distracting complaint introduces vocabulary from another category.
 - Ticket text: cancelled my order last week and the money has not returned, also the app crashes every time I open the cart, thanks order #ORD000755 @support #worstservice
 
-### Ticket T0177
-- Actual category: `wrong_or_missing_item`
-- TF-IDF prediction: `late_delivery`
-- MiniLM + MLP prediction: `wrong_or_missing_item`
-- TF-IDF correct: False
-- MLP correct: True
-- Likely cause: A second distracting complaint introduces vocabulary from another category.
-- Ticket text: MY COLD COFFEE WAS NOT IN THE PACKAGE AT ALL, ALSO THE DELIVERY PARTNER IS TAKING FOREVER AND THE TRACKER IS STUCK order #ORD000288 @support #worstservice
-
 ### Ticket T0646
 - Actual category: `food_quality`
 - TF-IDF prediction: `food_quality`
@@ -225,6 +210,33 @@ The first five distinct tickets with at least one incorrect prediction are shown
 - MLP correct: False
 - Likely cause: A second distracting complaint introduces vocabulary from another category.
 - Ticket text: The food was cold and tasted stale when it arrived, also i was promised a refund but nothing has come back to my account, this is urgent!!!
+
+### Ticket T0091
+- Actual category: `late_delivery`
+- TF-IDF prediction: `app_or_account`
+- MiniLM + MLP prediction: `app_or_account`
+- TF-IDF correct: False
+- MLP correct: False
+- Likely cause: A second distracting complaint introduces vocabulary from another category.
+- Ticket text: the delivery partner is taking forever and the tracker is stuck, also the promo code field does not load and the screen goes blank
+
+### Ticket T0756
+- Actual category: `app_or_account`
+- TF-IDF prediction: `payment_failure`
+- MiniLM + MLP prediction: `payment_failure`
+- TF-IDF correct: False
+- MLP correct: False
+- Likely cause: A second distracting complaint introduces vocabulary from another category.
+- Ticket text: unable to update my delivery address in the application, also the wallet payment did not go through yet money is gone order #ORD001761
+
+### Ticket T0596
+- Actual category: `refund_status`
+- TF-IDF prediction: `wrong_or_missing_item`
+- MiniLM + MLP prediction: `refund_status`
+- TF-IDF correct: False
+- MLP correct: True
+- Likely cause: A second distracting complaint introduces vocabulary from another category.
+- Ticket text: Cancelled my order last week and the money has not returned, also they packed the wrong item and forgot the extra side, this is urgent!!!
 
 
 ## 10. Inference interface
@@ -309,8 +321,8 @@ Porter stemming was selected because it is fast and maps many inflected forms to
 | Corpus word | Porter stem | Lemmatized form (verb sense) |
 |---|---|---|
 | arrived | arriv | arrive |
-| sent | sent | send |
-| found | found | find |
+| received | receiv | receive |
+| delivered | deliv | deliver |
 
 ## 17. Training behaviour and routing choice
 

@@ -4,11 +4,11 @@
 
 The server was started locally in a separate terminal using:
 
-\`\`\`bash
+```bash
 uvicorn app:app --host 127.0.0.1 --port 8000
-\`\`\`
+```
 
-The following request/response pairs and durations were captured by \`src/capture_api_evidence.py\` against the running localhost server. Request bodies are shown here for the assignment; the application request log continues to store metadata only.
+The following request/response pairs and durations were captured by `src/capture_api_evidence.py` against the running localhost server. Request bodies are shown here for the assignment; the application request log continues to store metadata only.
 
 ## API Request Log
 
@@ -16,24 +16,24 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 
 | UTC timestamp | Request ID | Method | Path | Status | Duration (ms) |
 |---|---|---|---|---:|---:|
-| 2026-12-20T17:10:34+00:00 | f866d30d-a98c-4c5c-98d9-7a3f64414110 | GET | /health | 200 | 3.81 |
-| 2026-12-20T17:10:34+00:00 | 3989a753-853d-431b-b1c6-1da8de421efc | POST | /predict-risk | 200 | 40.93 |
-| 2026-12-20T17:10:34+00:00 | f5b5d5bb-bae9-47d0-ae8f-556e9a32a0e8 | POST | /predict-risk | 200 | 27.16 |
-| 2026-12-20T17:10:34+00:00 | 360a348d-41ab-4be4-8273-6f292f1d8a2b | POST | /predict-risk | 422 | 1.90 |
-| 2026-12-20T17:10:34+00:00 | ed71f2ac-d98e-4fe1-ad5c-196707a0c7bd | POST | /triage | 200 | 5.31 |
-| 2026-12-20T17:10:34+00:00 | 40e736c1-1554-4744-b184-a626d46d24ef | POST | /triage | 200 | 2.79 |
-| 2026-12-20T17:10:34+00:00 | 22f5a940-cdec-4a18-a6e6-889ead6c1a72 | POST | /triage | 422 | 1.77 |
-| 2026-12-20T17:10:36+00:00 | 32e44570-31c8-445a-9c18-960826770bd2 | POST | /ask | 200 | 2511.29 |
-| 2026-12-20T17:10:37+00:00 | 68d17516-3fd2-4bec-86d0-3bf979447f48 | POST | /ask | 200 | 57.50 |
-| 2026-12-20T17:10:37+00:00 | 2a30223f-47e0-4c75-a701-1dc65e36e185 | POST | /ask | 422 | 2.41 |
+| 2026-12-20T17:28:51+00:00 | 448180fa-07a3-45ed-861f-1073389c6eb2 | GET | /health | 200 | 3.95 |
+| 2026-12-20T17:28:51+00:00 | fe7ae28b-993b-4096-9ae8-cc7e1b77bdfd | POST | /predict-risk | 200 | 43.13 |
+| 2026-12-20T17:28:51+00:00 | 530c9d75-87af-4d0a-be2d-892eacdeaa5d | POST | /predict-risk | 200 | 28.26 |
+| 2026-12-20T17:28:51+00:00 | 4c28b63d-1c9f-4551-b917-7036a9da7e00 | POST | /predict-risk | 422 | 2.18 |
+| 2026-12-20T17:28:51+00:00 | 38d2cb41-8d7d-417a-95f3-d1e2ff50f761 | POST | /triage | 200 | 5.79 |
+| 2026-12-20T17:28:51+00:00 | f8f8dc08-e3fe-4923-8460-b58c77e1d702 | POST | /triage | 200 | 2.95 |
+| 2026-12-20T17:28:51+00:00 | 7040b8ee-cb99-47ed-8dd7-558f85a8b361 | POST | /triage | 422 | 1.80 |
+| 2026-12-20T17:28:53+00:00 | 2529ddc3-1bd6-4352-b51d-399d0eb30838 | POST | /ask | 200 | 1400.38 |
+| 2026-12-20T17:28:53+00:00 | 3efafd7b-4036-4655-a5b7-1f0c6db39d2e | POST | /ask | 200 | 59.15 |
+| 2026-12-20T17:28:53+00:00 | 0af65364-8c21-4702-acd7-38dc91fe9e6f | POST | /ask | 422 | 2.57 |
 
 ## /predict-risk
 
-### Request 1 - HTTP 200 - 40.93 ms
+### Request 1 - HTTP 200 - 43.13 ms
 
 **Request JSON**
 
-\`\`\`json
+```json
 {
   "order_id": "ORD001627",
   "customer_id": "C0878",
@@ -57,11 +57,11 @@ Operational request metadata is appended below by the FastAPI middleware; reques
   "avg_order_value_inr": 766,
   "is_high_value_order": true
 }
-\`\`\`
+```
 
 **Response JSON**
 
-\`\`\`json
+```json
 {
   "status": "success",
   "prediction": {
@@ -74,13 +74,13 @@ Operational request metadata is appended below by the FastAPI middleware; reques
     "order_id": "ORD001627"
   }
 }
-\`\`\`
+```
 
-### Request 2 - HTTP 200 - 27.16 ms
+### Request 2 - HTTP 200 - 28.26 ms
 
 **Request JSON**
 
-\`\`\`json
+```json
 {
   "order_id": "ORD001259",
   "customer_id": "C0788",
@@ -104,11 +104,11 @@ Operational request metadata is appended below by the FastAPI middleware; reques
   "avg_order_value_inr": 337,
   "is_high_value_order": false
 }
-\`\`\`
+```
 
 **Response JSON**
 
-\`\`\`json
+```json
 {
   "status": "success",
   "prediction": {
@@ -121,13 +121,13 @@ Operational request metadata is appended below by the FastAPI middleware; reques
     "order_id": "ORD001259"
   }
 }
-\`\`\`
+```
 
-### Request 3 - HTTP 422 - 1.90 ms
+### Request 3 - HTTP 422 - 2.18 ms
 
 **Request JSON**
 
-\`\`\`json
+```json
 {
   "order_id": "ORD001627",
   "order_date": "2026-03-16",
@@ -150,11 +150,11 @@ Operational request metadata is appended below by the FastAPI middleware; reques
   "avg_order_value_inr": 766,
   "is_high_value_order": true
 }
-\`\`\`
+```
 
 **Response JSON**
 
-\`\`\`json
+```json
 {
   "detail": [
     {
@@ -189,23 +189,23 @@ Operational request metadata is appended below by the FastAPI middleware; reques
     }
   ]
 }
-\`\`\`
+```
 
 ## /triage
 
-### Request 1 - HTTP 200 - 5.31 ms
+### Request 1 - HTTP 200 - 5.79 ms
 
 **Request JSON**
 
-\`\`\`json
+```json
 {
   "ticket_text": "My refund has not arrived after seven days."
 }
-\`\`\`
+```
 
 **Response JSON**
 
-\`\`\`json
+```json
 {
   "status": "success",
   "classification": {
@@ -221,21 +221,21 @@ Operational request metadata is appended below by the FastAPI middleware; reques
     }
   }
 }
-\`\`\`
+```
 
-### Request 2 - HTTP 200 - 2.79 ms
+### Request 2 - HTTP 200 - 2.95 ms
 
 **Request JSON**
 
-\`\`\`json
+```json
 {
   "ticket_text": "The app freezes whenever I open the cart."
 }
-\`\`\`
+```
 
 **Response JSON**
 
-\`\`\`json
+```json
 {
   "status": "success",
   "classification": {
@@ -251,21 +251,21 @@ Operational request metadata is appended below by the FastAPI middleware; reques
     }
   }
 }
-\`\`\`
+```
 
-### Request 3 - HTTP 422 - 1.77 ms
+### Request 3 - HTTP 422 - 1.80 ms
 
 **Request JSON**
 
-\`\`\`json
+```json
 {
   "ticket_text": "   "
 }
-\`\`\`
+```
 
 **Response JSON**
 
-\`\`\`json
+```json
 {
   "detail": [
     {
@@ -282,28 +282,28 @@ Operational request metadata is appended below by the FastAPI middleware; reques
     }
   ]
 }
-\`\`\`
+```
 
 ## /ask
 
-### Request 1 - HTTP 200 - 2511.29 ms
+### Request 1 - HTTP 200 - 1400.38 ms
 
 **Request JSON**
 
-\`\`\`json
+```json
 {
   "message": "How long does a UPI refund take after approval?",
   "session_id": "evidence-upi"
 }
-\`\`\`
+```
 
 **Response JSON**
 
-\`\`\`json
+```json
 {
   "status": "success",
   "session_id": "evidence-upi",
-  "answer": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
+  "answer": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] [P02]",
   "trace": [
     {
       "thought": "Identify the customer's request and any known order context.",
@@ -352,9 +352,38 @@ Operational request metadata is appended below by the FastAPI middleware; reques
         "data": {
           "query": "How long does a UPI refund take after approval?",
           "answer": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
-          "top1_score": 0.65224,
+          "top1_score": 0.694983,
           "sufficient": true,
-          "policy_reference": "P02"
+          "policy_reference": "P02",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P02",
+              "policy_id": "P02",
+              "policy_ids": [
+                "P02"
+              ],
+              "text": "## P02 - Refund Timelines\nApproved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.",
+              "score": 0.694983
+            },
+            {
+              "chunk_id": "SECTION_P05",
+              "policy_id": "P05",
+              "policy_ids": [
+                "P05"
+              ],
+              "text": "## P05 - Failed Payments with Amount Deducted\nIf money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.",
+              "score": 0.382941
+            },
+            {
+              "chunk_id": "SECTION_P01",
+              "policy_id": "P01",
+              "policy_ids": [
+                "P01"
+              ],
+              "text": "## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.",
+              "score": 0.380162
+            }
+          ]
         }
       }
     },
@@ -367,31 +396,31 @@ Operational request metadata is appended below by the FastAPI middleware; reques
         ]
       },
       "observation": {
-        "response": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]"
+        "response": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] [P02]"
       }
     }
   ]
 }
-\`\`\`
+```
 
-### Request 2 - HTTP 200 - 57.50 ms
+### Request 2 - HTTP 200 - 59.15 ms
 
 **Request JSON**
 
-\`\`\`json
+```json
 {
   "message": "Can I use two promo codes?",
   "session_id": "evidence-promo"
 }
-\`\`\`
+```
 
 **Response JSON**
 
-\`\`\`json
+```json
 {
   "status": "success",
   "session_id": "evidence-promo",
-  "answer": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
+  "answer": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08] [P08]",
   "trace": [
     {
       "thought": "Identify the customer's request and any known order context.",
@@ -440,9 +469,38 @@ Operational request metadata is appended below by the FastAPI middleware; reques
         "data": {
           "query": "Can I use two promo codes?",
           "answer": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
-          "top1_score": 0.660147,
+          "top1_score": 0.654813,
           "sufficient": true,
-          "policy_reference": "P08"
+          "policy_reference": "P08",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P08",
+              "policy_id": "P08",
+              "policy_ids": [
+                "P08"
+              ],
+              "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
+              "score": 0.654813
+            },
+            {
+              "chunk_id": "SECTION_P06",
+              "policy_id": "P06",
+              "policy_ids": [
+                "P06"
+              ],
+              "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
+              "score": 0.286476
+            },
+            {
+              "chunk_id": "SECTION_P09",
+              "policy_id": "P09",
+              "policy_ids": [
+                "P09"
+              ],
+              "text": "## P09 - Account and Mobile Number Changes\nThe registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification.",
+              "score": 0.263001
+            }
+          ]
         }
       }
     },
@@ -455,27 +513,27 @@ Operational request metadata is appended below by the FastAPI middleware; reques
         ]
       },
       "observation": {
-        "response": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]"
+        "response": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08] [P08]"
       }
     }
   ]
 }
-\`\`\`
+```
 
-### Request 3 - HTTP 422 - 2.41 ms
+### Request 3 - HTTP 422 - 2.57 ms
 
 **Request JSON**
 
-\`\`\`json
+```json
 {
   "message": "   ",
   "session_id": "evidence-invalid"
 }
-\`\`\`
+```
 
 **Response JSON**
 
-\`\`\`json
+```json
 {
   "detail": [
     {
@@ -492,14 +550,14 @@ Operational request metadata is appended below by the FastAPI middleware; reques
     }
   ]
 }
-\`\`\`
+```
 
 ## Batch versus real-time prediction
 
 | Mode | Calls / records | Total or average time (ms) | Per-order time (ms) |
 |---|---:|---:|---:|
-| Real-time predict_one | 100 calls | 26.145 average | 26.145 average |
-| Batch predict_batch | 4000 orders | 103262.057 total | 25.816 |
+| Real-time predict_one | 100 calls | 27.105 average | 27.105 average |
+| Batch predict_batch | 4000 orders | 107108.892 total | 26.777 |
 
 The batch inference function checks the first 20 in-memory probabilities against independent predict_one calls with an absolute tolerance of 1e-9 before it writes the output CSV.
 
@@ -508,4 +566,4 @@ The batch inference function checks the first 20 in-memory probabilities against
 - Real-time predict_one: use when a care agent opens one order during a live conversation and needs an immediate risk estimate.
 - Real-time predict_one: use for an individual incoming order where waiting for the next batch would delay human review.
 
-Batch output: \`data/processed/batch_predictions_4000.csv\`.
+Batch output: `data/processed/batch_predictions_4000.csv`.

@@ -158,9 +158,38 @@
           "data": {
             "query": "What compensation applies for late delivery?",
             "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
-            "top1_score": 0.680122,
+            "top1_score": 0.622948,
             "sufficient": true,
-            "policy_reference": "P01"
+            "policy_reference": "P01",
+            "top_results": [
+              {
+                "chunk_id": "SECTION_P01",
+                "policy_id": "P01",
+                "policy_ids": [
+                  "P01"
+                ],
+                "text": "## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.",
+                "score": 0.622948
+              },
+              {
+                "chunk_id": "SECTION_P03",
+                "policy_id": "P03",
+                "policy_ids": [
+                  "P03"
+                ],
+                "text": "## P03 - Missing or Wrong Items\nA missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers.",
+                "score": 0.428622
+              },
+              {
+                "chunk_id": "SECTION_P12",
+                "policy_id": "P12",
+                "policy_ids": [
+                  "P12"
+                ],
+                "text": "## P12 - Escalation\nA ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection.",
+                "score": 0.326109
+              }
+            ]
           }
         }
       },
@@ -216,9 +245,38 @@
         "data": {
           "query": "What compensation applies for late delivery?",
           "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
-          "top1_score": 0.680122,
+          "top1_score": 0.622948,
           "sufficient": true,
-          "policy_reference": "P01"
+          "policy_reference": "P01",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P01",
+              "policy_id": "P01",
+              "policy_ids": [
+                "P01"
+              ],
+              "text": "## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.",
+              "score": 0.622948
+            },
+            {
+              "chunk_id": "SECTION_P03",
+              "policy_id": "P03",
+              "policy_ids": [
+                "P03"
+              ],
+              "text": "## P03 - Missing or Wrong Items\nA missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers.",
+              "score": 0.428622
+            },
+            {
+              "chunk_id": "SECTION_P12",
+              "policy_id": "P12",
+              "policy_ids": [
+                "P12"
+              ],
+              "text": "## P12 - Escalation\nA ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection.",
+              "score": 0.326109
+            }
+          ]
         }
       }
     }
@@ -331,9 +389,38 @@
           "data": {
             "query": "What compensation applies for late delivery?",
             "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
-            "top1_score": 0.680122,
+            "top1_score": 0.622948,
             "sufficient": true,
-            "policy_reference": "P01"
+            "policy_reference": "P01",
+            "top_results": [
+              {
+                "chunk_id": "SECTION_P01",
+                "policy_id": "P01",
+                "policy_ids": [
+                  "P01"
+                ],
+                "text": "## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.",
+                "score": 0.622948
+              },
+              {
+                "chunk_id": "SECTION_P03",
+                "policy_id": "P03",
+                "policy_ids": [
+                  "P03"
+                ],
+                "text": "## P03 - Missing or Wrong Items\nA missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers.",
+                "score": 0.428622
+              },
+              {
+                "chunk_id": "SECTION_P12",
+                "policy_id": "P12",
+                "policy_ids": [
+                  "P12"
+                ],
+                "text": "## P12 - Escalation\nA ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection.",
+                "score": 0.326109
+              }
+            ]
           }
         }
       },
@@ -389,9 +476,38 @@
         "data": {
           "query": "What compensation applies for late delivery?",
           "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
-          "top1_score": 0.680122,
+          "top1_score": 0.622948,
           "sufficient": true,
-          "policy_reference": "P01"
+          "policy_reference": "P01",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P01",
+              "policy_id": "P01",
+              "policy_ids": [
+                "P01"
+              ],
+              "text": "## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.",
+              "score": 0.622948
+            },
+            {
+              "chunk_id": "SECTION_P03",
+              "policy_id": "P03",
+              "policy_ids": [
+                "P03"
+              ],
+              "text": "## P03 - Missing or Wrong Items\nA missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers.",
+              "score": 0.428622
+            },
+            {
+              "chunk_id": "SECTION_P12",
+              "policy_id": "P12",
+              "policy_ids": [
+                "P12"
+              ],
+              "text": "## P12 - Escalation\nA ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection.",
+              "score": 0.326109
+            }
+          ]
         }
       }
     }
@@ -399,7 +515,7 @@
   {
     "turn": 4,
     "customer_message": "Also what is the refund timeline for UPI?",
-    "assistant_response": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
+    "assistant_response": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] [P02]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -448,9 +564,38 @@
           "data": {
             "query": "Also what is the refund timeline for UPI?",
             "answer": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
-            "top1_score": 0.535144,
+            "top1_score": 0.563898,
             "sufficient": true,
-            "policy_reference": "P02"
+            "policy_reference": "P02",
+            "top_results": [
+              {
+                "chunk_id": "SECTION_P02",
+                "policy_id": "P02",
+                "policy_ids": [
+                  "P02"
+                ],
+                "text": "## P02 - Refund Timelines\nApproved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.",
+                "score": 0.563898
+              },
+              {
+                "chunk_id": "SECTION_P12",
+                "policy_id": "P12",
+                "policy_ids": [
+                  "P12"
+                ],
+                "text": "## P12 - Escalation\nA ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection.",
+                "score": 0.372074
+              },
+              {
+                "chunk_id": "SECTION_P05",
+                "policy_id": "P05",
+                "policy_ids": [
+                  "P05"
+                ],
+                "text": "## P05 - Failed Payments with Amount Deducted\nIf money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.",
+                "score": 0.342565
+              }
+            ]
           }
         }
       },
@@ -463,7 +608,7 @@
           ]
         },
         "observation": {
-          "response": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]"
+          "response": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] [P02]"
         }
       }
     ],
@@ -474,9 +619,38 @@
         "data": {
           "query": "Also what is the refund timeline for UPI?",
           "answer": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
-          "top1_score": 0.535144,
+          "top1_score": 0.563898,
           "sufficient": true,
-          "policy_reference": "P02"
+          "policy_reference": "P02",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P02",
+              "policy_id": "P02",
+              "policy_ids": [
+                "P02"
+              ],
+              "text": "## P02 - Refund Timelines\nApproved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.",
+              "score": 0.563898
+            },
+            {
+              "chunk_id": "SECTION_P12",
+              "policy_id": "P12",
+              "policy_ids": [
+                "P12"
+              ],
+              "text": "## P12 - Escalation\nA ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection.",
+              "score": 0.372074
+            },
+            {
+              "chunk_id": "SECTION_P05",
+              "policy_id": "P05",
+              "policy_ids": [
+                "P05"
+              ],
+              "text": "## P05 - Failed Payments with Amount Deducted\nIf money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.",
+              "score": 0.342565
+            }
+          ]
         }
       }
     }
@@ -484,7 +658,7 @@
   {
     "turn": 5,
     "customer_message": "Can I use two promo codes next time?",
-    "assistant_response": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
+    "assistant_response": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08] [P08]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -533,9 +707,38 @@
           "data": {
             "query": "Can I use two promo codes next time?",
             "answer": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
-            "top1_score": 0.577862,
+            "top1_score": 0.641567,
             "sufficient": true,
-            "policy_reference": "P08"
+            "policy_reference": "P08",
+            "top_results": [
+              {
+                "chunk_id": "SECTION_P08",
+                "policy_id": "P08",
+                "policy_ids": [
+                  "P08"
+                ],
+                "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
+                "score": 0.641567
+              },
+              {
+                "chunk_id": "SECTION_P06",
+                "policy_id": "P06",
+                "policy_ids": [
+                  "P06"
+                ],
+                "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
+                "score": 0.285913
+              },
+              {
+                "chunk_id": "SECTION_P09",
+                "policy_id": "P09",
+                "policy_ids": [
+                  "P09"
+                ],
+                "text": "## P09 - Account and Mobile Number Changes\nThe registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification.",
+                "score": 0.281706
+              }
+            ]
           }
         }
       },
@@ -548,7 +751,7 @@
           ]
         },
         "observation": {
-          "response": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]"
+          "response": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08] [P08]"
         }
       }
     ],
@@ -559,9 +762,38 @@
         "data": {
           "query": "Can I use two promo codes next time?",
           "answer": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
-          "top1_score": 0.577862,
+          "top1_score": 0.641567,
           "sufficient": true,
-          "policy_reference": "P08"
+          "policy_reference": "P08",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P08",
+              "policy_id": "P08",
+              "policy_ids": [
+                "P08"
+              ],
+              "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
+              "score": 0.641567
+            },
+            {
+              "chunk_id": "SECTION_P06",
+              "policy_id": "P06",
+              "policy_ids": [
+                "P06"
+              ],
+              "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
+              "score": 0.285913
+            },
+            {
+              "chunk_id": "SECTION_P09",
+              "policy_id": "P09",
+              "policy_ids": [
+                "P09"
+              ],
+              "text": "## P09 - Account and Mobile Number Changes\nThe registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification.",
+              "score": 0.281706
+            }
+          ]
         }
       }
     }
@@ -569,7 +801,7 @@
   {
     "turn": 6,
     "customer_message": "How do I change my registered mobile number?",
-    "assistant_response": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]",
+    "assistant_response": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09] [P09]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -618,9 +850,38 @@
           "data": {
             "query": "How do I change my registered mobile number?",
             "answer": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]",
-            "top1_score": 0.687719,
+            "top1_score": 0.636761,
             "sufficient": true,
-            "policy_reference": "P09"
+            "policy_reference": "P09",
+            "top_results": [
+              {
+                "chunk_id": "SECTION_P09",
+                "policy_id": "P09",
+                "policy_ids": [
+                  "P09"
+                ],
+                "text": "## P09 - Account and Mobile Number Changes\nThe registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification.",
+                "score": 0.636761
+              },
+              {
+                "chunk_id": "SECTION_P08",
+                "policy_id": "P08",
+                "policy_ids": [
+                  "P08"
+                ],
+                "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
+                "score": 0.105087
+              },
+              {
+                "chunk_id": "SECTION_P10",
+                "policy_id": "P10",
+                "policy_ids": [
+                  "P10"
+                ],
+                "text": "## P10 - App Problems\nFor crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number.",
+                "score": 0.095044
+              }
+            ]
           }
         }
       },
@@ -633,7 +894,7 @@
           ]
         },
         "observation": {
-          "response": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]"
+          "response": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09] [P09]"
         }
       }
     ],
@@ -644,9 +905,38 @@
         "data": {
           "query": "How do I change my registered mobile number?",
           "answer": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]",
-          "top1_score": 0.687719,
+          "top1_score": 0.636761,
           "sufficient": true,
-          "policy_reference": "P09"
+          "policy_reference": "P09",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P09",
+              "policy_id": "P09",
+              "policy_ids": [
+                "P09"
+              ],
+              "text": "## P09 - Account and Mobile Number Changes\nThe registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification.",
+              "score": 0.636761
+            },
+            {
+              "chunk_id": "SECTION_P08",
+              "policy_id": "P08",
+              "policy_ids": [
+                "P08"
+              ],
+              "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
+              "score": 0.105087
+            },
+            {
+              "chunk_id": "SECTION_P10",
+              "policy_id": "P10",
+              "policy_ids": [
+                "P10"
+              ],
+              "text": "## P10 - App Problems\nFor crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number.",
+              "score": 0.095044
+            }
+          ]
         }
       }
     }
@@ -654,7 +944,7 @@
   {
     "turn": 7,
     "customer_message": "Do Gold members get free delivery?",
-    "assistant_response": "Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]",
+    "assistant_response": "Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11] [P11]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -703,9 +993,38 @@
           "data": {
             "query": "Do Gold members get free delivery?",
             "answer": "Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]",
-            "top1_score": 0.873497,
+            "top1_score": 0.769994,
             "sufficient": true,
-            "policy_reference": "P11"
+            "policy_reference": "P11",
+            "top_results": [
+              {
+                "chunk_id": "SECTION_P11",
+                "policy_id": "P11",
+                "policy_ids": [
+                  "P11"
+                ],
+                "text": "## P11 - Gold Membership Benefits\nGold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days.",
+                "score": 0.769994
+              },
+              {
+                "chunk_id": "SECTION_P06",
+                "policy_id": "P06",
+                "policy_ids": [
+                  "P06"
+                ],
+                "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
+                "score": 0.450676
+              },
+              {
+                "chunk_id": "SECTION_P01",
+                "policy_id": "P01",
+                "policy_ids": [
+                  "P01"
+                ],
+                "text": "## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.",
+                "score": 0.308128
+              }
+            ]
           }
         }
       },
@@ -718,7 +1037,7 @@
           ]
         },
         "observation": {
-          "response": "Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]"
+          "response": "Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11] [P11]"
         }
       }
     ],
@@ -729,9 +1048,38 @@
         "data": {
           "query": "Do Gold members get free delivery?",
           "answer": "Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]",
-          "top1_score": 0.873497,
+          "top1_score": 0.769994,
           "sufficient": true,
-          "policy_reference": "P11"
+          "policy_reference": "P11",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P11",
+              "policy_id": "P11",
+              "policy_ids": [
+                "P11"
+              ],
+              "text": "## P11 - Gold Membership Benefits\nGold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days.",
+              "score": 0.769994
+            },
+            {
+              "chunk_id": "SECTION_P06",
+              "policy_id": "P06",
+              "policy_ids": [
+                "P06"
+              ],
+              "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
+              "score": 0.450676
+            },
+            {
+              "chunk_id": "SECTION_P01",
+              "policy_id": "P01",
+              "policy_ids": [
+                "P01"
+              ],
+              "text": "## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.",
+              "score": 0.308128
+            }
+          ]
         }
       }
     }
@@ -739,7 +1087,7 @@
   {
     "turn": 8,
     "customer_message": "The app freezes on the cart page.",
-    "assistant_response": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]",
+    "assistant_response": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10] [P10]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -788,9 +1136,38 @@
           "data": {
             "query": "The app freezes on the cart page.",
             "answer": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]",
-            "top1_score": 0.417147,
+            "top1_score": 0.553903,
             "sufficient": true,
-            "policy_reference": "P10"
+            "policy_reference": "P10",
+            "top_results": [
+              {
+                "chunk_id": "SECTION_P10",
+                "policy_id": "P10",
+                "policy_ids": [
+                  "P10"
+                ],
+                "text": "## P10 - App Problems\nFor crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number.",
+                "score": 0.553903
+              },
+              {
+                "chunk_id": "SECTION_P07",
+                "policy_id": "P07",
+                "policy_ids": [
+                  "P07"
+                ],
+                "text": "## P07 - Order Cancellation\nAn order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled.",
+                "score": 0.157582
+              },
+              {
+                "chunk_id": "SECTION_P06",
+                "policy_id": "P06",
+                "policy_ids": [
+                  "P06"
+                ],
+                "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
+                "score": 0.148411
+              }
+            ]
           }
         }
       },
@@ -803,7 +1180,7 @@
           ]
         },
         "observation": {
-          "response": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]"
+          "response": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10] [P10]"
         }
       }
     ],
@@ -814,9 +1191,38 @@
         "data": {
           "query": "The app freezes on the cart page.",
           "answer": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]",
-          "top1_score": 0.417147,
+          "top1_score": 0.553903,
           "sufficient": true,
-          "policy_reference": "P10"
+          "policy_reference": "P10",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P10",
+              "policy_id": "P10",
+              "policy_ids": [
+                "P10"
+              ],
+              "text": "## P10 - App Problems\nFor crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number.",
+              "score": 0.553903
+            },
+            {
+              "chunk_id": "SECTION_P07",
+              "policy_id": "P07",
+              "policy_ids": [
+                "P07"
+              ],
+              "text": "## P07 - Order Cancellation\nAn order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled.",
+              "score": 0.157582
+            },
+            {
+              "chunk_id": "SECTION_P06",
+              "policy_id": "P06",
+              "policy_ids": [
+                "P06"
+              ],
+              "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
+              "score": 0.148411
+            }
+          ]
         }
       }
     }
@@ -824,7 +1230,7 @@
   {
     "turn": 9,
     "customer_message": "What is the cancellation fee after the restaurant accepts?",
-    "assistant_response": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]",
+    "assistant_response": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07] [P07]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -873,9 +1279,38 @@
           "data": {
             "query": "What is the cancellation fee after the restaurant accepts?",
             "answer": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]",
-            "top1_score": 0.881789,
+            "top1_score": 0.785071,
             "sufficient": true,
-            "policy_reference": "P07"
+            "policy_reference": "P07",
+            "top_results": [
+              {
+                "chunk_id": "SECTION_P07",
+                "policy_id": "P07",
+                "policy_ids": [
+                  "P07"
+                ],
+                "text": "## P07 - Order Cancellation\nAn order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled.",
+                "score": 0.785071
+              },
+              {
+                "chunk_id": "SECTION_P05",
+                "policy_id": "P05",
+                "policy_ids": [
+                  "P05"
+                ],
+                "text": "## P05 - Failed Payments with Amount Deducted\nIf money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.",
+                "score": 0.370156
+              },
+              {
+                "chunk_id": "SECTION_P04",
+                "policy_id": "P04",
+                "policy_ids": [
+                  "P04"
+                ],
+                "text": "## P04 - Food Quality Complaints\nComplaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review.",
+                "score": 0.361125
+              }
+            ]
           }
         }
       },
@@ -888,7 +1323,7 @@
           ]
         },
         "observation": {
-          "response": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]"
+          "response": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07] [P07]"
         }
       }
     ],
@@ -899,9 +1334,38 @@
         "data": {
           "query": "What is the cancellation fee after the restaurant accepts?",
           "answer": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]",
-          "top1_score": 0.881789,
+          "top1_score": 0.785071,
           "sufficient": true,
-          "policy_reference": "P07"
+          "policy_reference": "P07",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P07",
+              "policy_id": "P07",
+              "policy_ids": [
+                "P07"
+              ],
+              "text": "## P07 - Order Cancellation\nAn order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled.",
+              "score": 0.785071
+            },
+            {
+              "chunk_id": "SECTION_P05",
+              "policy_id": "P05",
+              "policy_ids": [
+                "P05"
+              ],
+              "text": "## P05 - Failed Payments with Amount Deducted\nIf money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.",
+              "score": 0.370156
+            },
+            {
+              "chunk_id": "SECTION_P04",
+              "policy_id": "P04",
+              "policy_ids": [
+                "P04"
+              ],
+              "text": "## P04 - Food Quality Complaints\nComplaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review.",
+              "score": 0.361125
+            }
+          ]
         }
       }
     }
@@ -909,7 +1373,7 @@
   {
     "turn": 10,
     "customer_message": "Is Cash on Delivery allowed for a 2500 rupee order?",
-    "assistant_response": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]",
+    "assistant_response": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06] [P06]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
@@ -958,9 +1422,38 @@
           "data": {
             "query": "Is Cash on Delivery allowed for a 2500 rupee order?",
             "answer": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]",
-            "top1_score": 0.623273,
+            "top1_score": 0.724132,
             "sufficient": true,
-            "policy_reference": "P06"
+            "policy_reference": "P06",
+            "top_results": [
+              {
+                "chunk_id": "SECTION_P06",
+                "policy_id": "P06",
+                "policy_ids": [
+                  "P06"
+                ],
+                "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
+                "score": 0.724132
+              },
+              {
+                "chunk_id": "SECTION_P08",
+                "policy_id": "P08",
+                "policy_ids": [
+                  "P08"
+                ],
+                "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
+                "score": 0.324599
+              },
+              {
+                "chunk_id": "SECTION_P11",
+                "policy_id": "P11",
+                "policy_ids": [
+                  "P11"
+                ],
+                "text": "## P11 - Gold Membership Benefits\nGold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days.",
+                "score": 0.258011
+              }
+            ]
           }
         }
       },
@@ -973,7 +1466,7 @@
           ]
         },
         "observation": {
-          "response": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]"
+          "response": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06] [P06]"
         }
       }
     ],
@@ -984,9 +1477,38 @@
         "data": {
           "query": "Is Cash on Delivery allowed for a 2500 rupee order?",
           "answer": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]",
-          "top1_score": 0.623273,
+          "top1_score": 0.724132,
           "sufficient": true,
-          "policy_reference": "P06"
+          "policy_reference": "P06",
+          "top_results": [
+            {
+              "chunk_id": "SECTION_P06",
+              "policy_id": "P06",
+              "policy_ids": [
+                "P06"
+              ],
+              "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
+              "score": 0.724132
+            },
+            {
+              "chunk_id": "SECTION_P08",
+              "policy_id": "P08",
+              "policy_ids": [
+                "P08"
+              ],
+              "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
+              "score": 0.324599
+            },
+            {
+              "chunk_id": "SECTION_P11",
+              "policy_id": "P11",
+              "policy_ids": [
+                "P11"
+              ],
+              "text": "## P11 - Gold Membership Benefits\nGold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days.",
+              "score": 0.258011
+            }
+          ]
         }
       }
     }

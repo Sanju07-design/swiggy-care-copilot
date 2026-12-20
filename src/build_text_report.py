@@ -480,7 +480,7 @@ Porter stemming was selected because it is fast and maps many inflected forms to
 
 ## 17. Training behaviour and routing choice
 
-The MLP training loss is recorded every ten epochs; the loss falls substantially from its early checkpoints, with small later fluctuations. Its held-out macro-F1 is {mlp_macro_f1:.4f}, which indicates good performance on this synthetic split but does not rule out overfitting or establish live performance. The TF-IDF classifier is used for routing because its macro-F1 is {tfidf_macro_f1:.4f} already exceeds the 0.85 acceptance threshold and has a simpler, lighter inference path; the MiniLM model remains a comparison model.
+The MLP training loss is recorded every ten epochs and falls from {history.iloc[9]['training_loss']:.6f} at epoch 10 to {history.iloc[-1]['training_loss']:.6f} at epoch {int(history.iloc[-1]['epoch'])}, with small later fluctuations. Its held-out macro-F1 is {mlp_macro_f1:.4f}; the separate test result suggests useful generalisation on this synthetic split, but the loss curve alone cannot quantify a train-versus-test metric gap or rule out overfitting. The TF-IDF classifier is used for routing because its macro-F1 is {tfidf_macro_f1:.4f} already exceeds the 0.85 acceptance threshold and has a simpler, lighter inference path; the MiniLM model remains a comparison model.
 """
     report += extra_report
 

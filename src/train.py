@@ -747,7 +747,7 @@ print(importance.head(10).to_string(index=False))
 
 
 # ---------------------------------------------------------------------
-# 12. Save model versions in both pickle and joblib formats
+# 12. Save the assignment model versions with joblib
 # ---------------------------------------------------------------------
 
 model_v1_bundle = {

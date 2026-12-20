@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from src.text_preprocessing import clean_ticket_text
-from src.text import tfidf_manual
+from src.text import tfidf_manual, classify_ticket
 from src.segments import build_customer_segments
 from src.agent import SwiggyCareAgent
 from src.memory import ConversationMemory
@@ -71,3 +71,9 @@ def test_agent_memory_tracks_customer_turn_numbers():
     user_turn = next(item for item in recalled if item["text"].lower().startswith("user: first"))
     assert user_turn["turn_number"] == 1
     assert memory.count_tokens("one two three") == 3
+
+
+def test_required_ticket_example_routes_to_late_delivery():
+    category, confidence = classify_ticket("my order has not arrived and it is late")
+    assert category == "late_delivery"
+    assert 0 <= confidence <= 1

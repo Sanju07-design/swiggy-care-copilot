@@ -105,3 +105,8 @@ def test_search_policy_remains_available():
     )
     assert response.status_code == 200
     assert response.json()["policy_reference"] == "P02"
+
+
+def test_ask_requires_session_id():
+    response = client.post("/ask", json={"message": "How long does a card refund take?"})
+    assert response.status_code == 422

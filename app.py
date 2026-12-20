@@ -120,7 +120,6 @@ class PolicyRequest(StrictRequest):
 class ChatRequest(StrictRequest):
     message: str = Field(min_length=1, max_length=5000)
     session_id: str = Field(
-        default="default",
         min_length=1,
         max_length=80,
         pattern=r"^[A-Za-z0-9_.:-]+$",

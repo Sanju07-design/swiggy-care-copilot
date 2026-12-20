@@ -16,10 +16,20 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 
 | UTC timestamp | Request ID | Method | Path | Status | Duration (ms) |
 |---|---|---|---|---:|---:|
+| 2026-12-20T17:10:34+00:00 | f866d30d-a98c-4c5c-98d9-7a3f64414110 | GET | /health | 200 | 3.81 |
+| 2026-12-20T17:10:34+00:00 | 3989a753-853d-431b-b1c6-1da8de421efc | POST | /predict-risk | 200 | 40.93 |
+| 2026-12-20T17:10:34+00:00 | f5b5d5bb-bae9-47d0-ae8f-556e9a32a0e8 | POST | /predict-risk | 200 | 27.16 |
+| 2026-12-20T17:10:34+00:00 | 360a348d-41ab-4be4-8273-6f292f1d8a2b | POST | /predict-risk | 422 | 1.90 |
+| 2026-12-20T17:10:34+00:00 | ed71f2ac-d98e-4fe1-ad5c-196707a0c7bd | POST | /triage | 200 | 5.31 |
+| 2026-12-20T17:10:34+00:00 | 40e736c1-1554-4744-b184-a626d46d24ef | POST | /triage | 200 | 2.79 |
+| 2026-12-20T17:10:34+00:00 | 22f5a940-cdec-4a18-a6e6-889ead6c1a72 | POST | /triage | 422 | 1.77 |
+| 2026-12-20T17:10:36+00:00 | 32e44570-31c8-445a-9c18-960826770bd2 | POST | /ask | 200 | 2511.29 |
+| 2026-12-20T17:10:37+00:00 | 68d17516-3fd2-4bec-86d0-3bf979447f48 | POST | /ask | 200 | 57.50 |
+| 2026-12-20T17:10:37+00:00 | 2a30223f-47e0-4c75-a701-1dc65e36e185 | POST | /ask | 422 | 2.41 |
 
 ## /predict-risk
 
-### Request 1 - HTTP 200 - 42.06 ms
+### Request 1 - HTTP 200 - 40.93 ms
 
 **Request JSON**
 
@@ -66,7 +76,7 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 }
 \`\`\`
 
-### Request 2 - HTTP 200 - 28.73 ms
+### Request 2 - HTTP 200 - 27.16 ms
 
 **Request JSON**
 
@@ -113,7 +123,7 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 }
 \`\`\`
 
-### Request 3 - HTTP 422 - 2.51 ms
+### Request 3 - HTTP 422 - 1.90 ms
 
 **Request JSON**
 
@@ -183,7 +193,7 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 
 ## /triage
 
-### Request 1 - HTTP 200 - 6.08 ms
+### Request 1 - HTTP 200 - 5.31 ms
 
 **Request JSON**
 
@@ -213,7 +223,7 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 }
 \`\`\`
 
-### Request 2 - HTTP 200 - 3.28 ms
+### Request 2 - HTTP 200 - 2.79 ms
 
 **Request JSON**
 
@@ -243,7 +253,7 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 }
 \`\`\`
 
-### Request 3 - HTTP 422 - 2.19 ms
+### Request 3 - HTTP 422 - 1.77 ms
 
 **Request JSON**
 
@@ -276,7 +286,7 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 
 ## /ask
 
-### Request 1 - HTTP 200 - 1405.71 ms
+### Request 1 - HTTP 200 - 2511.29 ms
 
 **Request JSON**
 
@@ -364,7 +374,7 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 }
 \`\`\`
 
-### Request 2 - HTTP 200 - 59.61 ms
+### Request 2 - HTTP 200 - 57.50 ms
 
 **Request JSON**
 
@@ -452,7 +462,7 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 }
 \`\`\`
 
-### Request 3 - HTTP 422 - 2.66 ms
+### Request 3 - HTTP 422 - 2.41 ms
 
 **Request JSON**
 
@@ -488,8 +498,8 @@ Operational request metadata is appended below by the FastAPI middleware; reques
 
 | Mode | Calls / records | Total or average time (ms) | Per-order time (ms) |
 |---|---:|---:|---:|
-| Real-time predict_one | 100 calls | 26.976 average | 26.976 average |
-| Batch predict_batch | 4000 orders | 104244.431 total | 26.061 |
+| Real-time predict_one | 100 calls | 26.145 average | 26.145 average |
+| Batch predict_batch | 4000 orders | 103262.057 total | 25.816 |
 
 The batch inference function checks the first 20 in-memory probabilities against independent predict_one calls with an absolute tolerance of 1e-9 before it writes the output CSV.
 

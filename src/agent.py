@@ -256,10 +256,22 @@ class SwiggyCareAgent:
         ).strip()
 
         memory_context = self.memory.history_for_prompt(
-            query=user_message,
-            k=2,
             max_tokens=MAX_CONTEXT_TOKENS,
         )
+        facts = self.memory.get_facts()
+        if facts:
+            memory_context.insert(0, {
+                "text": "Key facts: " + "; ".join(
+                    f"{key}={value}" for key, value in facts.items()
+                ),
+                "source_tag": "MEMORY",
+            })
+        recalled = self.memory.recall(user_message, k=2)
+        for item in recalled:
+            memory_context.append({
+                "text": f"Recalled turn {item.get('turn_number')}: {item['text']}",
+                "source_tag": "MEMORY",
+            })
 
         chunks = [{
             "source_tag": reference,
@@ -340,7 +352,20 @@ class SwiggyCareAgent:
                     ":", 1
                 )[1].strip()
                 recalled_turn = previous_question.get("turn_number", "an earlier turn")
-                return f'Earlier, in turn {recalled_turn}, you asked: "{original_message}"'
+                memory_answer = (
+                    f'Earlier, in turn {recalled_turn}, you asked: "{original_message}"'
+                )
+                self.last_prompt = build_prompt(
+                    query=user_message,
+                    chunks=[{
+                        "source_tag": "MEMORY",
+                        "text": memory_answer,
+                    }],
+                    history=self.memory.history_for_prompt(
+                        max_tokens=MAX_CONTEXT_TOKENS
+                    ),
+                )
+                return mock_llm(self.last_prompt)
 
             return (
                 "I could not find the earlier mobile-number question "
@@ -367,10 +392,20 @@ class SwiggyCareAgent:
                 },
             )
 
-            return (
-                f"Your name is {name}, and the order you complained about "
-                f"was {order_id}."
+            memory_answer = (
+                f"Your name is {name}, and the order you complained about was {order_id}."
             )
+            self.last_prompt = build_prompt(
+                query=user_message,
+                chunks=[{
+                    "source_tag": "MEMORY",
+                    "text": memory_answer,
+                }],
+                history=self.memory.history_for_prompt(
+                    max_tokens=MAX_CONTEXT_TOKENS
+                ),
+            )
+            return mock_llm(self.last_prompt)
 
         order_result = results.get("get_order_details")
 

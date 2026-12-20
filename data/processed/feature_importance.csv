@@ -13,23 +13,23 @@ value_per_item,5.100781571358848e-05,0.0005616960364896672,0.02635157
 order_month,2.3035787741632062e-05,0.0004332595662080263,0.024843695
 order_value_inr,1.974496092140843e-05,0.0006371936459430757,0.02936852
 cuisine_category_North Indian,1.316330728098336e-05,3.513641547358583e-05,0.0054036174
-cuisine_category_South Indian,0.0,0.0,0.0
 payment_mode_Card,0.0,0.0,0.0
-payment_mode_Wallet,0.0,0.0,0.0
-payment_mode_Cash on Delivery,0.0,0.0,0.0
-cuisine_category_Desserts,0.0,0.0,0.0
-weather_Rain,0.0,0.0,0.0
-segment_0,0.0,0.0,0.0
-segment_1,0.0,0.0,0.0
-cuisine_category_Fast Food,0.0,0.0,0.0
-membership_level_code,0.0,0.0,0.0
-cuisine_category_Chinese,0.0,0.0,0.0
-cuisine_category_Biryani,0.0,0.0,0.0
-city_tier_Tier-2,0.0,0.0,0.0
-city_tier_Metro,0.0,0.0,0.0
 is_weekend,0.0,0.0,0.0
+city_tier_Metro,0.0,0.0,0.0
+cuisine_category_Chinese,0.0,0.0,0.0
+membership_level_code,0.0,0.0,0.0
 is_high_value_order,0.0,0.0,0.0
+segment_1,0.0,0.0,0.0
+payment_mode_Cash on Delivery,0.0,0.0,0.0
+payment_mode_Wallet,0.0,0.0,0.0
+city_tier_Tier-2,0.0,0.0,0.0
+cuisine_category_Desserts,0.0,0.0,0.0
+cuisine_category_Fast Food,0.0,0.0,0.0
+cuisine_category_South Indian,0.0,0.0,0.0
+cuisine_category_Biryani,0.0,0.0,0.0
 segment_2,0.0,0.0,0.0
+segment_0,0.0,0.0,0.0
+weather_Rain,0.0,0.0,0.0
 orders_last_90d,-4.442616207325223e-05,0.0006533265150840095,0.041591477
 payment_mode_UPI,-0.0005166598107775089,0.00029135435193065293,0.02842631
 promised_eta_min,-0.0008934594816947695,0.003489217758322154,0.056033105

@@ -727,7 +727,7 @@
                   "P06"
                 ],
                 "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
-                "score": 0.285913
+                "score": 0.285912
               },
               {
                 "chunk_id": "SECTION_P09",
@@ -782,7 +782,7 @@
                 "P06"
               ],
               "text": "## P06 - Cash on Delivery Rules\nCash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.",
-              "score": 0.285913
+              "score": 0.285912
             },
             {
               "chunk_id": "SECTION_P09",
@@ -870,7 +870,7 @@
                   "P08"
                 ],
                 "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
-                "score": 0.105087
+                "score": 0.105088
               },
               {
                 "chunk_id": "SECTION_P10",
@@ -925,7 +925,7 @@
                 "P08"
               ],
               "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
-              "score": 0.105087
+              "score": 0.105088
             },
             {
               "chunk_id": "SECTION_P10",
@@ -1442,7 +1442,7 @@
                   "P08"
                 ],
                 "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
-                "score": 0.324599
+                "score": 0.324598
               },
               {
                 "chunk_id": "SECTION_P11",
@@ -1497,7 +1497,7 @@
                 "P08"
               ],
               "text": "## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers.",
-              "score": 0.324599
+              "score": 0.324598
             },
             {
               "chunk_id": "SECTION_P11",
@@ -1615,7 +1615,7 @@
         "observation": {
           "matched_memory": "User: How do I change my registered mobile number?",
           "recalled_turn_number": 6,
-          "similarity": 0.946117639541626
+          "similarity": 0.946118175983429
         }
       },
       {

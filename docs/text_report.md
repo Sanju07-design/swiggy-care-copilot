@@ -135,7 +135,7 @@ Rows represent actual categories; columns represent predicted categories.
 |      70 |        0.007389 |
 |      80 |        0.003437 |
 |      90 |        0.004652 |
-|     100 |        0.003639 |
+|     100 |        0.003648 |
 
 ### Per-class metrics
 
@@ -297,11 +297,11 @@ The required unsmoothed calculation uses TF = count(term in document) / total pr
 
 | Ticket | Original text | clean_text output |
 |---|---|---|
-| T0545 | I was promised a refund but nothing has come back to my account, very disappointed!!! | i was promised a refund but nothing has come back to my account very disappointed |
-| T0161 | GOT PANEER INSTEAD OF CHICKEN, WRONG ITEM DELIVERED, THIS IS URGENT | got paneer instead of chicken wrong item delivered this is urgent |
-| T0439 | CARD WAS CHARGED AND THE APP SAYS PAYMENT PENDING, THIS IS URGENT | card was charged and the app says payment pending this is urgent |
-| T0261 | incomplete order delivered, the raita is absent https://help.example.com/t/6474 | incomplete order delivered the raita is absent |
-| T0033 | order delayed by almost an hour, nobody is updating me, thanks | order delayed by almost an hour nobody is updating me thanks |
+| T0545 | `I was promised a refund but nothing has come back to my account, very disappointed!!!` | `i was promised a refund but nothing has come back to my account very disappointed` |
+| T0161 | `GOT PANEER INSTEAD OF CHICKEN, WRONG ITEM DELIVERED, THIS IS URGENT` | `got paneer instead of chicken wrong item delivered this is urgent` |
+| T0439 | `CARD WAS CHARGED AND THE APP SAYS PAYMENT PENDING, THIS IS URGENT` | `card was charged and the app says payment pending this is urgent` |
+| T0261 | `incomplete order delivered, the raita is absent https://help.example.com/t/6474` | `incomplete order delivered the raita is absent` |
+| T0033 | `order delayed by almost an hour, nobody is updating me, thanks` | `order delayed by almost an hour nobody is updating me thanks` |
 
 ## 15. Class balance
 
@@ -326,4 +326,4 @@ Porter stemming was selected because it is fast and maps many inflected forms to
 
 ## 17. Training behaviour and routing choice
 
-The MLP training loss is recorded every ten epochs and falls from 0.098847 at epoch 10 to 0.003639 at epoch 100, with small later fluctuations. Its held-out macro-F1 is 0.9779; the separate test result suggests useful generalisation on this synthetic split, but the loss curve alone cannot quantify a train-versus-test metric gap or rule out overfitting. The TF-IDF classifier is used for routing because its macro-F1 is 0.9555 already exceeds the 0.85 acceptance threshold and has a simpler, lighter inference path; the MiniLM model remains a comparison model.
+The MLP training loss is recorded every ten epochs and falls from 0.098847 at epoch 10 to 0.003648 at epoch 100, with small later fluctuations. Its held-out macro-F1 is 0.9779; the separate test result suggests useful generalisation on this synthetic split, but the loss curve alone cannot quantify a train-versus-test metric gap or rule out overfitting. The TF-IDF classifier is used for routing because its macro-F1 is 0.9555 already exceeds the 0.85 acceptance threshold and has a simpler, lighter inference path; the MiniLM model remains a comparison model.

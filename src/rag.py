@@ -652,7 +652,7 @@ def hybrid_retrieve(query, store, k=3):
 
 def answer(query):
     """
-    Retrieve the strongest hybrid policy match and generate a grounded answer.
+    Retrieve the top cosine-ranked policy chunk and generate a grounded answer.
 
     Only the highest-ranked policy is passed to the deterministic mock LLM.
     """
@@ -829,7 +829,7 @@ def write_report(
         "The answer-generation pipeline uses section-based MiniLM retrieval and compares the top-1 raw cosine similarity with MIN_SCORE. The score is not combined with the keyword baseline or a lexical-overlap term.",
         "Vocabulary gaps and keyword-baseline results are evaluated separately in Section 3; the answer path keeps the confidence score interpretable and consistent with the cosine-threshold contract.",
         f"- Cosine answer retrieval threshold: {MIN_SCORE:.2f}",
-        f"- Correct in-scope answers using hybrid retrieval: {correct_in_scope}/12",
+        f"- Correct in-scope answers using cosine retrieval: {correct_in_scope}/12",
         f"- Correct out-of-scope refusals: {refused_out_scope}/3",
         f"- In-scope questions wrongly refused: {wrongly_refused}/12",
         "",

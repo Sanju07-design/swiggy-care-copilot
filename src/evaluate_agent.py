@@ -18,18 +18,18 @@ EVALUATION_CSV = PROCESSED / "agent_evaluation.csv"
 
 
 SCRIPTED_MESSAGES = [
-    "My name is Sanjay Loganathan. I live in Chennai. My last order ID is ORD000266.",
-    "Can you show me the delivery details for my last order?",
-    "Was my last order late, and am I eligible for delay compensation?",
-    "Will the eligible wallet credit be added automatically?",
-    "How long does a UPI refund take after approval?",
-    "Can you check the refund risk for order ORD000266?",
-    "Why does a high-risk refund need human review?",
-    "What happens if my care ticket remains unresolved for 48 hours?",
-    "What is the reporting window for missing or wrong items?",
-    "How quickly should I report cold or stale food?",
-    "What benefits do Gold members get when contacting customer care?",
-    "Please recap the delay compensation and refund risk findings for ORD000266.",
+    "Hi, I am Aarav from Pune.",
+    "My order ORD000266 was very late.",
+    "Will I get any compensation for it?",
+    "Also what is the refund timeline for UPI?",
+    "Can I use two promo codes next time?",
+    "How do I change my registered mobile number?",
+    "Do Gold members get free delivery?",
+    "The app freezes on the cart page.",
+    "What is the cancellation fee after the restaurant accepts?",
+    "Is Cash on Delivery allowed for a 2500 rupee order?",
+    "Remind me which order I complained about and what is my name?",
+    "What did I ask earlier about changing my number?",
 ]
 
 
@@ -232,15 +232,15 @@ def scenario_customer_fact_memory():
 
     memory.add_turn(
         "user",
-        "My name is Sanjay Loganathan. I live in Chennai. "
+        "My name is Aarav. I am from Pune. "
         "My last order ID is ORD000266.",
     )
 
     facts = memory.get_facts()
 
     passed = (
-        facts.get("customer_name") == "Sanjay Loganathan"
-        and facts.get("city") == "Chennai"
+        facts.get("customer_name") == "Aarav"
+        and facts.get("city") == "Pune"
         and facts.get("last_order_id") == "ORD000266"
     )
 
@@ -254,7 +254,7 @@ def scenario_trace_and_token_limit():
     agent = SwiggyCareAgent(memory=memory)
 
     agent.process_message(
-        "My name is Sanjay Loganathan. I live in Chennai. "
+        "My name is Aarav. I am from Pune. "
         "My last order ID is ORD000266."
     )
 

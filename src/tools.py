@@ -43,7 +43,6 @@ def get_order_details(order_id):
 
         details = {
             "order_id": str(order["order_id"]),
-            "customer_id": str(order["customer_id"]),
             "city": str(order["city"]),
             "membership_level": str(order["membership_level"]),
             "payment_mode": str(order["payment_mode"]),
@@ -55,7 +54,6 @@ def get_order_details(order_id):
                 int(order["actual_delivery_min"])
                 - int(order["promised_eta_min"]),
             ),
-            "refund_requested": int(order["refund_requested"]),
         }
 
         return {

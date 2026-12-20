@@ -1,23 +1,68 @@
 [
   {
     "turn": 1,
-    "customer_message": "My name is Sanjay Loganathan. I live in Chennai. My last order ID is ORD000266.",
-    "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.",
+    "customer_message": "Hi, I am Aarav from Pune.",
+    "assistant_response": "Hi Aarav! Thanks for sharing that you are from Pune. How can I help you with your order today?",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
         "action": "PERCEIVE",
         "action_input": {
-          "message": "My name is Sanjay Loganathan. I live in Chennai. My last order ID is ORD000266."
+          "message": "Hi, I am Aarav from Pune."
+        },
+        "observation": {
+          "order_id": null,
+          "order_reference": false,
+          "delay_intent": false,
+          "risk_intent": false,
+          "extracted_facts": {
+            "customer_name": "Aarav",
+            "city": "Pune"
+          }
+        }
+      },
+      {
+        "thought": "Choose the smallest relevant tool plan for this request.",
+        "action": "REASON",
+        "action_input": {
+          "message": "Hi, I am Aarav from Pune.",
+          "order_id": null
+        },
+        "observation": {
+          "plan": [],
+          "explanation": "Respond to the customer's greeting and save their details."
+        }
+      },
+      {
+        "thought": "Review the tool observations and provide a grounded response.",
+        "action": "OBSERVE",
+        "action_input": {
+          "tool_names": []
+        },
+        "observation": {
+          "response": "Hi Aarav! Thanks for sharing that you are from Pune. How can I help you with your order today?"
+        }
+      }
+    ],
+    "tool_results": {}
+  },
+  {
+    "turn": 2,
+    "customer_message": "My order ORD000266 was very late.",
+    "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours.",
+    "trace": [
+      {
+        "thought": "Identify the customer's request and any known order context.",
+        "action": "PERCEIVE",
+        "action_input": {
+          "message": "My order ORD000266 was very late."
         },
         "observation": {
           "order_id": "ORD000266",
           "order_reference": true,
-          "delay_intent": false,
+          "delay_intent": true,
           "risk_intent": false,
           "extracted_facts": {
-            "customer_name": "Sanjay Loganathan",
-            "city": "Chennai",
             "last_order_id": "ORD000266"
           }
         }
@@ -26,7 +71,7 @@
         "thought": "Choose the smallest relevant tool plan for this request.",
         "action": "REASON",
         "action_input": {
-          "message": "My name is Sanjay Loganathan. I live in Chennai. My last order ID is ORD000266.",
+          "message": "My order ORD000266 was very late.",
           "order_id": "ORD000266"
         },
         "observation": {
@@ -35,6 +80,18 @@
               "tool": "get_order_details",
               "input": {
                 "order_id": "ORD000266"
+              }
+            },
+            {
+              "tool": "check_delay_compensation",
+              "input": {
+                "order_id": "ORD000266"
+              }
+            },
+            {
+              "tool": "search_policy",
+              "input": {
+                "query": "What compensation applies for late delivery?"
               }
             }
           ],
@@ -65,95 +122,42 @@
         }
       },
       {
-        "thought": "Review the tool observations and provide a grounded response.",
-        "action": "OBSERVE",
-        "action_input": {
-          "tool_names": [
-            "get_order_details"
-          ]
-        },
-        "observation": {
-          "response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay."
-        }
-      }
-    ],
-    "tool_results": {
-      "get_order_details": {
-        "status": "success",
-        "tool": "get_order_details",
-        "data": {
-          "order_id": "ORD000266",
-          "customer_id": "C0861",
-          "city": "Bengaluru",
-          "membership_level": "Gold",
-          "payment_mode": "UPI",
-          "order_value_inr": 406.0,
-          "promised_eta_min": 30,
-          "actual_delivery_min": 134,
-          "delivery_delay_min": 104,
-          "refund_requested": 1
-        }
-      }
-    }
-  },
-  {
-    "turn": 2,
-    "customer_message": "Can you show me the delivery details for my last order?",
-    "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.",
-    "trace": [
-      {
-        "thought": "Identify the customer's request and any known order context.",
-        "action": "PERCEIVE",
-        "action_input": {
-          "message": "Can you show me the delivery details for my last order?"
-        },
-        "observation": {
-          "order_id": "ORD000266",
-          "order_reference": true,
-          "delay_intent": false,
-          "risk_intent": false,
-          "extracted_facts": {}
-        }
-      },
-      {
-        "thought": "Choose the smallest relevant tool plan for this request.",
-        "action": "REASON",
-        "action_input": {
-          "message": "Can you show me the delivery details for my last order?",
-          "order_id": "ORD000266"
-        },
-        "observation": {
-          "plan": [
-            {
-              "tool": "get_order_details",
-              "input": {
-                "order_id": "ORD000266"
-              }
-            }
-          ],
-          "explanation": "Selected tools according to the customer request."
-        }
-      },
-      {
-        "thought": "Execute get_order_details to obtain relevant customer-care information.",
-        "action": "get_order_details",
+        "thought": "Execute check_delay_compensation to obtain relevant customer-care information.",
+        "action": "check_delay_compensation",
         "action_input": {
           "order_id": "ORD000266"
         },
         "observation": {
           "status": "success",
-          "tool": "get_order_details",
+          "tool": "check_delay_compensation",
           "data": {
             "order_id": "ORD000266",
-            "customer_id": "C0861",
-            "city": "Bengaluru",
-            "membership_level": "Gold",
-            "payment_mode": "UPI",
-            "order_value_inr": 406.0,
             "promised_eta_min": 30,
             "actual_delivery_min": 134,
-            "delivery_delay_min": 104,
-            "refund_requested": 1
+            "delay_min": 104,
+            "eligible": true,
+            "wallet_credit_inr": 100,
+            "reason": "Delivery was at least 60 minutes late.",
+            "policy_reference": "P01",
+            "note": "Policy states that eligible credits are added automatically within 24 hours."
+          }
+        }
+      },
+      {
+        "thought": "Execute search_policy to obtain relevant customer-care information.",
+        "action": "search_policy",
+        "action_input": {
+          "query": "What compensation applies for late delivery?"
+        },
+        "observation": {
+          "status": "success",
+          "tool": "search_policy",
+          "data": {
+            "query": "What compensation applies for late delivery?",
+            "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
+            "top1_score": 0.680122,
+            "sufficient": true,
+            "policy_reference": "P01"
           }
         }
       },
@@ -162,11 +166,13 @@
         "action": "OBSERVE",
         "action_input": {
           "tool_names": [
-            "get_order_details"
+            "get_order_details",
+            "check_delay_compensation",
+            "search_policy"
           ]
         },
         "observation": {
-          "response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay."
+          "response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours."
         }
       }
     ],
@@ -185,20 +191,46 @@
           "actual_delivery_min": 134,
           "delivery_delay_min": 104,
           "refund_requested": 1
+        }
+      },
+      "check_delay_compensation": {
+        "status": "success",
+        "tool": "check_delay_compensation",
+        "data": {
+          "order_id": "ORD000266",
+          "promised_eta_min": 30,
+          "actual_delivery_min": 134,
+          "delay_min": 104,
+          "eligible": true,
+          "wallet_credit_inr": 100,
+          "reason": "Delivery was at least 60 minutes late.",
+          "policy_reference": "P01",
+          "note": "Policy states that eligible credits are added automatically within 24 hours."
+        }
+      },
+      "search_policy": {
+        "status": "success",
+        "tool": "search_policy",
+        "data": {
+          "query": "What compensation applies for late delivery?",
+          "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
+          "top1_score": 0.680122,
+          "sufficient": true,
+          "policy_reference": "P01"
         }
       }
     }
   },
   {
     "turn": 3,
-    "customer_message": "Was my last order late, and am I eligible for delay compensation?",
+    "customer_message": "Will I get any compensation for it?",
     "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours.",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
         "action": "PERCEIVE",
         "action_input": {
-          "message": "Was my last order late, and am I eligible for delay compensation?"
+          "message": "Will I get any compensation for it?"
         },
         "observation": {
           "order_id": "ORD000266",
@@ -212,7 +244,7 @@
         "thought": "Choose the smallest relevant tool plan for this request.",
         "action": "REASON",
         "action_input": {
-          "message": "Was my last order late, and am I eligible for delay compensation?",
+          "message": "Will I get any compensation for it?",
           "order_id": "ORD000266"
         },
         "observation": {
@@ -364,97 +396,14 @@
   },
   {
     "turn": 4,
-    "customer_message": "Will the eligible wallet credit be added automatically?",
-    "assistant_response": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
-    "trace": [
-      {
-        "thought": "Identify the customer's request and any known order context.",
-        "action": "PERCEIVE",
-        "action_input": {
-          "message": "Will the eligible wallet credit be added automatically?"
-        },
-        "observation": {
-          "order_id": null,
-          "order_reference": false,
-          "delay_intent": true,
-          "risk_intent": false,
-          "extracted_facts": {}
-        }
-      },
-      {
-        "thought": "Choose the smallest relevant tool plan for this request.",
-        "action": "REASON",
-        "action_input": {
-          "message": "Will the eligible wallet credit be added automatically?",
-          "order_id": null
-        },
-        "observation": {
-          "plan": [
-            {
-              "tool": "search_policy",
-              "input": {
-                "query": "What compensation applies for late delivery?"
-              }
-            }
-          ],
-          "explanation": "Selected tools according to the customer request."
-        }
-      },
-      {
-        "thought": "Execute search_policy to obtain relevant customer-care information.",
-        "action": "search_policy",
-        "action_input": {
-          "query": "What compensation applies for late delivery?"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "search_policy",
-          "data": {
-            "query": "What compensation applies for late delivery?",
-            "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
-            "top1_score": 0.680122,
-            "sufficient": true,
-            "policy_reference": "P01"
-          }
-        }
-      },
-      {
-        "thought": "Review the tool observations and provide a grounded response.",
-        "action": "OBSERVE",
-        "action_input": {
-          "tool_names": [
-            "search_policy"
-          ]
-        },
-        "observation": {
-          "response": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]"
-        }
-      }
-    ],
-    "tool_results": {
-      "search_policy": {
-        "status": "success",
-        "tool": "search_policy",
-        "data": {
-          "query": "What compensation applies for late delivery?",
-          "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
-          "top1_score": 0.680122,
-          "sufficient": true,
-          "policy_reference": "P01"
-        }
-      }
-    }
-  },
-  {
-    "turn": 5,
-    "customer_message": "How long does a UPI refund take after approval?",
+    "customer_message": "Also what is the refund timeline for UPI?",
     "assistant_response": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
         "action": "PERCEIVE",
         "action_input": {
-          "message": "How long does a UPI refund take after approval?"
+          "message": "Also what is the refund timeline for UPI?"
         },
         "observation": {
           "order_id": null,
@@ -468,7 +417,7 @@
         "thought": "Choose the smallest relevant tool plan for this request.",
         "action": "REASON",
         "action_input": {
-          "message": "How long does a UPI refund take after approval?",
+          "message": "Also what is the refund timeline for UPI?",
           "order_id": null
         },
         "observation": {
@@ -476,7 +425,7 @@
             {
               "tool": "search_policy",
               "input": {
-                "query": "How long does a UPI refund take after approval?"
+                "query": "Also what is the refund timeline for UPI?"
               }
             }
           ],
@@ -487,15 +436,15 @@
         "thought": "Execute search_policy to obtain relevant customer-care information.",
         "action": "search_policy",
         "action_input": {
-          "query": "How long does a UPI refund take after approval?"
+          "query": "Also what is the refund timeline for UPI?"
         },
         "observation": {
           "status": "success",
           "tool": "search_policy",
           "data": {
-            "query": "How long does a UPI refund take after approval?",
+            "query": "Also what is the refund timeline for UPI?",
             "answer": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
-            "top1_score": 0.65224,
+            "top1_score": 0.535144,
             "sufficient": true,
             "policy_reference": "P02"
           }
@@ -519,9 +468,9 @@
         "status": "success",
         "tool": "search_policy",
         "data": {
-          "query": "How long does a UPI refund take after approval?",
+          "query": "Also what is the refund timeline for UPI?",
           "answer": "Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
-          "top1_score": 0.65224,
+          "top1_score": 0.535144,
           "sufficient": true,
           "policy_reference": "P02"
         }
@@ -529,51 +478,37 @@
     }
   },
   {
-    "turn": 6,
-    "customer_message": "Can you check the refund risk for order ORD000266?",
-    "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe refund-risk model estimates a 99.88% risk (HIGH). This is a prediction, not a refund approval or rejection. Under P12, high-risk orders require human review.\n\nA ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",
+    "turn": 5,
+    "customer_message": "Can I use two promo codes next time?",
+    "assistant_response": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
         "action": "PERCEIVE",
         "action_input": {
-          "message": "Can you check the refund risk for order ORD000266?"
+          "message": "Can I use two promo codes next time?"
         },
         "observation": {
-          "order_id": "ORD000266",
-          "order_reference": true,
+          "order_id": null,
+          "order_reference": false,
           "delay_intent": false,
-          "risk_intent": true,
-          "extracted_facts": {
-            "last_order_id": "ORD000266"
-          }
+          "risk_intent": false,
+          "extracted_facts": {}
         }
       },
       {
         "thought": "Choose the smallest relevant tool plan for this request.",
         "action": "REASON",
         "action_input": {
-          "message": "Can you check the refund risk for order ORD000266?",
-          "order_id": "ORD000266"
+          "message": "Can I use two promo codes next time?",
+          "order_id": null
         },
         "observation": {
           "plan": [
             {
-              "tool": "get_order_details",
-              "input": {
-                "order_id": "ORD000266"
-              }
-            },
-            {
-              "tool": "predict_refund_risk",
-              "input": {
-                "order_id": "ORD000266"
-              }
-            },
-            {
               "tool": "search_policy",
               "input": {
-                "query": "What happens when an order is flagged as high refund risk?"
+                "query": "Can I use two promo codes next time?"
               }
             }
           ],
@@ -581,64 +516,20 @@
         }
       },
       {
-        "thought": "Execute get_order_details to obtain relevant customer-care information.",
-        "action": "get_order_details",
-        "action_input": {
-          "order_id": "ORD000266"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "get_order_details",
-          "data": {
-            "order_id": "ORD000266",
-            "customer_id": "C0861",
-            "city": "Bengaluru",
-            "membership_level": "Gold",
-            "payment_mode": "UPI",
-            "order_value_inr": 406.0,
-            "promised_eta_min": 30,
-            "actual_delivery_min": 134,
-            "delivery_delay_min": 104,
-            "refund_requested": 1
-          }
-        }
-      },
-      {
-        "thought": "Execute predict_refund_risk to obtain relevant customer-care information.",
-        "action": "predict_refund_risk",
-        "action_input": {
-          "order_id": "ORD000266"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "predict_refund_risk",
-          "data": {
-            "refund_risk_probability": 0.998814,
-            "risk_level": "HIGH",
-            "high_risk": true,
-            "decision_threshold": 0.5,
-            "model_version": "v2",
-            "model_name": "Logistic Regression L2",
-            "order_id": "ORD000266"
-          },
-          "note": "High-risk orders require human review under policy P12. This prediction does not approve or reject a refund."
-        }
-      },
-      {
         "thought": "Execute search_policy to obtain relevant customer-care information.",
         "action": "search_policy",
         "action_input": {
-          "query": "What happens when an order is flagged as high refund risk?"
+          "query": "Can I use two promo codes next time?"
         },
         "observation": {
           "status": "success",
           "tool": "search_policy",
           "data": {
-            "query": "What happens when an order is flagged as high refund risk?",
-            "answer": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",
-            "top1_score": 0.640909,
+            "query": "Can I use two promo codes next time?",
+            "answer": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
+            "top1_score": 0.577862,
             "sufficient": true,
-            "policy_reference": "P12"
+            "policy_reference": "P08"
           }
         }
       },
@@ -647,402 +538,121 @@
         "action": "OBSERVE",
         "action_input": {
           "tool_names": [
-            "get_order_details",
-            "predict_refund_risk",
             "search_policy"
           ]
         },
         "observation": {
-          "response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe refund-risk model estimates a 99.88% risk (HIGH). This is a prediction, not a refund approval or rejection. Under P12, high-risk orders require human review.\n\nA ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]"
+          "response": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]"
         }
       }
     ],
     "tool_results": {
-      "get_order_details": {
-        "status": "success",
-        "tool": "get_order_details",
-        "data": {
-          "order_id": "ORD000266",
-          "customer_id": "C0861",
-          "city": "Bengaluru",
-          "membership_level": "Gold",
-          "payment_mode": "UPI",
-          "order_value_inr": 406.0,
-          "promised_eta_min": 30,
-          "actual_delivery_min": 134,
-          "delivery_delay_min": 104,
-          "refund_requested": 1
-        }
-      },
-      "predict_refund_risk": {
-        "status": "success",
-        "tool": "predict_refund_risk",
-        "data": {
-          "refund_risk_probability": 0.998814,
-          "risk_level": "HIGH",
-          "high_risk": true,
-          "decision_threshold": 0.5,
-          "model_version": "v2",
-          "model_name": "Logistic Regression L2",
-          "order_id": "ORD000266"
-        },
-        "note": "High-risk orders require human review under policy P12. This prediction does not approve or reject a refund."
-      },
       "search_policy": {
         "status": "success",
         "tool": "search_policy",
         "data": {
-          "query": "What happens when an order is flagged as high refund risk?",
-          "answer": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",
-          "top1_score": 0.640909,
+          "query": "Can I use two promo codes next time?",
+          "answer": "Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
+          "top1_score": 0.577862,
           "sufficient": true,
-          "policy_reference": "P12"
+          "policy_reference": "P08"
+        }
+      }
+    }
+  },
+  {
+    "turn": 6,
+    "customer_message": "How do I change my registered mobile number?",
+    "assistant_response": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]",
+    "trace": [
+      {
+        "thought": "Identify the customer's request and any known order context.",
+        "action": "PERCEIVE",
+        "action_input": {
+          "message": "How do I change my registered mobile number?"
+        },
+        "observation": {
+          "order_id": null,
+          "order_reference": false,
+          "delay_intent": false,
+          "risk_intent": false,
+          "extracted_facts": {}
+        }
+      },
+      {
+        "thought": "Choose the smallest relevant tool plan for this request.",
+        "action": "REASON",
+        "action_input": {
+          "message": "How do I change my registered mobile number?",
+          "order_id": null
+        },
+        "observation": {
+          "plan": [
+            {
+              "tool": "search_policy",
+              "input": {
+                "query": "How do I change my registered mobile number?"
+              }
+            }
+          ],
+          "explanation": "Selected tools according to the customer request."
+        }
+      },
+      {
+        "thought": "Execute search_policy to obtain relevant customer-care information.",
+        "action": "search_policy",
+        "action_input": {
+          "query": "How do I change my registered mobile number?"
+        },
+        "observation": {
+          "status": "success",
+          "tool": "search_policy",
+          "data": {
+            "query": "How do I change my registered mobile number?",
+            "answer": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]",
+            "top1_score": 0.687719,
+            "sufficient": true,
+            "policy_reference": "P09"
+          }
+        }
+      },
+      {
+        "thought": "Review the tool observations and provide a grounded response.",
+        "action": "OBSERVE",
+        "action_input": {
+          "tool_names": [
+            "search_policy"
+          ]
+        },
+        "observation": {
+          "response": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]"
+        }
+      }
+    ],
+    "tool_results": {
+      "search_policy": {
+        "status": "success",
+        "tool": "search_policy",
+        "data": {
+          "query": "How do I change my registered mobile number?",
+          "answer": "The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]",
+          "top1_score": 0.687719,
+          "sufficient": true,
+          "policy_reference": "P09"
         }
       }
     }
   },
   {
     "turn": 7,
-    "customer_message": "Why does a high-risk refund need human review?",
-    "assistant_response": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",
-    "trace": [
-      {
-        "thought": "Identify the customer's request and any known order context.",
-        "action": "PERCEIVE",
-        "action_input": {
-          "message": "Why does a high-risk refund need human review?"
-        },
-        "observation": {
-          "order_id": null,
-          "order_reference": false,
-          "delay_intent": false,
-          "risk_intent": true,
-          "extracted_facts": {}
-        }
-      },
-      {
-        "thought": "Choose the smallest relevant tool plan for this request.",
-        "action": "REASON",
-        "action_input": {
-          "message": "Why does a high-risk refund need human review?",
-          "order_id": null
-        },
-        "observation": {
-          "plan": [
-            {
-              "tool": "search_policy",
-              "input": {
-                "query": "What happens when an order is flagged as high refund risk?"
-              }
-            }
-          ],
-          "explanation": "Selected tools according to the customer request."
-        }
-      },
-      {
-        "thought": "Execute search_policy to obtain relevant customer-care information.",
-        "action": "search_policy",
-        "action_input": {
-          "query": "What happens when an order is flagged as high refund risk?"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "search_policy",
-          "data": {
-            "query": "What happens when an order is flagged as high refund risk?",
-            "answer": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",
-            "top1_score": 0.640909,
-            "sufficient": true,
-            "policy_reference": "P12"
-          }
-        }
-      },
-      {
-        "thought": "Review the tool observations and provide a grounded response.",
-        "action": "OBSERVE",
-        "action_input": {
-          "tool_names": [
-            "search_policy"
-          ]
-        },
-        "observation": {
-          "response": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]"
-        }
-      }
-    ],
-    "tool_results": {
-      "search_policy": {
-        "status": "success",
-        "tool": "search_policy",
-        "data": {
-          "query": "What happens when an order is flagged as high refund risk?",
-          "answer": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",
-          "top1_score": 0.640909,
-          "sufficient": true,
-          "policy_reference": "P12"
-        }
-      }
-    }
-  },
-  {
-    "turn": 8,
-    "customer_message": "What happens if my care ticket remains unresolved for 48 hours?",
-    "assistant_response": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",
-    "trace": [
-      {
-        "thought": "Identify the customer's request and any known order context.",
-        "action": "PERCEIVE",
-        "action_input": {
-          "message": "What happens if my care ticket remains unresolved for 48 hours?"
-        },
-        "observation": {
-          "order_id": null,
-          "order_reference": false,
-          "delay_intent": false,
-          "risk_intent": false,
-          "extracted_facts": {}
-        }
-      },
-      {
-        "thought": "Choose the smallest relevant tool plan for this request.",
-        "action": "REASON",
-        "action_input": {
-          "message": "What happens if my care ticket remains unresolved for 48 hours?",
-          "order_id": null
-        },
-        "observation": {
-          "plan": [
-            {
-              "tool": "search_policy",
-              "input": {
-                "query": "What happens if my care ticket remains unresolved for 48 hours?"
-              }
-            }
-          ],
-          "explanation": "Selected tools according to the customer request."
-        }
-      },
-      {
-        "thought": "Execute search_policy to obtain relevant customer-care information.",
-        "action": "search_policy",
-        "action_input": {
-          "query": "What happens if my care ticket remains unresolved for 48 hours?"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "search_policy",
-          "data": {
-            "query": "What happens if my care ticket remains unresolved for 48 hours?",
-            "answer": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",
-            "top1_score": 0.577054,
-            "sufficient": true,
-            "policy_reference": "P12"
-          }
-        }
-      },
-      {
-        "thought": "Review the tool observations and provide a grounded response.",
-        "action": "OBSERVE",
-        "action_input": {
-          "tool_names": [
-            "search_policy"
-          ]
-        },
-        "observation": {
-          "response": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]"
-        }
-      }
-    ],
-    "tool_results": {
-      "search_policy": {
-        "status": "success",
-        "tool": "search_policy",
-        "data": {
-          "query": "What happens if my care ticket remains unresolved for 48 hours?",
-          "answer": "A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",
-          "top1_score": 0.577054,
-          "sufficient": true,
-          "policy_reference": "P12"
-        }
-      }
-    }
-  },
-  {
-    "turn": 9,
-    "customer_message": "What is the reporting window for missing or wrong items?",
-    "assistant_response": "A missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers. [P03]",
-    "trace": [
-      {
-        "thought": "Identify the customer's request and any known order context.",
-        "action": "PERCEIVE",
-        "action_input": {
-          "message": "What is the reporting window for missing or wrong items?"
-        },
-        "observation": {
-          "order_id": null,
-          "order_reference": false,
-          "delay_intent": false,
-          "risk_intent": false,
-          "extracted_facts": {}
-        }
-      },
-      {
-        "thought": "Choose the smallest relevant tool plan for this request.",
-        "action": "REASON",
-        "action_input": {
-          "message": "What is the reporting window for missing or wrong items?",
-          "order_id": null
-        },
-        "observation": {
-          "plan": [
-            {
-              "tool": "search_policy",
-              "input": {
-                "query": "What is the reporting window for missing or wrong items?"
-              }
-            }
-          ],
-          "explanation": "Selected tools according to the customer request."
-        }
-      },
-      {
-        "thought": "Execute search_policy to obtain relevant customer-care information.",
-        "action": "search_policy",
-        "action_input": {
-          "query": "What is the reporting window for missing or wrong items?"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "search_policy",
-          "data": {
-            "query": "What is the reporting window for missing or wrong items?",
-            "answer": "A missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers. [P03]",
-            "top1_score": 0.460672,
-            "sufficient": true,
-            "policy_reference": "P03"
-          }
-        }
-      },
-      {
-        "thought": "Review the tool observations and provide a grounded response.",
-        "action": "OBSERVE",
-        "action_input": {
-          "tool_names": [
-            "search_policy"
-          ]
-        },
-        "observation": {
-          "response": "A missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers. [P03]"
-        }
-      }
-    ],
-    "tool_results": {
-      "search_policy": {
-        "status": "success",
-        "tool": "search_policy",
-        "data": {
-          "query": "What is the reporting window for missing or wrong items?",
-          "answer": "A missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers. [P03]",
-          "top1_score": 0.460672,
-          "sufficient": true,
-          "policy_reference": "P03"
-        }
-      }
-    }
-  },
-  {
-    "turn": 10,
-    "customer_message": "How quickly should I report cold or stale food?",
-    "assistant_response": "Complaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review. [P04]",
-    "trace": [
-      {
-        "thought": "Identify the customer's request and any known order context.",
-        "action": "PERCEIVE",
-        "action_input": {
-          "message": "How quickly should I report cold or stale food?"
-        },
-        "observation": {
-          "order_id": null,
-          "order_reference": false,
-          "delay_intent": false,
-          "risk_intent": false,
-          "extracted_facts": {}
-        }
-      },
-      {
-        "thought": "Choose the smallest relevant tool plan for this request.",
-        "action": "REASON",
-        "action_input": {
-          "message": "How quickly should I report cold or stale food?",
-          "order_id": null
-        },
-        "observation": {
-          "plan": [
-            {
-              "tool": "search_policy",
-              "input": {
-                "query": "How quickly should I report cold or stale food?"
-              }
-            }
-          ],
-          "explanation": "Selected tools according to the customer request."
-        }
-      },
-      {
-        "thought": "Execute search_policy to obtain relevant customer-care information.",
-        "action": "search_policy",
-        "action_input": {
-          "query": "How quickly should I report cold or stale food?"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "search_policy",
-          "data": {
-            "query": "How quickly should I report cold or stale food?",
-            "answer": "Complaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review. [P04]",
-            "top1_score": 0.495107,
-            "sufficient": true,
-            "policy_reference": "P04"
-          }
-        }
-      },
-      {
-        "thought": "Review the tool observations and provide a grounded response.",
-        "action": "OBSERVE",
-        "action_input": {
-          "tool_names": [
-            "search_policy"
-          ]
-        },
-        "observation": {
-          "response": "Complaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review. [P04]"
-        }
-      }
-    ],
-    "tool_results": {
-      "search_policy": {
-        "status": "success",
-        "tool": "search_policy",
-        "data": {
-          "query": "How quickly should I report cold or stale food?",
-          "answer": "Complaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review. [P04]",
-          "top1_score": 0.495107,
-          "sufficient": true,
-          "policy_reference": "P04"
-        }
-      }
-    }
-  },
-  {
-    "turn": 11,
-    "customer_message": "What benefits do Gold members get when contacting customer care?",
+    "customer_message": "Do Gold members get free delivery?",
     "assistant_response": "Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
         "action": "PERCEIVE",
         "action_input": {
-          "message": "What benefits do Gold members get when contacting customer care?"
+          "message": "Do Gold members get free delivery?"
         },
         "observation": {
           "order_id": null,
@@ -1056,7 +666,7 @@
         "thought": "Choose the smallest relevant tool plan for this request.",
         "action": "REASON",
         "action_input": {
-          "message": "What benefits do Gold members get when contacting customer care?",
+          "message": "Do Gold members get free delivery?",
           "order_id": null
         },
         "observation": {
@@ -1064,7 +674,7 @@
             {
               "tool": "search_policy",
               "input": {
-                "query": "What benefits do Gold members get when contacting customer care?"
+                "query": "Do Gold members get free delivery?"
               }
             }
           ],
@@ -1075,15 +685,15 @@
         "thought": "Execute search_policy to obtain relevant customer-care information.",
         "action": "search_policy",
         "action_input": {
-          "query": "What benefits do Gold members get when contacting customer care?"
+          "query": "Do Gold members get free delivery?"
         },
         "observation": {
           "status": "success",
           "tool": "search_policy",
           "data": {
-            "query": "What benefits do Gold members get when contacting customer care?",
+            "query": "Do Gold members get free delivery?",
             "answer": "Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]",
-            "top1_score": 0.600601,
+            "top1_score": 0.873497,
             "sufficient": true,
             "policy_reference": "P11"
           }
@@ -1107,9 +717,9 @@
         "status": "success",
         "tool": "search_policy",
         "data": {
-          "query": "What benefits do Gold members get when contacting customer care?",
+          "query": "Do Gold members get free delivery?",
           "answer": "Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]",
-          "top1_score": 0.600601,
+          "top1_score": 0.873497,
           "sufficient": true,
           "policy_reference": "P11"
         }
@@ -1117,57 +727,37 @@
     }
   },
   {
-    "turn": 12,
-    "customer_message": "Please recap the delay compensation and refund risk findings for ORD000266.",
-    "assistant_response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours.\n\nThe refund-risk model estimates a 99.88% risk (HIGH). This is a prediction, not a refund approval or rejection. Under P12, high-risk orders require human review.",
+    "turn": 8,
+    "customer_message": "The app freezes on the cart page.",
+    "assistant_response": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]",
     "trace": [
       {
         "thought": "Identify the customer's request and any known order context.",
         "action": "PERCEIVE",
         "action_input": {
-          "message": "Please recap the delay compensation and refund risk findings for ORD000266."
+          "message": "The app freezes on the cart page."
         },
         "observation": {
-          "order_id": "ORD000266",
-          "order_reference": true,
-          "delay_intent": true,
-          "risk_intent": true,
-          "extracted_facts": {
-            "last_order_id": "ORD000266"
-          }
+          "order_id": null,
+          "order_reference": false,
+          "delay_intent": false,
+          "risk_intent": false,
+          "extracted_facts": {}
         }
       },
       {
         "thought": "Choose the smallest relevant tool plan for this request.",
         "action": "REASON",
         "action_input": {
-          "message": "Please recap the delay compensation and refund risk findings for ORD000266.",
-          "order_id": "ORD000266"
+          "message": "The app freezes on the cart page.",
+          "order_id": null
         },
         "observation": {
           "plan": [
             {
-              "tool": "get_order_details",
-              "input": {
-                "order_id": "ORD000266"
-              }
-            },
-            {
-              "tool": "check_delay_compensation",
-              "input": {
-                "order_id": "ORD000266"
-              }
-            },
-            {
-              "tool": "predict_refund_risk",
-              "input": {
-                "order_id": "ORD000266"
-              }
-            },
-            {
               "tool": "search_policy",
               "input": {
-                "query": "What compensation applies for late delivery?"
+                "query": "The app freezes on the cart page."
               }
             }
           ],
@@ -1175,86 +765,20 @@
         }
       },
       {
-        "thought": "Execute get_order_details to obtain relevant customer-care information.",
-        "action": "get_order_details",
-        "action_input": {
-          "order_id": "ORD000266"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "get_order_details",
-          "data": {
-            "order_id": "ORD000266",
-            "customer_id": "C0861",
-            "city": "Bengaluru",
-            "membership_level": "Gold",
-            "payment_mode": "UPI",
-            "order_value_inr": 406.0,
-            "promised_eta_min": 30,
-            "actual_delivery_min": 134,
-            "delivery_delay_min": 104,
-            "refund_requested": 1
-          }
-        }
-      },
-      {
-        "thought": "Execute check_delay_compensation to obtain relevant customer-care information.",
-        "action": "check_delay_compensation",
-        "action_input": {
-          "order_id": "ORD000266"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "check_delay_compensation",
-          "data": {
-            "order_id": "ORD000266",
-            "promised_eta_min": 30,
-            "actual_delivery_min": 134,
-            "delay_min": 104,
-            "eligible": true,
-            "wallet_credit_inr": 100,
-            "reason": "Delivery was at least 60 minutes late.",
-            "policy_reference": "P01",
-            "note": "Policy states that eligible credits are added automatically within 24 hours."
-          }
-        }
-      },
-      {
-        "thought": "Execute predict_refund_risk to obtain relevant customer-care information.",
-        "action": "predict_refund_risk",
-        "action_input": {
-          "order_id": "ORD000266"
-        },
-        "observation": {
-          "status": "success",
-          "tool": "predict_refund_risk",
-          "data": {
-            "refund_risk_probability": 0.998814,
-            "risk_level": "HIGH",
-            "high_risk": true,
-            "decision_threshold": 0.5,
-            "model_version": "v2",
-            "model_name": "Logistic Regression L2",
-            "order_id": "ORD000266"
-          },
-          "note": "High-risk orders require human review under policy P12. This prediction does not approve or reject a refund."
-        }
-      },
-      {
         "thought": "Execute search_policy to obtain relevant customer-care information.",
         "action": "search_policy",
         "action_input": {
-          "query": "What compensation applies for late delivery?"
+          "query": "The app freezes on the cart page."
         },
         "observation": {
           "status": "success",
           "tool": "search_policy",
           "data": {
-            "query": "What compensation applies for late delivery?",
-            "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
-            "top1_score": 0.680122,
+            "query": "The app freezes on the cart page.",
+            "answer": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]",
+            "top1_score": 0.417147,
             "sufficient": true,
-            "policy_reference": "P01"
+            "policy_reference": "P10"
           }
         }
       },
@@ -1263,74 +787,304 @@
         "action": "OBSERVE",
         "action_input": {
           "tool_names": [
-            "get_order_details",
-            "check_delay_compensation",
-            "predict_refund_risk",
             "search_policy"
           ]
         },
         "observation": {
-          "response": "I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.\n\nThe compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours.\n\nThe refund-risk model estimates a 99.88% risk (HIGH). This is a prediction, not a refund approval or rejection. Under P12, high-risk orders require human review."
+          "response": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]"
         }
       }
     ],
     "tool_results": {
-      "get_order_details": {
-        "status": "success",
-        "tool": "get_order_details",
-        "data": {
-          "order_id": "ORD000266",
-          "customer_id": "C0861",
-          "city": "Bengaluru",
-          "membership_level": "Gold",
-          "payment_mode": "UPI",
-          "order_value_inr": 406.0,
-          "promised_eta_min": 30,
-          "actual_delivery_min": 134,
-          "delivery_delay_min": 104,
-          "refund_requested": 1
-        }
-      },
-      "check_delay_compensation": {
-        "status": "success",
-        "tool": "check_delay_compensation",
-        "data": {
-          "order_id": "ORD000266",
-          "promised_eta_min": 30,
-          "actual_delivery_min": 134,
-          "delay_min": 104,
-          "eligible": true,
-          "wallet_credit_inr": 100,
-          "reason": "Delivery was at least 60 minutes late.",
-          "policy_reference": "P01",
-          "note": "Policy states that eligible credits are added automatically within 24 hours."
-        }
-      },
-      "predict_refund_risk": {
-        "status": "success",
-        "tool": "predict_refund_risk",
-        "data": {
-          "refund_risk_probability": 0.998814,
-          "risk_level": "HIGH",
-          "high_risk": true,
-          "decision_threshold": 0.5,
-          "model_version": "v2",
-          "model_name": "Logistic Regression L2",
-          "order_id": "ORD000266"
-        },
-        "note": "High-risk orders require human review under policy P12. This prediction does not approve or reject a refund."
-      },
       "search_policy": {
         "status": "success",
         "tool": "search_policy",
         "data": {
-          "query": "What compensation applies for late delivery?",
-          "answer": "When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
-          "top1_score": 0.680122,
+          "query": "The app freezes on the cart page.",
+          "answer": "For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]",
+          "top1_score": 0.417147,
           "sufficient": true,
-          "policy_reference": "P01"
+          "policy_reference": "P10"
         }
       }
     }
+  },
+  {
+    "turn": 9,
+    "customer_message": "What is the cancellation fee after the restaurant accepts?",
+    "assistant_response": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]",
+    "trace": [
+      {
+        "thought": "Identify the customer's request and any known order context.",
+        "action": "PERCEIVE",
+        "action_input": {
+          "message": "What is the cancellation fee after the restaurant accepts?"
+        },
+        "observation": {
+          "order_id": null,
+          "order_reference": false,
+          "delay_intent": false,
+          "risk_intent": false,
+          "extracted_facts": {}
+        }
+      },
+      {
+        "thought": "Choose the smallest relevant tool plan for this request.",
+        "action": "REASON",
+        "action_input": {
+          "message": "What is the cancellation fee after the restaurant accepts?",
+          "order_id": null
+        },
+        "observation": {
+          "plan": [
+            {
+              "tool": "search_policy",
+              "input": {
+                "query": "What is the cancellation fee after the restaurant accepts?"
+              }
+            }
+          ],
+          "explanation": "Selected tools according to the customer request."
+        }
+      },
+      {
+        "thought": "Execute search_policy to obtain relevant customer-care information.",
+        "action": "search_policy",
+        "action_input": {
+          "query": "What is the cancellation fee after the restaurant accepts?"
+        },
+        "observation": {
+          "status": "success",
+          "tool": "search_policy",
+          "data": {
+            "query": "What is the cancellation fee after the restaurant accepts?",
+            "answer": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]",
+            "top1_score": 0.881789,
+            "sufficient": true,
+            "policy_reference": "P07"
+          }
+        }
+      },
+      {
+        "thought": "Review the tool observations and provide a grounded response.",
+        "action": "OBSERVE",
+        "action_input": {
+          "tool_names": [
+            "search_policy"
+          ]
+        },
+        "observation": {
+          "response": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]"
+        }
+      }
+    ],
+    "tool_results": {
+      "search_policy": {
+        "status": "success",
+        "tool": "search_policy",
+        "data": {
+          "query": "What is the cancellation fee after the restaurant accepts?",
+          "answer": "An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]",
+          "top1_score": 0.881789,
+          "sufficient": true,
+          "policy_reference": "P07"
+        }
+      }
+    }
+  },
+  {
+    "turn": 10,
+    "customer_message": "Is Cash on Delivery allowed for a 2500 rupee order?",
+    "assistant_response": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]",
+    "trace": [
+      {
+        "thought": "Identify the customer's request and any known order context.",
+        "action": "PERCEIVE",
+        "action_input": {
+          "message": "Is Cash on Delivery allowed for a 2500 rupee order?"
+        },
+        "observation": {
+          "order_id": null,
+          "order_reference": false,
+          "delay_intent": false,
+          "risk_intent": false,
+          "extracted_facts": {}
+        }
+      },
+      {
+        "thought": "Choose the smallest relevant tool plan for this request.",
+        "action": "REASON",
+        "action_input": {
+          "message": "Is Cash on Delivery allowed for a 2500 rupee order?",
+          "order_id": null
+        },
+        "observation": {
+          "plan": [
+            {
+              "tool": "search_policy",
+              "input": {
+                "query": "Is Cash on Delivery allowed for a 2500 rupee order?"
+              }
+            }
+          ],
+          "explanation": "Selected tools according to the customer request."
+        }
+      },
+      {
+        "thought": "Execute search_policy to obtain relevant customer-care information.",
+        "action": "search_policy",
+        "action_input": {
+          "query": "Is Cash on Delivery allowed for a 2500 rupee order?"
+        },
+        "observation": {
+          "status": "success",
+          "tool": "search_policy",
+          "data": {
+            "query": "Is Cash on Delivery allowed for a 2500 rupee order?",
+            "answer": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]",
+            "top1_score": 0.623273,
+            "sufficient": true,
+            "policy_reference": "P06"
+          }
+        }
+      },
+      {
+        "thought": "Review the tool observations and provide a grounded response.",
+        "action": "OBSERVE",
+        "action_input": {
+          "tool_names": [
+            "search_policy"
+          ]
+        },
+        "observation": {
+          "response": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]"
+        }
+      }
+    ],
+    "tool_results": {
+      "search_policy": {
+        "status": "success",
+        "tool": "search_policy",
+        "data": {
+          "query": "Is Cash on Delivery allowed for a 2500 rupee order?",
+          "answer": "Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]",
+          "top1_score": 0.623273,
+          "sufficient": true,
+          "policy_reference": "P06"
+        }
+      }
+    }
+  },
+  {
+    "turn": 11,
+    "customer_message": "Remind me which order I complained about and what is my name?",
+    "assistant_response": "Your name is Aarav, and the order you complained about was ORD000266.",
+    "trace": [
+      {
+        "thought": "Identify the customer's request and any known order context.",
+        "action": "PERCEIVE",
+        "action_input": {
+          "message": "Remind me which order I complained about and what is my name?"
+        },
+        "observation": {
+          "order_id": null,
+          "order_reference": false,
+          "delay_intent": false,
+          "risk_intent": false,
+          "extracted_facts": {}
+        }
+      },
+      {
+        "thought": "Choose the smallest relevant tool plan for this request.",
+        "action": "REASON",
+        "action_input": {
+          "message": "Remind me which order I complained about and what is my name?",
+          "order_id": null
+        },
+        "observation": {
+          "plan": [],
+          "explanation": "Retrieve the requested information from conversation memory."
+        }
+      },
+      {
+        "thought": "Retrieve the customer's saved name and last mentioned order ID.",
+        "action": "MEMORY_LOOKUP",
+        "action_input": {
+          "requested_facts": [
+            "customer_name",
+            "last_order_id"
+          ]
+        },
+        "observation": {
+          "customer_name": "Aarav",
+          "last_order_id": "ORD000266"
+        }
+      },
+      {
+        "thought": "Review the tool observations and provide a grounded response.",
+        "action": "OBSERVE",
+        "action_input": {
+          "tool_names": []
+        },
+        "observation": {
+          "response": "Your name is Aarav, and the order you complained about was ORD000266."
+        }
+      }
+    ],
+    "tool_results": {}
+  },
+  {
+    "turn": 12,
+    "customer_message": "What did I ask earlier about changing my number?",
+    "assistant_response": "Earlier, you asked: \"How do I change my registered mobile number?\"",
+    "trace": [
+      {
+        "thought": "Identify the customer's request and any known order context.",
+        "action": "PERCEIVE",
+        "action_input": {
+          "message": "What did I ask earlier about changing my number?"
+        },
+        "observation": {
+          "order_id": null,
+          "order_reference": false,
+          "delay_intent": false,
+          "risk_intent": false,
+          "extracted_facts": {}
+        }
+      },
+      {
+        "thought": "Choose the smallest relevant tool plan for this request.",
+        "action": "REASON",
+        "action_input": {
+          "message": "What did I ask earlier about changing my number?",
+          "order_id": null
+        },
+        "observation": {
+          "plan": [],
+          "explanation": "Retrieve the requested information from conversation memory."
+        }
+      },
+      {
+        "thought": "Search semantic conversation memory for the earlier mobile-number question.",
+        "action": "MEMORY_RECALL",
+        "action_input": {
+          "query": "How do I change my registered mobile number?"
+        },
+        "observation": {
+          "matched_memory": "User: How do I change my registered mobile number?"
+        }
+      },
+      {
+        "thought": "Review the tool observations and provide a grounded response.",
+        "action": "OBSERVE",
+        "action_input": {
+          "tool_names": []
+        },
+        "observation": {
+          "response": "Earlier, you asked: \"How do I change my registered mobile number?\""
+        }
+      }
+    ],
+    "tool_results": {}
   }
 ]

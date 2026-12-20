@@ -22,8 +22,8 @@ The memory module stores complete conversation turns, extracts customer facts an
 
 ```json
 {
-  "customer_name": "Sanjay Loganathan",
-  "city": "Chennai",
+  "customer_name": "Aarav",
+  "city": "Pune",
   "last_order_id": "ORD000266"
 }
 ```
@@ -34,18 +34,18 @@ This session used one agent and one memory instance across all 12 customer messa
 
 | Turn | Customer message | Tools invoked |
 |---:|---|---|
-| 1 | My name is Sanjay Loganathan. I live in Chennai. My last order ID is ORD000266. | get_order_details |
-| 2 | Can you show me the delivery details for my last order? | get_order_details |
-| 3 | Was my last order late, and am I eligible for delay compensation? | get_order_details, check_delay_compensation, search_policy |
-| 4 | Will the eligible wallet credit be added automatically? | search_policy |
-| 5 | How long does a UPI refund take after approval? | search_policy |
-| 6 | Can you check the refund risk for order ORD000266? | get_order_details, predict_refund_risk, search_policy |
-| 7 | Why does a high-risk refund need human review? | search_policy |
-| 8 | What happens if my care ticket remains unresolved for 48 hours? | search_policy |
-| 9 | What is the reporting window for missing or wrong items? | search_policy |
-| 10 | How quickly should I report cold or stale food? | search_policy |
-| 11 | What benefits do Gold members get when contacting customer care? | search_policy |
-| 12 | Please recap the delay compensation and refund risk findings for ORD000266. | get_order_details, check_delay_compensation, predict_refund_risk, search_policy |
+| 1 | Hi, I am Aarav from Pune. | None |
+| 2 | My order ORD000266 was very late. | get_order_details, check_delay_compensation, search_policy |
+| 3 | Will I get any compensation for it? | get_order_details, check_delay_compensation, search_policy |
+| 4 | Also what is the refund timeline for UPI? | search_policy |
+| 5 | Can I use two promo codes next time? | search_policy |
+| 6 | How do I change my registered mobile number? | search_policy |
+| 7 | Do Gold members get free delivery? | search_policy |
+| 8 | The app freezes on the cart page. | search_policy |
+| 9 | What is the cancellation fee after the restaurant accepts? | search_policy |
+| 10 | Is Cash on Delivery allowed for a 2500 rupee order? | search_policy |
+| 11 | Remind me which order I complained about and what is my name? | None |
+| 12 | What did I ask earlier about changing my number? | None |
 
 The complete customer messages and agent responses are stored in `data/processed/agent_scripted_session.csv`. The full tool observations and trace entries are stored in `data/processed/agent_scripted_trace.json`.
 

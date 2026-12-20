@@ -15,7 +15,7 @@ MAX_CONTEXT_TOKENS = 150
 @lru_cache(maxsize=1)
 def load_embedding_model():
     """Load the same MiniLM model used by the text and RAG components."""
-    return SentenceTransformer(MODEL_NAME)
+    return SentenceTransformer(MODEL_NAME, device="cpu")
 
 
 def _extract_customer_facts(text):
@@ -27,6 +27,8 @@ def _extract_customer_facts(text):
         r"\bmy name is\s+([A-Za-z][A-Za-z .'-]{0,50})",
         r"\byou can call me\s+([A-Za-z][A-Za-z .'-]{0,50})",
         r"\bcall me\s+([A-Za-z][A-Za-z .'-]{0,50})",
+        r"\bI am\s+([A-Za-z][A-Za-z .'-]{0,50}?)(?=\s+from\b|[.!?,;]|$)",
+        r"\bI'm\s+([A-Za-z][A-Za-z .'-]{0,50}?)(?=\s+from\b|[.!?,;]|$)",
     ]
 
     for pattern in name_patterns:
@@ -45,6 +47,7 @@ def _extract_customer_facts(text):
 
     # Example: "I live in Chennai."
     city_patterns = [
+        r"\bI am\s+[A-Za-z][A-Za-z .'-]{0,30}?\s+from\s+([A-Za-z][A-Za-z .'-]{0,40}?)(?=[.!?,;]|$)",
         r"\bmy city is\s+([A-Za-z][A-Za-z .'-]{0,40}?)(?=[.!?,;]|$|\s+\b(?:and|but|my|i)\b)",
         r"\bi live in\s+([A-Za-z][A-Za-z .'-]{0,40}?)(?=[.!?,;]|$|\s+\b(?:and|but|my|i)\b)",
         r"\bi am based in\s+([A-Za-z][A-Za-z .'-]{0,40}?)(?=[.!?,;]|$|\s+\b(?:and|but|my|i)\b)",

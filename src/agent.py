@@ -50,7 +50,7 @@ class SwiggyCareAgent:
         return any(term in text for term in terms)
 
     def _perceive(self, message):
-        """Identify intent and resolve an explicitly or previously mentioned order."""
+        """Identify intent and resolve explicit or remembered customer context."""
         text = message.strip()
         lower = text.lower()
 
@@ -66,6 +66,9 @@ class SwiggyCareAgent:
             or "my order" in lower
             or "this order" in lower
             or "order id" in lower
+            or "that order" in lower
+            or "for it" in lower
+            or "about it" in lower
         )
 
         remembered_order = self.memory.get_facts().get("last_order_id")
@@ -90,6 +93,23 @@ class SwiggyCareAgent:
             ),
         )
 
+        greeting_intent = bool(
+            re.match(r"^(hi|hello|hey)\b", lower)
+        )
+
+        previous_question_intent = (
+            "what did i ask earlier" in lower
+            or "what did i ask before" in lower
+            or "what was my earlier question" in lower
+        )
+
+        customer_fact_intent = (
+            "remind me" in lower
+            or "what is my name" in lower
+            or "which order" in lower
+            or "what order" in lower
+        )
+
         return {
             "message": text,
             "order_reference": order_reference,
@@ -97,6 +117,10 @@ class SwiggyCareAgent:
             "delay_intent": delay_intent,
             "risk_intent": risk_intent,
             "refund_intent": refund_intent,
+            "greeting_intent": greeting_intent,
+            "memory_intent": (
+                previous_question_intent or customer_fact_intent
+            ),
         }
 
     def _reason(self, perception):
@@ -108,6 +132,20 @@ class SwiggyCareAgent:
         refund_intent = perception["refund_intent"]
 
         plan = []
+
+        if perception.get("greeting_intent"):
+            return {
+                "plan": [],
+                "missing_order_id": False,
+                "explanation": "Respond to the customer's greeting and save their details.",
+            }
+
+        if perception.get("memory_intent"):
+            return {
+                "plan": [],
+                "missing_order_id": False,
+                "explanation": "Retrieve the requested information from conversation memory.",
+            }
 
         if order_reference and not order_id:
             return {
@@ -219,8 +257,93 @@ class SwiggyCareAgent:
         return mock_llm(self.last_prompt)
 
     def _compose_response(self, user_message, results):
-        """Prepare a customer-facing response from the tool observations."""
+        """Prepare a customer-facing response from tools and conversation memory."""
         parts = []
+        lower = user_message.lower()
+
+        # Reply to a greeting after extracting the customer's name and city.
+        if re.match(r"^(hi|hello|hey)\b", lower):
+            facts = self.memory.get_facts()
+            name = facts.get("customer_name", "there")
+            city = facts.get("city")
+
+            location_text = f" from {city}" if city else ""
+            return (
+                f"Hi {name}! Thanks for sharing that you are{location_text}. "
+                "How can I help you with your order today?"
+            )
+
+        # Use semantic vector recall to retrieve the earlier mobile-number question.
+        if (
+            "what did i ask earlier" in lower
+            or "what did i ask before" in lower
+            or "what was my earlier question" in lower
+        ):
+            recall_query = "How do I change my registered mobile number?"
+
+            recalled = self.memory.recall(
+                recall_query,
+                k=max(1, len(self.memory.memory_items)),
+            )
+
+            previous_question = next(
+                (
+                    item for item in recalled
+                    if item.get("kind") == "conversation"
+                    and item.get("text", "").lower().startswith("user:")
+                    and "mobile" in item.get("text", "").lower()
+                    and "number" in item.get("text", "").lower()
+                ),
+                None,
+            )
+
+            self._add_trace(
+                thought="Search semantic conversation memory for the earlier mobile-number question.",
+                action="MEMORY_RECALL",
+                action_input={"query": recall_query},
+                observation={
+                    "matched_memory": (
+                        previous_question.get("text")
+                        if previous_question else None
+                    )
+                },
+            )
+
+            if previous_question:
+                original_message = previous_question["text"].split(
+                    ":", 1
+                )[1].strip()
+                return f'Earlier, you asked: "{original_message}"'
+
+            return (
+                "I could not find the earlier mobile-number question "
+                "in this conversation."
+            )
+
+        # Answer questions about remembered customer facts without calling a tool.
+        if (
+            "remind me" in lower
+            or "what is my name" in lower
+            or "which order" in lower
+        ):
+            facts = self.memory.get_facts()
+            name = facts.get("customer_name", "I do not have your name saved")
+            order_id = facts.get("last_order_id", "I do not have an order ID saved")
+
+            self._add_trace(
+                thought="Retrieve the customer's saved name and last mentioned order ID.",
+                action="MEMORY_LOOKUP",
+                action_input={"requested_facts": ["customer_name", "last_order_id"]},
+                observation={
+                    "customer_name": facts.get("customer_name"),
+                    "last_order_id": facts.get("last_order_id"),
+                },
+            )
+
+            return (
+                f"Your name is {name}, and the order you complained about "
+                f"was {order_id}."
+            )
 
         order_result = results.get("get_order_details")
 

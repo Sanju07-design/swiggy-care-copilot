@@ -18,7 +18,7 @@ SEGMENT_MAP_PATH = PROJECT_ROOT / "data" / "processed" / "customer_segments.csv"
 
 @lru_cache(maxsize=2)
 def load_model(version="v2"):
-    """Load v1 or v2 model bundle with a compatibility fallback to joblib."""
+    """Load either joblib-serialized assignment model version."""
     if version not in {"v1", "v2"}:
         raise ValueError("version must be 'v1' or 'v2'.")
     path = PROJECT_ROOT / "models" / f"model_{version}.pkl"

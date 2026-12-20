@@ -1,0 +1,42 @@
+name: Swiggy Care Copilot CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install OpenMP runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libomp-dev
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run automated tests
+        env:
+          TOKENIZERS_PARALLELISM: "false"
+        run: python -m pytest -q
+
+      - name: Run scripted agent evaluation
+        env:
+          TOKENIZERS_PARALLELISM: "false"
+        run: python -m src.evaluate_agent

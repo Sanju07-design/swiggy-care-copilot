@@ -9,8 +9,9 @@ import pandas as pd
 from src.text_preprocessing import clean_ticket_text
 from src.text import tfidf_manual, classify_ticket
 from src.segments import build_customer_segments
-from src.agent import SwiggyCareAgent
-from src.memory import ConversationMemory
+from src.agent import SwiggyCareAgent, run_agent
+from src.memory import ConversationMemory, Memory
+from src.tools import search_policy
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,3 +78,24 @@ def test_required_ticket_example_routes_to_late_delivery():
     category, confidence = classify_ticket("my order has not arrived and it is late")
     assert category == "late_delivery"
     assert 0 <= confidence <= 1
+
+
+def test_assignment_facing_memory_alias_and_run_agent_answer_key():
+    assert Memory is ConversationMemory
+    result = run_agent("How long does a card refund take?", Memory())
+    assert result["answer"] == result["response"]
+    assert isinstance(result["trace"], list)
+    assert all(
+        {"thought", "action", "action_input", "observation"} <= set(entry)
+        for entry in result["trace"]
+    )
+
+
+def test_search_policy_tool_returns_three_ranked_chunks():
+    result = search_policy("How long does a UPI refund take after approval?")
+    assert result["status"] == "success"
+    ranked = result["data"]["top_results"]
+    assert len(ranked) == 3
+    scores = [item["score"] for item in ranked]
+    assert scores == sorted(scores, reverse=True)
+    assert all({"chunk_id", "policy_id", "text", "score"} <= set(item) for item in ranked)

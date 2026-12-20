@@ -1,18 +1,15 @@
 # Model Registry
 
-## Refund-risk models
+| Version | File | Training data | Model type | Key configuration | Test ROC-AUC | Test F1 | Date |
+|---|---|---|---|---|---:|---:|---|
+| v1 | `models/model_v1.pkl` | `data/processed/orders_model.csv` | Logistic Regression L2 | StandardScaler in Pipeline; C=1.0; liblinear; class_weight=balanced | 0.7946 | 0.3574 | 2026-12-20 |
+| v2 | `models/model_v2.pkl` | `data/processed/orders_model.csv` | XGBoost Tuned | 100 estimators; depth 3; learning_rate 0.03; subsample 1.0; colsample_bytree 1.0; reg_lambda 2.0 | 0.7804 | 0.3467 | 2026-12-20 |
 
-| Version | Model | Purpose |
-|---|---|---|
-| v1 | Logistic Regression L2 | Reference/baseline interpretable model |
-| v2 | XGBoost Tuned | Model selected using five-fold training CV ROC-AUC |
+## Selection and threshold
 
-### v2 details
+- v2 was selected by mean five-fold stratified training ROC-AUC (0.7676 ± 0.0290), not by held-out test performance.
+- The selected threshold is 0.50 under the assignment's INR 15 false-positive / INR 120 false-negative cost calculation.
+- The threshold was selected on the held-out test set because the assignment explicitly requests this; threshold-dependent test metrics are consequently optimistic.
+- Serialized compatibility copies are also stored as `models/refund_risk_v1.joblib` and `models/refund_risk_v2.joblib`.
 
-- Target: `refund_requested`
-- Selected threshold: 0.50
-- Test PR-AUC: 0.4715
-- Test ROC-AUC: 0.7804
-- Random state: 42
-
-Model bundles are stored as both pickle and joblib artifacts. The dataset is synthetic; these models are for the assignment and demonstration only.
+All records are synthetic and the models are for academic demonstration, not production decisions.

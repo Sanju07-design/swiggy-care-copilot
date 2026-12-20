@@ -1,50 +1,30 @@
-
 # Swiggy Care Copilot
 
-An end-to-end customer support intelligence project combining machine learning, NLP, semantic retrieval, conversation memory, an agent workflow and FastAPI.
+## Overview
 
-## 1. Features
+Swiggy Care Copilot is a single Python repository demonstrating a synthetic food-delivery customer-care workflow: refund-risk prediction, ticket triage, policy retrieval, a tool-using agent with conversation memory, and a localhost FastAPI service.
 
-- Refund-risk prediction using trained machine-learning models.
-- Customer support ticket classification into six categories.
-- Policy question answering using retrieval-augmented generation (RAG).
-- Conversation history and MiniLM-based semantic memory.
-- Four agent tools for order lookup, compensation, risk prediction and policy search.
-- REST API with FastAPI, request validation and request logging.
+**Data and policy notice:** All order and ticket records are synthetic. The policy handbook is illustrative assignment content, not an official Swiggy policy document. No real customer data or external LLM API is used.
 
-## 2. Technology
+## Setup
 
-| Component | Technology |
-|---|---|
-| Language | Python 3.9 |
-| Data processing | Pandas, NumPy |
-| Machine learning | Scikit-learn, XGBoost |
-| Deep learning | PyTorch |
-| NLP | NLTK, TF-IDF |
-| Embeddings | Sentence Transformers, MiniLM |
-| API | FastAPI, Uvicorn |
-| Testing | Unittest, HTTPX |
-| Version control | Git |
+Recorded environment: Python 3.9.6, NumPy 1.26.4, pandas 2.2.3, scikit-learn 1.5.2, XGBoost 2.1.4, PyTorch 2.2.2 (CPU), sentence-transformers 3.4.1, transformers 4.49.0, FastAPI 0.115.8, Uvicorn 0.34.0 and pytest 8.4.2.
 
-## 3. Setup
-
-Create a virtual environment:
+On macOS, install OpenMP before XGBoost:
 
 ```bash
+brew install libomp
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## 4. Run the project pipeline
+The first MiniLM use downloads `sentence-transformers/all-MiniLM-L6-v2` from the public model hub. It then runs locally without a key or paid service.
 
-Execute these modules from the project root in dependency order:
+## How to reproduce
+
+Run every command from the repository root in this order. Model and report generation can take several minutes on a laptop CPU.
 
 ```bash
 python src/generate_data.py
@@ -53,238 +33,121 @@ python -m src.features
 python -m src.segments
 python -m src.train
 python -m src.text
+python -m src.build_text_report
 python -m src.rag
 python -m src.evaluate_agent
+python -m pytest -q
 ```
 
-## 5. Start the API
+Start the local API:
 
 ```bash
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Interactive API documentation:
+The service is local-only. Interactive documentation is at `http://127.0.0.1:8000/docs`. Do not deploy it for this assignment.
 
-`http://127.0.0.1:8000/docs`
+## Repository layout
 
-ReDoc documentation:
-
-`http://127.0.0.1:8000/redoc`
-
-## 6. API endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Service information |
-| GET | `/health` | Artefact health check |
-| POST | `/predict_refund` | Predict refund risk |
-| POST | `/classify_ticket` | Classify a support ticket |
-| POST | `/search_policy` | Search the policy handbook |
-| POST | `/chat` | Process a customer conversation |
-| DELETE | `/sessions/{session_id}` | Clear conversation memory |
-
-### Refund prediction example
-
-```bash
-curl -X POST http://127.0.0.1:8000/predict_refund \
--H "Content-Type: application/json" \
--d '{"order_id":"ORD000266"}'
-```
-
-### Ticket classification example
-
-```bash
-curl -X POST http://127.0.0.1:8000/classify_ticket \
--H "Content-Type: application/json" \
--d '{"ticket_text":"My refund has not been processed after seven days."}'
-```
-
-### Policy search example
-
-```bash
-curl -X POST http://127.0.0.1:8000/search_policy \
--H "Content-Type: application/json" \
--d '{"query":"How long does a UPI refund take after approval?"}'
-```
-
-### Chat example
-
-```bash
-curl -X POST http://127.0.0.1:8000/chat \
--H "Content-Type: application/json" \
--d '{"session_id":"customer-001","message":"My last order ID is ORD000266."}'
-```
-
-Use the same session ID for subsequent messages to retain conversation context.
-
-## 7. Agent architecture
-
-The agent follows four stages:
-
-1. Perceive - identifies the customer request and relevant order context.
-2. Reason - selects the appropriate tools.
-3. Act - executes the selected tools.
-4. Observe - reviews tool results and prepares the response.
-
-The four tools are:
-
-- `get_order_details`
-- `check_delay_compensation`
-- `predict_refund_risk`
-- `search_policy`
-
-Each trace entry contains `thought`, `action`, `action_input` and `observation`.
-
-## 8. Conversation memory
-
-The memory module supports:
-
-- Complete conversation-turn history.
-- Customer name, city and last order ID extraction.
-- MiniLM embedding-based semantic recall.
-- Top-two memory retrieval by default.
-- A maximum 150-token memory context budget.
-
-Memory is currently stored in the running application process and is not persisted across server restarts.
-
-## 9. Testing
-
-Run the API tests:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-Run the agent evaluation:
-
-```bash
-python -m src.evaluate_agent
-```
-
-The agent evaluation executes a 12-message scripted conversation and eight independent test scenarios.
-
-## 10. Generated reports and artefacts
-
-Project reports are available in `docs/`:
-
-- `data_audit.md`
-- `eda_findings.md`
-- `segmentation_report.md`
-- `modelling_report.md`
-- `text_report.md`
-- `rag_report.md`
-- `agent_report.md`
-- `api_log.md`
-
-Agent evaluation artefacts:
-
-- `data/processed/agent_scripted_session.csv`
-- `data/processed/agent_scripted_trace.json`
-- `data/processed/agent_evaluation.csv`
-
-## 11. API request logging
-
-API request metadata is recorded in `docs/api_log.md`.
-
-The log includes UTC timestamps, request IDs, HTTP methods, endpoint paths, response statuses and request durations. Customer message bodies are excluded.
-
-## 12. Limitations
-
-- The project uses synthetic order and ticket datasets.
-- The policy handbook is a sample project dataset, not an official Swiggy policy document.
-- The LLM is a deterministic local mock and does not call an external LLM API.
-- Agent intent routing is rule-guided.
-- Conversation memory is in-process and is lost after application restarts.
-- Refund-risk predictions do not approve or reject refunds.
-- The agent evaluation uses eight curated scenarios and does not establish general production accuracy.
-- The API is intended for local demonstration, not production deployment.
-
-## 13. Project Overview
-
-Swiggy Care Copilot combines machine learning, NLP, RAG, conversation memory and an AI-agent workflow.
-
-Its five capabilities are refund-risk prediction, ticket classification, policy question answering, multi-turn customer support and REST API access.
-
-**Dataset notice:** This academic project uses synthetic datasets and an illustrative policy handbook, not official Swiggy data or policies.
-
-## 14. Repository Structure
-
-- `src/` - Data preparation, feature engineering, modelling, classification, RAG, memory, tools and agent.
-- `data/` - Raw and processed datasets.
-- `models/` - Trained models and vector stores.
-- `docs/` - Evaluation reports, API examples and benchmarks.
-- `tests/` - Automated API tests.
-- `prompts/` - Agent system prompt.
-- `app.py` - FastAPI application.
-
-## 15. Results Summary
-
-**Refund-risk model:** XGBoost Tuned (v2), selected using five-fold cross-validation ROC-AUC.
-
-| Metric | Result |
-|---|---:|
-| CV ROC-AUC | 0.7676 |
-| Test ROC-AUC | 0.7804 |
-| Test PR-AUC | 0.4715 |
-| Accuracy | 0.7550 |
-| Precision | 0.2419 |
-| Recall | 0.6118 |
-| F1-score | 0.3467 |
-
-**Ticket classification:**
-- TF-IDF Logistic Regression accuracy: 95.00%.
-- MiniLM + MLP accuracy: 97.78%.
-
-**Policy retrieval and agent:**
-- Hybrid policy evaluation: 12/12 in-scope questions passed.
-- Out-of-scope refusal: 3/3 passed.
-- Agent scenarios: 8/8 passed.
-- API tests: 16/16 passed.
-
-See the detailed reports in `docs/`.
-
-## 16. Model Card
-
-| Attribute | Description |
+| Path | Purpose |
 |---|---|
-| Model | XGBoost Tuned |
-| Version | v2 |
-| Task | Binary classification |
-| Target | `refund_requested` |
-| Dataset | Synthetic order data |
-| Features | 33 |
-| Selection | Five-fold CV ROC-AUC |
-| CV ROC-AUC | 0.7676 |
-| Test ROC-AUC | 0.7804 |
-| Test PR-AUC | 0.4715 |
-| Threshold | 0.50 |
+| `src/generate_data.py` | Deterministic synthetic data generator |
+| `src/data.py`, `src/features.py` | Audit, cleaning and feature engineering |
+| `src/segments.py`, `src/train.py`, `src/predict.py` | Customer segmentation, refund-risk training and inference |
+| `src/text.py`, `src/text_preprocessing.py`, `src/text_inference.py` | Ticket cleaning, TF-IDF and MiniLM classifiers |
+| `src/rag.py`, `src/llm.py` | Policy chunking, retrieval, prompt building and deterministic mock LLM |
+| `src/tools.py`, `src/memory.py`, `src/agent.py` | Agent tools, conversation memory and agent loop |
+| `app.py` | FastAPI endpoints |
+| `data/raw/` | Generated source data; do not edit manually |
+| `data/processed/` | Derived data, embeddings and evaluation outputs |
+| `models/` | Serialized models and model registry |
+| `prompts/` | Static agent prompt |
+| `docs/` | Text reports, API examples, benchmarks and logs |
+| `tests/` | Automated regression and API tests |
 
-Intended use is customer-care prioritisation. The model must not automatically approve or reject refunds. Human review remains necessary.
+## Versions used
 
-## 17. Model Versioning
+The package versions are pinned in `requirements.txt`. The current audit records Python 3.9.6, NumPy 1.26.4 and pandas 2.2.3 in `docs/data_audit.md`. The committed generator output contains 4,080 raw order rows (80 exact duplicates), 900 tickets and 12 policy sections. The committed raw file is the source of truth if library-version differences change generated counts.
 
-- v1: Logistic Regression L2 baseline.
-- v2: XGBoost Tuned champion model.
+## Results summary
 
-Model artefacts are stored in `models/`, with selection details in `models/model_registry.md`.
+The values below are copied from the current evaluation reports. These are synthetic held-out assignment results, not estimates of live Swiggy performance.
 
-## 18. Monitoring and Retraining
+| Part | Model or method | Metric | Result |
+|---|---|---|---:|
+| B | XGBoost Tuned (v2) | Five-fold training CV ROC-AUC | 0.7676 ± 0.0290 |
+| B | XGBoost Tuned (v2) | Test ROC-AUC | 0.7804 |
+| B | XGBoost Tuned (v2) | Test PR-AUC | 0.4715 |
+| B | XGBoost Tuned (v2) | Test F1 at threshold 0.50 | 0.3467 |
+| C | TF-IDF + Logistic Regression | Test macro-F1 | 0.9498 |
+| C | MiniLM + PyTorch MLP | Test macro-F1 | 0.9779 |
+| D | Section semantic retrieval | Hit@1 / Hit@3 | 10/12 / 11/12 |
+| D | Fixed-size semantic retrieval | Hit@1 / Hit@3 | 10/12 / 11/12 |
+| D | Keyword baseline | Hit@1 / Hit@3 | 6/12 / 9/12 |
+| D | Hybrid answer evaluation | Correct in-scope / refused out-of-scope | 12/12 / 3/3 |
+| E | Curated agent scenarios | Passed | 8/8 |
 
-Future monitoring should track data quality, refund prevalence, precision, recall, PR-AUC, ROC-AUC, threshold costs and performance across customer groups.
+Detailed metric tables and evaluation outputs are in `docs/modelling_report.md`, `docs/text_report.md`, `docs/rag_report.md` and `docs/agent_report.md`.
 
-Candidate models should be evaluated against the current champion, approved before deployment and supported by a rollback plan.
+## Model card
 
-Automated production monitoring and retraining are not implemented.
+**Intended use:** Prioritise orders for proactive care review and support internal ticket triage. The model predicts the synthetic `refund_requested` label; it does not determine refund validity, fraud or customer intent.
 
-## 19. Responsible AI Considerations
+**Data:** 4,000 unique synthetic order rows from the supplied deterministic generator. The target prevalence is approximately 10.675%. This dataset is not representative evidence about real customers or real operations.
 
-- Predictions support decisions; they do not make final refund decisions.
-- High-risk cases require human review.
-- The prediction API does not accept the target field `refund_requested`.
-- Policy answers use retrieved sample policy content.
-- Out-of-scope questions are refused when retrieval is insufficient.
-- API logs capture request metadata rather than message bodies.
-- Fairness metrics are evaluated across city tiers.
-- Synthetic data and curated evaluations do not establish production performance.
+**Model and metrics:** XGBoost Tuned v2, selected by five-fold stratified training CV ROC-AUC (0.7676 ± 0.0290). Held-out test ROC-AUC is 0.7804, PR-AUC 0.4715 and F1 0.3467 at the selected 0.50 threshold. Threshold selection uses the test set as explicitly required by the assignment; threshold-dependent metrics are therefore optimistic and a separate validation set is needed before operational use.
 
-The agent uses a deterministic local mock LLM. The project is an academic demonstration, not a production customer-support system.
+**Fairness findings:** On the held-out test split, Metro has 634 orders and 67 positive cases; Tier-2 has 166 orders and 18 positive cases. Predicted-high-risk shares are 23.97% and 37.95% (absolute gap 13.98 percentage points); precision is 25.00% and 22.22% (gap 2.78 points); recall is 56.72% and 77.78% (gap 21.06 points). The small Tier-2 positive count makes these estimates noisy. These gaps are diagnostic, not proof of discrimination or fairness.
+
+**Known limitations:** Synthetic data; target is refund request rather than refund correctness; class imbalance; test-set threshold selection; all-row customer clustering as a stated simplification; small subgroup sample sizes; no live drift or production validation.
+
+**Human oversight:** A high-risk prediction must trigger human review. It must never automatically reject a refund or alter a customer's account. Policy P12 requires human review of high-risk orders.
+
+## Monitoring and retraining
+
+The following are proposed operational triggers, not signals measured by this offline assignment:
+
+| Signal | Monitoring method | Trigger to investigate and retrain |
+|---|---|---|
+| Refund-request prevalence | Weekly positive-label rate | More than 2 percentage points away from the training baseline (10.675%) for two consecutive weeks |
+| Delivery-delay distribution | Weekly median and 95th percentile of delay_min | 95th percentile shifts by more than 20% from the training baseline for two weeks |
+| Ticket category mix | Weekly category proportions / population stability index | PSI above 0.20 or any category share shifts by more than 5 percentage points |
+| Predictive quality | Monthly labelled holdout PR-AUC and recall | PR-AUC falls by more than 10% relative to the validated baseline, or recall falls below an agreed service target |
+| Group performance | Monthly precision, recall and predicted-risk share by city tier | A group gap widens by more than 5 percentage points or a group's recall falls below the agreed review target |
+
+A trigger starts investigation and a controlled retraining/evaluation process; it does not automatically replace the champion. Compare candidates against the current model, review subgroup outcomes, obtain human approval and retain a rollback artefact.
+
+## Versioning
+
+The assignment requires one public GitHub repository containing code, generated raw data, processed data, serialized models and text reports, so these artefacts are committed here. Git is appropriate for source code, tests, prompts, requirements, small configuration files and Markdown evidence. Large derived datasets, embedding matrices and binary models are better managed with DVC or an equivalent data/model registry in a production workflow, because Git diffs do not describe their contents efficiently.
+
+A model cannot be reproduced from code alone: the exact raw-data version, preprocessing rules, train/test split, dependency versions, random seeds, feature schema, hyperparameters and training environment must also be preserved. The model registry and reports record experiment metadata; the committed synthetic source files allow the assignment pipeline to be regenerated.
+
+## Responsible AI checklist
+
+| Checklist item | Status | Evidence or limitation |
+|---|---|---|
+| Data representativeness | Not met | Data are synthetic; see `docs/data_audit.md` and model-card limitations. |
+| Missing data and outliers handled | Met | `docs/data_audit.md`: median imputation, IQR flagging and retention of outliers. |
+| Bias evaluated on all available groups | Met with scope limitation | `data/processed/fairness_by_city_tier.csv` and `docs/modelling_report.md` compare Metro and Tier-2; no other demographic attributes exist in the synthetic data. |
+| Stability under cross-validation | Met | Five-fold stratified CV results in `docs/modelling_report.md`. |
+| Explainability | Met | Feature and permutation-importance analysis in `docs/modelling_report.md`; the model is a prioritisation aid. |
+| Privacy | Met for this synthetic demo | No real personal data or API keys; request logs exclude message bodies. |
+| Human oversight for high-risk decisions | Met as a design rule | P12 and the model card require human review; no automatic refund rejection is implemented. |
+| Continuous monitoring | Not met | Proposed signals and triggers are documented above; live monitoring is not implemented. |
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Service status and model version |
+| POST | `/predict-risk` | Risk prediction from a cleaned order record |
+| POST | `/triage` | Ticket category and confidence |
+| POST | `/ask` | Agent answer and trace using a session ID |
+| POST | `/search_policy` | Direct policy retrieval utility |
+| POST | `/chat` | Backward-compatible session chat route |
+| DELETE | `/sessions/{session_id}` | Clear an in-memory session |
+
+## Limitations
+
+The agent uses explicit rule-based routing and a deterministic local mock LLM. Conversation memory is in-process and is lost when the server restarts. The API is intended for local demonstration only. No paid API, key, cloud deployment or external LLM is required.

@@ -67,21 +67,41 @@ def test_triage_rejects_blank_ticket_text():
     assert response.status_code == 422
 
 
-def test_ask_returns_grounded_policy_answer():
+def test_ask_runs_agent_with_session_and_trace():
     response = client.post(
         "/ask",
-        json={"query": "How long does a UPI refund take after approval?"},
+        json={
+            "message": "How long does a UPI refund take after approval?",
+            "session_id": "assignment-api-test",
+        },
     )
 
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "success"
-    assert body["sufficient"] is True
-    assert body["policy_reference"] == "P02"
-    assert "2 to 3 business days" in body["policy_answer"]
+    assert body["session_id"] == "assignment-api-test"
+    assert "2 to 3 business days" in body["answer"]
+    assert "[P02]" in body["answer"]
+    assert isinstance(body["trace"], list)
+    assert all(
+        {"thought", "action", "action_input", "observation"} <= set(entry)
+        for entry in body["trace"]
+    )
 
 
-def test_ask_rejects_blank_query():
-    response = client.post("/ask", json={"query": "   "})
+def test_ask_rejects_blank_message():
+    response = client.post(
+        "/ask",
+        json={"message": "   ", "session_id": "assignment-api-test"},
+    )
 
     assert response.status_code == 422
+
+
+def test_search_policy_remains_available():
+    response = client.post(
+        "/search_policy",
+        json={"query": "How long does a UPI refund take after approval?"},
+    )
+    assert response.status_code == 200
+    assert response.json()["policy_reference"] == "P02"

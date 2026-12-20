@@ -258,6 +258,35 @@ class SwiggyCareAgent:
 
         return results
 
+    def _memory_history_context(self, query, recalled_items=None):
+        """Return key facts, the bounded buffer view and semantic recalls."""
+        context = []
+        facts = self.memory.get_facts()
+        if facts:
+            context.append({
+                "text": "Key facts: " + "; ".join(
+                    f"{key}={value}" for key, value in facts.items()
+                ),
+                "source_tag": "MEMORY",
+            })
+
+        context.extend(
+            self.memory.history_for_prompt(max_tokens=MAX_CONTEXT_TOKENS)
+        )
+
+        recalled = (
+            recalled_items
+            if recalled_items is not None
+            else self.memory.recall(query, k=2)
+        )
+        for item in recalled:
+            context.append({
+                "text": f"Recalled turn {item.get('turn_number', 'unknown')}: "
+                        f"{item.get('text', '')}",
+                "source_tag": "MEMORY",
+            })
+        return context
+
     def _generate_policy_answer(self, user_message, policy_data):
         """Build a memory-aware grounded prompt for a retrieved policy."""
         if not policy_data.get("sufficient"):
@@ -269,30 +298,11 @@ class SwiggyCareAgent:
         if not reference:
             return "No policy found for this question."
 
-        # Remove an existing trailing citation before rebuilding the prompt.
         policy_text = re.sub(
-            r"\s+\[" + re.escape(reference) + r"\]\s*$",
+            r"\\s+\\[" + re.escape(reference) + r"\\]\\s*$",
             "",
             original_answer,
         ).strip()
-
-        memory_context = self.memory.history_for_prompt(
-            max_tokens=MAX_CONTEXT_TOKENS,
-        )
-        facts = self.memory.get_facts()
-        if facts:
-            memory_context.insert(0, {
-                "text": "Key facts: " + "; ".join(
-                    f"{key}={value}" for key, value in facts.items()
-                ),
-                "source_tag": "MEMORY",
-            })
-        recalled = self.memory.recall(user_message, k=2)
-        for item in recalled:
-            memory_context.append({
-                "text": f"Recalled turn {item.get('turn_number')}: {item['text']}",
-                "source_tag": "MEMORY",
-            })
 
         chunks = [{
             "source_tag": reference,
@@ -302,7 +312,7 @@ class SwiggyCareAgent:
         self.last_prompt = build_prompt(
             query=user_message,
             chunks=chunks,
-            history=memory_context,
+            history=self._memory_history_context(user_message),
         )
 
         return mock_llm(self.last_prompt)
@@ -382,8 +392,9 @@ class SwiggyCareAgent:
                         "source_tag": "MEMORY",
                         "text": memory_answer,
                     }],
-                    history=self.memory.history_for_prompt(
-                        max_tokens=MAX_CONTEXT_TOKENS
+                    history=self._memory_history_context(
+                        user_message,
+                        recalled_items=[previous_question],
                     ),
                 )
                 return mock_llm(self.last_prompt)
@@ -422,9 +433,7 @@ class SwiggyCareAgent:
                     "source_tag": "MEMORY",
                     "text": memory_answer,
                 }],
-                history=self.memory.history_for_prompt(
-                    max_tokens=MAX_CONTEXT_TOKENS
-                ),
+                history=self._memory_history_context(user_message),
             )
             return mock_llm(self.last_prompt)
 
@@ -550,16 +559,8 @@ class SwiggyCareAgent:
                 ),
                 "source_tag": "MEMORY",
             }]
-            facts = self.memory.get_facts()
-            if facts:
-                tool_context.insert(0, {
-                    "text": "Key facts: " + "; ".join(
-                        f"{key}={value}" for key, value in facts.items()
-                    ),
-                    "source_tag": "MEMORY",
-                })
             tool_context.extend(
-                self.memory.history_for_prompt(max_tokens=MAX_CONTEXT_TOKENS)
+                self._memory_history_context(user_message)
             )
             source_tag = (
                 "P01"

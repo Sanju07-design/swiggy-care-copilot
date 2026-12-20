@@ -91,18 +91,18 @@ These answer-generation results are separate from the semantic-only section and 
 
 | Question | Type | Top-1 score | Answer | Correct/refused |
 |---|---|---:|---|---|
-| My food reached after an hour, do I get anything for the wait? | in_scope | 0.6536 | ## P01 - Late Delivery Compensation [P01] | True |
-| How long until the money is back in my bank account after cancelling? | in_scope | 0.4062 | ## P02 - Refund Timelines [P02] | True |
-| They forgot to include my raita | in_scope | 0.3944 | ## P03 - Missing or Wrong Items [P03] | True |
-| The biryani was stone cold and soggy when it arrived | in_scope | 0.2645 | ## P04 - Food Quality Complaints [P04] | True |
-| Amount debited from my UPI but the order did not go through | in_scope | 0.4355 | ## P05 - Failed Payments with Amount Deducted [P05] | True |
-| Can I pay by cash for a 3000 rupee order? | in_scope | 0.4529 | ## P06 - Cash on Delivery Rules [P06] | True |
-| I changed my mind right after placing the order, any charge? | in_scope | 0.3748 | ## P07 - Order Cancellation [P07] | True |
-| Can I use two coupons together? | in_scope | 0.2336 | ## P08 - Promo Codes and Discounts [P08] | True |
-| I got a new SIM and need to update my registered number | in_scope | 0.4198 | ## P09 - Account and Mobile Number Changes [P09] | True |
-| The app freezes whenever I open the cart | in_scope | 0.3818 | ## P10 - App Problems [P10] | True |
-| Do Gold members pay delivery fee on small orders? | in_scope | 0.5443 | ## P11 - Gold Membership Benefits [P11] | True |
-| Nobody solved my issue for three days, who do I talk to? | in_scope | 0.5687 | ## P12 - Escalation [P12] | True |
+| My food reached after an hour, do I get anything for the wait? | in_scope | 0.6536 | When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01] | True |
+| How long until the money is back in my bank account after cancelling? | in_scope | 0.4062 | Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] | True |
+| They forgot to include my raita | in_scope | 0.3944 | A missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers. [P03] | True |
+| The biryani was stone cold and soggy when it arrived | in_scope | 0.2645 | Complaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review. [P04] | True |
+| Amount debited from my UPI but the order did not go through | in_scope | 0.4355 | If money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference. [P05] | True |
+| Can I pay by cash for a 3000 rupee order? | in_scope | 0.4529 | Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06] | True |
+| I changed my mind right after placing the order, any charge? | in_scope | 0.3748 | An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07] | True |
+| Can I use two coupons together? | in_scope | 0.2336 | Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08] | True |
+| I got a new SIM and need to update my registered number | in_scope | 0.4198 | The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09] | True |
+| The app freezes whenever I open the cart | in_scope | 0.3818 | For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10] | True |
+| Do Gold members pay delivery fee on small orders? | in_scope | 0.5443 | Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11] | True |
+| Nobody solved my issue for three days, who do I talk to? | in_scope | 0.5687 | A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12] | True |
 | What is the capital of Australia? | out_of_scope | 0.0114 | No policy found for this question. | True |
 | Recommend a good laptop under 60000 rupees | out_of_scope | 0.0759 | No policy found for this question. | True |
 | How do I invest in mutual funds? | out_of_scope | 0.0254 | No policy found for this question. | True |

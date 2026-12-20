@@ -492,3 +492,11 @@ The batch inference function checks the first 20 in-memory probabilities against
 - Real-time predict_one: use for an individual incoming order where waiting for the next batch would delay human review.
 
 Batch output: \`data/processed/batch_predictions_4000.csv\`.
+
+
+## API Request Log
+
+Operational request metadata is appended below by the FastAPI middleware; request bodies are deliberately excluded from this operational log.
+
+| UTC timestamp | Request ID | Method | Path | Status | Duration (ms) |
+|---|---|---|---|---:|---:|

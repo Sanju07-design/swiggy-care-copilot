@@ -50,7 +50,7 @@ def main():
         f"| D | Section semantic retrieval | Hit@1 / Hit@3 | {section_hit1}/12 / {section_hit3}/12 |",
         f"| D | Fixed-size semantic retrieval | Hit@1 / Hit@3 | {fixed_hit1}/12 / {fixed_hit3}/12 |",
         f"| D | Keyword baseline | Hit@1 / Hit@3 | {keyword_hit1}/12 / {keyword_hit3}/12 |",
-        f"| D | Hybrid answer evaluation | Correct in-scope / refused out-of-scope | {int(in_scope['correct'].sum())}/12 / {int(out_scope['refused'].sum())}/3 |",
+        f"| D | Cosine answer evaluation | Correct in-scope / refused out-of-scope | {int(in_scope['correct'].sum())}/12 / {int(out_scope['refused'].sum())}/3 |",
         f"| E | Curated agent scenarios | Passed | {passed_agent}/{len(agent)} |",
     ]
 

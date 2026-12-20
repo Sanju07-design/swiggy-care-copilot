@@ -78,6 +78,19 @@ def run_scripted_session():
             "tool_results": result["tool_results"],
         })
 
+    # Acceptance assertions for the scripted memory conversation.
+    assert "104 minutes" in session_rows[2]["assistant_response"]
+    assert "₹100" in session_rows[2]["assistant_response"]
+    assert "Aarav" in session_rows[10]["assistant_response"]
+    assert "ORD000266" in session_rows[10]["assistant_response"]
+    assert "turn 6" in session_rows[11]["assistant_response"].lower()
+    assert all(row["buffer_tokens"] <= MAX_CONTEXT_TOKENS for row in session_rows)
+    assert session_rows[10]["older_turns_dropped"] is True
+    assert session_rows[11]["older_turns_dropped"] is True
+    turn_12_recall = json.loads(session_rows[11]["recalled_turns"])
+    assert turn_12_recall and turn_12_recall[0]["recalled_turn_number"] == 6
+    assert turn_12_recall[0]["similarity"] is not None
+
     with SESSION_CSV.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(
             file,
@@ -278,7 +291,8 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "customer facts and supports MiniLM semantic recall.",
         "",
         f"- Prompt memory limit: {MAX_CONTEXT_TOKENS} whitespace-separated words.",
-        "- Default semantic recall: two relevant memory entries.",
+        "- The conversation buffer retains the most recent turns within the word budget; older turns remain in vector memory and key facts.",
+        "- Semantic recall returns the two most similar past turns by cosine similarity.",
         "- Customer facts recorded in the scripted session:",
         "",
         "```json",
@@ -311,7 +325,23 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "and trace entries are stored in "
         "`data/processed/agent_scripted_trace.json`.",
         "",
-        "## 4. Eight-scenario evaluation",
+        "## 4. Agent tool-selection rules",
+        "",
+        "| Condition | Tool behaviour |",
+        "|---|---|",
+        "| Malformed order ID or blank message | Polite validation response; no tool call |",
+        "| Any well-formed order ID | get_order_details and check_delay_compensation |",
+        "| Valid order ID plus refund-risk request | Also call predict_refund_risk |",
+        "| Policy question without an order ID | search_policy |",
+        "| Unknown order ID | Call get_order_details once, then stop and refuse politely |",
+        "| Name/order memory question | Read key facts; no order tools |",
+        "| Earlier-question memory request | Use vector recall and cite the recalled turn number in the trace |",
+        "",
+        "## 5. Single-agent design",
+        "",
+        "A single agent is appropriate because the workflow has one shared customer context, four small tools and a deterministic rule table. It avoids hand-off latency and duplicated memory across specialist agents. The Perceive and Reason stages select the smallest relevant tool set, while the Observe stage combines tool results. Multiple agents would be justified if ticket volume, policy ownership or tool permissions became independently complex. A future split could use a triage agent for category and queue, an order agent for order and risk tools, and a policy agent for retrieval. The hand-off would carry the session ID, customer facts, order ID, ticket category and a structured tool-result summary. A coordinator would preserve one conversation memory and resolve conflicting specialist outputs.",
+        "",
+        "## 6. Eight-scenario evaluation",
         "",
         f"**Evaluation result: {passed_count}/{total_count} scenarios passed.**",
         "",

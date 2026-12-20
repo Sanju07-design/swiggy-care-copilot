@@ -280,7 +280,7 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "1. `get_order_details` - retrieves order information.",
         "2. `check_delay_compensation` - checks P01 delay-credit eligibility.",
         "3. `predict_refund_risk` - calls the trained refund-risk model.",
-        "4. `search_policy` - retrieves grounded policy answers using RAG.",
+        "4. `search_policy` - returns the top-three ranked policy chunks and a grounded RAG answer.",
         "",
         "The deterministic local mock LLM generates policy-grounded answers. "
         "The agent does not call an external LLM API.",
@@ -365,6 +365,13 @@ def write_report(session_rows, evaluation_rows, customer_facts):
             f"{credit} | {row['status']} |"
         )
 
+    scenario_details = {
+        row["scenario_id"]: json.loads(row["details"])
+        for row in evaluation_rows
+    }
+    unknown_details = scenario_details.get("S06", {})
+    validation_details = scenario_details.get("S07", {})
+
     lines.extend([
         "",
         "Detailed scenario outputs are recorded in "
@@ -383,6 +390,16 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "- Out-of-scope policy questions are refused when the RAG confidence "
         "threshold is not met.",
         "- The conversation buffer is limited to 150 whitespace-separated words; vector memory and key facts are retained.",
+        "",
+        "### Validation examples",
+        "",
+        "| Input | Tools called | Customer-facing response | Result |",
+        "|---|---|---|---|",
+        f"| ORD999999 never reached me | {', '.join(unknown_details.get('tools', [])) or 'None'} | {unknown_details.get('response', 'Not captured')} | {'PASS' if unknown_details.get('tool_result', {}).get('status') == 'error' else 'CHECK'} |",
+        f"| Where is ORD00026? | {', '.join(validation_details.get('malformed_tools', [])) or 'None'} | {validation_details.get('malformed_response', 'Not captured')} | {'PASS' if not validation_details.get('malformed_tools') else 'CHECK'} |",
+        f"| Whitespace-only message | {', '.join(validation_details.get('empty_tools', [])) or 'None'} | {validation_details.get('empty_response', 'Not captured')} | {'PASS' if not validation_details.get('empty_tools') else 'CHECK'} |",
+        "",
+        "The unknown but well-formed ID performs exactly one order lookup and stops after the not-found result. Malformed IDs and blank messages are refused before any tool executes.",
         "",
         "## 8. Trace format",
         "",

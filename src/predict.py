@@ -115,6 +115,19 @@ def predict_one(order_dict, version="v2"):
         engineered = build_features(pd.DataFrame([source]))
         record.update(engineered.iloc[0].to_dict())
 
+        # A one-row DataFrame only creates dummy columns for categories present
+        # in that row. Restore the full training schema with zeros for absent
+        # nominal-category columns before arranging the model feature matrix.
+        dummy_prefixes = (
+            "city_tier_",
+            "cuisine_category_",
+            "payment_mode_",
+            "weather_",
+        )
+        for column in feature_columns:
+            if column not in record and column.startswith(dummy_prefixes):
+                record[column] = 0
+
     record = _add_segment_features(record, feature_columns)
     frame = prepare_features(record, feature_columns)
     probability = float(bundle["model"].predict_proba(frame)[0, 1])

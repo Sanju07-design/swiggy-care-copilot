@@ -414,7 +414,7 @@ def main():
             "training_loss": average_loss,
         })
 
-        if (epoch + 1) % 20 == 0:
+        if (epoch + 1) % 10 == 0:
             print(
                 f"Epoch {epoch + 1}/{EPOCHS} "
                 f"- Training loss: {average_loss:.5f}"

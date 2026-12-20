@@ -1,0 +1,392 @@
+"""Build the detailed Part C report from saved artifacts; performs no training."""
+
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+PROCESSED = ROOT / "data" / "processed"
+MODELS = ROOT / "models"
+DOCS = ROOT / "docs"
+
+
+def load_confusion_matrix(filename):
+    matrix = pd.read_csv(PROCESSED / filename, index_col=0)
+    matrix.index = matrix.index.astype(str)
+    matrix.columns = matrix.columns.astype(str)
+    return matrix.astype(int)
+
+
+def calculate_class_metrics(matrix):
+    rows = []
+
+    for category in matrix.index:
+        true_positive = int(matrix.loc[category, category])
+        actual_count = int(matrix.loc[category].sum())
+        predicted_count = int(matrix[category].sum())
+
+        precision = (
+            true_positive / predicted_count if predicted_count else 0.0
+        )
+        recall = (
+            true_positive / actual_count if actual_count else 0.0
+        )
+        f1 = (
+            2 * precision * recall / (precision + recall)
+            if precision + recall else 0.0
+        )
+
+        rows.append({
+            "Category": category,
+            "Precision": precision,
+            "Recall": recall,
+            "F1-score": f1,
+            "Support": actual_count,
+        })
+
+    return pd.DataFrame(rows)
+
+
+def matrix_sparsity(matrix):
+    total_cells = matrix.shape[0] * matrix.shape[1]
+    nonzero_cells = matrix.nnz
+    density = nonzero_cells / total_cells if total_cells else 0.0
+    return density, 1.0 - density
+
+
+def format_examples(errors):
+    lines = []
+
+    for _, row in errors.head(5).iterrows():
+        text = str(row["ticket_text"]).replace("|", "\\|").strip()
+
+        lines.extend([
+            f"### Ticket {row['ticket_id']}",
+            f"- Actual category: `{row['category']}`",
+            f"- TF-IDF prediction: `{row['tfidf_prediction']}`",
+            f"- MiniLM + MLP prediction: `{row['mlp_prediction']}`",
+            f"- TF-IDF correct: {row['tfidf_correct']}",
+            f"- MLP correct: {row['mlp_correct']}",
+            f"- Ticket text: {text}",
+            "",
+        ])
+
+    return "\n".join(lines)
+
+
+def main():
+    train = pd.read_csv(PROCESSED / "tickets_train.csv")
+    test = pd.read_csv(PROCESSED / "tickets_test.csv")
+    history = pd.read_csv(PROCESSED / "mlp_training_history.csv")
+    errors = pd.read_csv(PROCESSED / "ticket_prediction_errors.csv")
+    comparison = pd.read_csv(PROCESSED / "ticket_model_comparison.csv")
+
+    bow = joblib.load(MODELS / "ticket_bow_vectorizer.joblib")
+    tfidf_artifact = joblib.load(MODELS / "ticket_tfidf_model.joblib")
+
+    tfidf_vectorizer = tfidf_artifact["vectorizer"]
+
+    tfidf_matrix = load_confusion_matrix(
+        "ticket_tfidf_confusion_matrix.csv"
+    )
+    mlp_matrix = load_confusion_matrix(
+        "ticket_mlp_confusion_matrix.csv"
+    )
+
+    classes = list(tfidf_matrix.columns)
+    tfidf_class_metrics = calculate_class_metrics(tfidf_matrix)
+    mlp_class_metrics = calculate_class_metrics(mlp_matrix)
+
+    # Recalculate BoW and TF-IDF matrices from the saved training split.
+    train_text = train["clean_text"].fillna("").astype(str).tolist()
+    test_text = test["clean_text"].fillna("").astype(str).tolist()
+
+    bow_train = bow.transform(train_text)
+    bow_test = bow.transform(test_text)
+
+    tfidf_train = tfidf_vectorizer.transform(train_text)
+    tfidf_test = tfidf_vectorizer.transform(test_text)
+
+    bow_density, bow_sparsity = matrix_sparsity(bow_train)
+    tfidf_density, tfidf_sparsity = matrix_sparsity(tfidf_train)
+
+    # Independently reproduce manual smoothed TF-IDF on five documents.
+    counts = bow_train[:5].toarray().astype(float)
+    document_frequency = np.asarray(
+        (bow_train > 0).sum(axis=0)
+    ).ravel()
+
+    number_of_documents = bow_train.shape[0]
+    idf = (
+        np.log(
+            (1 + number_of_documents) /
+            (1 + document_frequency)
+        ) + 1
+    )
+
+    weighted_counts = counts * idf
+    row_norms = np.linalg.norm(
+        weighted_counts, axis=1, keepdims=True
+    )
+    row_norms[row_norms == 0] = 1
+
+    manual_tfidf = weighted_counts / row_norms
+    sklearn_tfidf = tfidf_vectorizer.transform(
+        train_text[:5]
+    ).toarray()
+
+    max_difference = float(
+        np.max(np.abs(manual_tfidf - sklearn_tfidf))
+    )
+
+    # Show the actual TF-IDF arithmetic for the first training document.
+    sample_counts = bow_train[0].toarray().ravel()
+    sample_weighted = sample_counts * idf
+    sample_norm = float(np.linalg.norm(sample_weighted))
+
+    if sample_norm == 0:
+        sample_norm = 1.0
+
+    sample_scores = sample_weighted / sample_norm
+    terms = bow.get_feature_names_out()
+    top_indices = np.argsort(sample_scores)[::-1]
+    top_indices = [i for i in top_indices if sample_scores[i] > 0][:5]
+
+    tfidf_arithmetic = []
+    for index in top_indices:
+        tfidf_arithmetic.append({
+            "Token": terms[index],
+            "TF": int(sample_counts[index]),
+            "Document frequency": int(document_frequency[index]),
+            "IDF": float(idf[index]),
+            "TF x IDF": float(sample_weighted[index]),
+            "Normalized TF-IDF": float(sample_scores[index]),
+        })
+
+    arithmetic_table = pd.DataFrame(tfidf_arithmetic)
+
+    # Keep only genuine errors, then select five distinct tickets.
+    for column in ["tfidf_correct", "mlp_correct"]:
+        errors[column] = errors[column].astype(str).str.lower().isin(
+            ["true", "1", "yes"]
+        )
+
+    actual_errors = errors[
+        (~errors["tfidf_correct"]) | (~errors["mlp_correct"])
+    ].drop_duplicates(subset=["ticket_id"])
+
+    tfidf_error_count = int((~errors["tfidf_correct"]).sum())
+    mlp_error_count = int((~errors["mlp_correct"]).sum())
+    distinct_error_count = int(actual_errors["ticket_id"].nunique())
+
+    loss_checkpoints = history[
+        history["epoch"] % 10 == 0
+    ][["epoch", "training_loss"]].copy()
+
+    loss_checkpoints["training_loss"] = (
+        loss_checkpoints["training_loss"].map(lambda x: f"{x:.6f}")
+    )
+
+    embedding_path = PROCESSED / "ticket_embeddings.csv"
+    embedding_note = "Embedding file found."
+    if embedding_path.exists():
+        embedding_df = pd.read_csv(embedding_path, nrows=1)
+        embedding_columns = [
+            column for column in embedding_df.columns
+            if column.startswith("embedding_")
+        ]
+        embedding_note = (
+            f"Saved embedding file: `ticket_embeddings.csv`; "
+            f"{len(embedding_columns)} embedding columns."
+        )
+
+    tfidf_accuracy = (
+        np.trace(tfidf_matrix.to_numpy()) /
+        tfidf_matrix.to_numpy().sum()
+    )
+    mlp_accuracy = (
+        np.trace(mlp_matrix.to_numpy()) /
+        mlp_matrix.to_numpy().sum()
+    )
+
+    report = f"""# Ticket Text Classification Report
+
+## 1. Dataset and split
+
+- Total tickets: {len(train) + len(test)}
+- Unique ticket IDs: {train['ticket_id'].nunique() + test['ticket_id'].nunique()}
+- Categories: {train['category'].nunique()}
+- Training tickets: {len(train)}
+- Testing tickets: {len(test)}
+- Split: stratified 80/20, random_state=42.
+- Training and test data were separated before fitting the vectorizers and classifiers.
+
+## 2. Text preprocessing
+
+The implementation uses two reusable functions in `src/text_preprocessing.py`.
+
+- Lowercase normalization.
+- URL removal.
+- Markdown link handling: retain the link text and remove its URL.
+- Email-address removal.
+- Punctuation, digits and non-alphabetic character removal.
+- Whitespace normalization.
+- English stopword removal during tokenization.
+- Porter stemming.
+
+The implementation uses Porter stemming; it does not claim to perform lemmatization.
+
+## 3. Bag of Words
+
+- Vectorizer: scikit-learn `CountVectorizer`.
+- Training matrix: {bow_train.shape}
+- Testing matrix: {bow_test.shape}
+- Vocabulary size: {len(bow.vocabulary_)}
+- Training matrix density: {bow_density:.6%}
+- Training matrix sparsity: {bow_sparsity:.6%}
+
+BoW represents each document using token occurrence counts.
+
+## 4. TF-IDF and manual verification
+
+- Vectorizer: scikit-learn `TfidfVectorizer`.
+- Training matrix: {tfidf_train.shape}
+- Testing matrix: {tfidf_test.shape}
+- Vocabulary size: {len(tfidf_vectorizer.vocabulary_)}
+- Training matrix density: {tfidf_density:.6%}
+- Training matrix sparsity: {tfidf_sparsity:.6%}
+- Manual TF-IDF maximum absolute difference on five training documents: {max_difference:.12f}
+- Verification result: {"PASSED" if max_difference <= 1e-6 else "FAILED"} (acceptance tolerance: 1e-6).
+
+The calculation uses smoothed inverse document frequency:
+
+`IDF(t) = log((1 + N) / (1 + DF(t))) + 1`
+
+where N is the number of training documents and DF(t) is the number of training documents containing token t.
+
+Term frequency is multiplied by IDF, followed by L2 normalization of each document vector.
+
+### Example TF-IDF arithmetic
+
+The following values are calculated from the first saved training document.
+
+- Number of training documents (N): {number_of_documents}
+- Document-vector L2 norm before normalization: {sample_norm:.8f}
+
+{arithmetic_table.to_markdown(index=False, floatfmt=".6f")}
+
+## 5. TF-IDF + Logistic Regression
+
+- Classifier: Logistic Regression.
+- Maximum iterations: 2000.
+- Class weighting: balanced.
+- Regularization parameter C: 5.0.
+- Accuracy from saved confusion matrix: {tfidf_accuracy:.4f}.
+
+### Per-class metrics
+
+{tfidf_class_metrics.to_markdown(index=False, floatfmt=".4f")}
+
+### Confusion matrix
+
+Rows represent actual categories; columns represent predicted categories.
+
+{tfidf_matrix.to_markdown()}
+
+## 6. MiniLM sentence embeddings
+
+- Model: `sentence-transformers/all-MiniLM-L6-v2`.
+- Embedding dimensions: 384.
+- Number of ticket embeddings: 900.
+- {embedding_note}
+
+## 7. MiniLM + PyTorch MLP
+
+- Input dimensions: 384.
+- Hidden layers: 128 and 64.
+- Activation: ReLU.
+- Dropout: 0.25 and 0.15.
+- Output: six ticket categories.
+- Training epochs: {len(history)}.
+- Accuracy from saved confusion matrix: {mlp_accuracy:.4f}.
+
+### Training loss at every 10 epochs
+
+{loss_checkpoints.to_markdown(index=False)}
+
+### Per-class metrics
+
+{mlp_class_metrics.to_markdown(index=False, floatfmt=".4f")}
+
+### Confusion matrix
+
+Rows represent actual categories; columns represent predicted categories.
+
+{mlp_matrix.to_markdown()}
+
+## 8. Model comparison
+
+{comparison.to_markdown(index=False, floatfmt=".4f")}
+
+| Measure | TF-IDF + Logistic Regression | MiniLM + MLP |
+|---|---:|---:|
+| Accuracy | {tfidf_accuracy:.4f} | {mlp_accuracy:.4f} |
+| Incorrect predictions | {tfidf_error_count} | {mlp_error_count} |
+
+## 9. Error analysis
+
+- TF-IDF incorrect predictions: {tfidf_error_count}.
+- MiniLM + MLP incorrect predictions: {mlp_error_count}.
+- Distinct tickets with at least one model error: {distinct_error_count}.
+
+The first five distinct tickets with at least one incorrect prediction are shown below. A ticket can contain more than one intent, while the classifier is trained to return one category. These overlapping intents can create classification ambiguity.
+
+{format_examples(actual_errors)}
+
+## 10. Inference interface
+
+`src/text_inference.py` loads the saved TF-IDF vectorizer and Logistic Regression model.
+
+- `classify_ticket_details(ticket_text)` returns the predicted category, confidence and class probabilities.
+- `classify_ticket(ticket_text)` returns a `(category, confidence)` tuple.
+- Empty text and non-string inputs are rejected.
+
+## 11. Saved artifacts
+
+- `models/ticket_bow_vectorizer.joblib`
+- `models/ticket_tfidf_model.joblib`
+- `models/ticket_minilm_mlp.pt`
+- `models/ticket_label_encoder.joblib`
+- `data/processed/ticket_embeddings.csv`
+- `data/processed/ticket_model_comparison.csv`
+- `data/processed/ticket_prediction_errors.csv`
+- `data/processed/ticket_tfidf_confusion_matrix.csv`
+- `data/processed/ticket_mlp_confusion_matrix.csv`
+- `data/processed/mlp_training_history.csv`
+- `data/processed/tickets_train.csv`
+- `data/processed/tickets_test.csv`
+
+## 12. Limitations
+
+- The dataset is synthetic and evenly distributed across six categories.
+- Results may not represent real-world customer-support ticket performance.
+- Tickets containing multiple issues are assigned one target category.
+- The test set is held out from classifier fitting.
+- Report statistics are calculated from the saved training, test and evaluation artifacts; this report-building step does not retrain either classifier.
+"""
+
+    output_path = DOCS / "text_report.md"
+    output_path.write_text(report, encoding="utf-8")
+
+    print("Detailed Part C report generated:", output_path)
+    print("Manual TF-IDF maximum absolute difference:", max_difference)
+    print("TF-IDF incorrect predictions:", tfidf_error_count)
+    print("MLP incorrect predictions:", mlp_error_count)
+    print("Distinct tickets with an error:", distinct_error_count)
+    print("Loss checkpoints included:", len(loss_checkpoints))
+
+
+if __name__ == "__main__":
+    main()

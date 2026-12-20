@@ -1,0 +1,16 @@
+question,question_type,expected_policy,semantic_policy,semantic_score,semantic_correct,keyword_policy,keyword_score,keyword_correct,raw_top_semantic_policy
+What compensation do I get if my order arrives late?,in_scope,P01,P01,0.6,True,P01,1.0,True,P01
+How long does a refund take to reach my original payment method?,in_scope,P02,P02,0.6433,True,P02,0.7143,True,P02
+What should I do if an item is missing from my order?,in_scope,P03,P03,0.5881,True,P03,0.5,True,P03
+Can I get a refund if my food arrives cold or spilled?,in_scope,P04,P04,0.4654,True,P04,0.8,True,P04
+My payment was deducted but my order was not confirmed. What happens?,in_scope,P05,P05,0.5519,True,P05,0.625,True,P05
+What is the maximum order value allowed for cash on delivery?,in_scope,P06,P06,0.653,True,P01,0.3333,False,P06
+Can I cancel an order after the restaurant accepts it?,in_scope,P07,P07,0.6807,True,P07,0.75,True,P07
+Can I use two promo codes on the same order?,in_scope,P08,P08,0.66,True,P08,0.5,True,P08
+How can I change my registered mobile number?,in_scope,P09,P09,0.6711,True,P09,0.75,True,P09
+What should I do if the app keeps crashing?,in_scope,P10,P10,0.5934,True,P10,0.5,True,P10
+What benefits do Gold members receive?,in_scope,P11,P11,0.6218,True,P11,0.75,True,P11
+What happens when my care ticket remains unresolved for 48 hours?,in_scope,P12,P12,0.5776,True,P12,0.6667,True,P12
+Can I change the delivery address after the food has been dispatched?,out_of_scope,,REFUSED,0.3677,True,P04,0.2857,False,P04
+Does the app provide restaurant nutritional information?,out_of_scope,,REFUSED,0.3234,True,P04,0.2,False,P04
+Can I earn reward points by referring my friends?,out_of_scope,,REFUSED,0.1524,True,P12,0.1667,False,P08

@@ -99,7 +99,7 @@ class SwiggyCareAgent:
         policy_question_intent = bool(
             lower.endswith("?")
             or re.match(
-                r"^(how|what|when|where|can|do|does|is|are|will|should)\\b",
+                r"^(how|what|when|where|can|do|does|is|are|will|should)\b",
                 lower,
             )
         )

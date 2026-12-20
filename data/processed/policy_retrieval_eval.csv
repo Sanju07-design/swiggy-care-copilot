@@ -1,16 +1,13 @@
-question,question_type,expected_policy,semantic_policy,semantic_score,semantic_correct,keyword_policy,keyword_score,keyword_correct,raw_top_semantic_policy
-What compensation do I get if my order arrives late?,in_scope,P01,P01,0.6,True,P01,1.0,True,P01
-How long does a refund take to reach my original payment method?,in_scope,P02,P02,0.6433,True,P02,0.7143,True,P02
-What should I do if an item is missing from my order?,in_scope,P03,P03,0.5881,True,P03,0.5,True,P03
-Can I get a refund if my food arrives cold or spilled?,in_scope,P04,P04,0.4654,True,P04,0.8,True,P04
-My payment was deducted but my order was not confirmed. What happens?,in_scope,P05,P05,0.5519,True,P05,0.625,True,P05
-What is the maximum order value allowed for cash on delivery?,in_scope,P06,P06,0.653,True,P01,0.3333,False,P06
-Can I cancel an order after the restaurant accepts it?,in_scope,P07,P07,0.6807,True,P07,0.75,True,P07
-Can I use two promo codes on the same order?,in_scope,P08,P08,0.66,True,P08,0.5,True,P08
-How can I change my registered mobile number?,in_scope,P09,P09,0.6711,True,P09,0.75,True,P09
-What should I do if the app keeps crashing?,in_scope,P10,P10,0.5934,True,P10,0.5,True,P10
-What benefits do Gold members receive?,in_scope,P11,P11,0.6218,True,P11,0.75,True,P11
-What happens when my care ticket remains unresolved for 48 hours?,in_scope,P12,P12,0.5776,True,P12,0.6667,True,P12
-Can I change the delivery address after the food has been dispatched?,out_of_scope,,REFUSED,0.3677,True,P04,0.2857,False,P04
-Does the app provide restaurant nutritional information?,out_of_scope,,REFUSED,0.3234,True,P04,0.2,False,P04
-Can I earn reward points by referring my friends?,out_of_scope,,REFUSED,0.1524,True,P12,0.1667,False,P08
+question_id,question,expected_policy,section_top1,section_top1_score,section_hit1,section_hit3,fixed_top1,fixed_top1_score,fixed_hit1,fixed_hit3,keyword_top1,keyword_top1_score,keyword_hit1,keyword_hit3
+Q01,"My food reached after an hour, do I get anything for the wait?",P01,P04,0.4459986756793704,False,True,P03|P04,0.4104923478680927,False,True,P04,2.0,False,True
+Q02,How long until the money is back in my bank account after cancelling?,P02,P02,0.5339588972745913,True,True,P02,0.48179953320593194,True,True,P02,1.0,True,True
+Q03,They forgot to include my raita,P03,P03,0.3079878862010618,True,True,P02|P03,0.2739654861305668,True,True,P01,0.0,False,True
+Q04,The biryani was stone cold and soggy when it arrived,P04,P04,0.27628181084358866,True,True,P03|P04,0.2487978120784162,True,True,P04,1.0,True,True
+Q05,Amount debited from my UPI but the order did not go through,P05,P05,0.5190163579332194,True,True,P04|P05,0.47080841286927017,True,True,P02,4.0,False,True
+Q06,Can I pay by cash for a 3000 rupee order?,P06,P06,0.5506561985418716,True,True,P06|P07,0.4993953338001297,True,True,P01,1.0,False,False
+Q07,"I changed my mind right after placing the order, any charge?",P07,P07,0.4087885097167611,True,True,P07,0.4781360551838299,True,True,P07,3.0,True,True
+Q08,Can I use two coupons together?,P08,P08,0.42464952006298295,True,True,P07|P08,0.3795852799435539,True,True,P01,0.0,False,False
+Q09,I got a new SIM and need to update my registered number,P09,P09,0.4905377360821483,True,True,P08|P09,0.36462368468714784,True,True,P09,2.0,True,True
+Q10,The app freezes whenever I open the cart,P10,P10,0.5306208769158988,True,True,P10|P11,0.4109873034968787,True,True,P10,1.0,True,True
+Q11,Do Gold members pay delivery fee on small orders?,P11,P11,0.6622873935704987,True,True,P06|P07,0.48403825278829726,False,False,P11,4.0,True,True
+Q12,"Nobody solved my issue for three days, who do I talk to?",P12,P03,0.3322364533990399,False,False,P12,0.30436929669668117,True,True,P02,1.0,False,False

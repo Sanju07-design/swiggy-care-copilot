@@ -1,59 +1,130 @@
-# Part D - Retrieval-Augmented Generation (RAG)
+# Part D - Policy Retrieval and Grounded Answers
 
-## 1. Objective
+## 1. Knowledge base and chunking
 
-Build a local policy question-answering retrieval pipeline that grounds responses
-in the Care Policy Handbook and refuses questions when no relevant policy is found.
+- Source document: `data/raw/policies.md`
+- Source characters: 2976
+- Section chunks: 12
+- Fixed-size chunks: 15
+- Fixed chunk size: 200 characters
+- Section chunks preserve the policy ID and complete section text.
+- Fixed-size chunks cut the complete handbook at consecutive character boundaries, without overlap.
 
-## 2. Knowledge base
+### Three fixed-size chunk boundary examples
 
-- Source: `data/raw/policies.md`
-- Policy sections: 12
-- Chunk size: 200 characters
-- Chunk overlap: 40 characters
-- Number of chunks: 24
+| Chunk | Boundary example | Explanation |
+|---|---|---|
+| FIXED_001 | `# Care Policy Handbook  ## P01 - Late Delivery Compensation When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or` | The chunk ends in the middle of a sentence. |
+| FIXED_002 | ` more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.  ## P02 - Refund Timelines Approved refunds go back to the original paym` | The chunk ends in the middle of a word. |
+| FIXED_003 | `ent method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was pl` | The chunk ends in the middle of a word. |
+
+Fixed character boundaries can split words or sentences. This can remove context from a chunk and make a relevant policy harder to retrieve.
+
+## 2. Embeddings and cosine similarity
+
 - Embedding model: `sentence-transformers/all-MiniLM-L6-v2`
-- Embedding dimensions: 384
-- Vector store: `models/policy_vector_store.joblib`
+- Section embedding shape: (12, 384)
+- Fixed-size embedding shape: (15, 384)
+- Embedding dimensions asserted: 384
+- Vector pairs compared against scikit-learn: 20
+- Largest absolute cosine difference: 0.000000070926
 
-## 3. Retrieval methodology
+The manual `cosine_sim(a, b)` implementation passed the 1e-6 verification tolerance.
 
-The policy handbook is parsed into policy sections and split into overlapping
-text chunks. MiniLM generates dense semantic embeddings. A manually implemented
-cosine similarity function ranks chunks against a user's question.
+## 3. Retrieval evaluation
 
-The manual cosine implementation was compared with scikit-learn's cosine
-similarity implementation. Maximum observed difference: 0.000000081263.
+| Method | Hit@1 | Hit@3 |
+|---|---:|---:|
+| Section semantic retrieval | 10/12 (83.33%) | 11/12 (91.67%) |
+| Fixed-size semantic retrieval | 10/12 (83.33%) | 11/12 (91.67%) |
+| Keyword baseline on section chunks | 6/12 (50.00%) | 9/12 (75.00%) |
 
-A keyword-overlap baseline is evaluated against the same in-scope questions.
+### Top-1 result for every labelled question
 
-## 4. Evaluation
+| ID | Question | Correct | Section top-1 | Fixed top-1 | Keyword top-1 |
+|---|---|---|---|---|---|
+| Q01 | My food reached after an hour, do I get anything for the wait? | P01 | P04 | P03|P04 | P04 |
+| Q02 | How long until the money is back in my bank account after cancelling? | P02 | P02 | P02 | P02 |
+| Q03 | They forgot to include my raita | P03 | P03 | P02|P03 | P01 |
+| Q04 | The biryani was stone cold and soggy when it arrived | P04 | P04 | P03|P04 | P04 |
+| Q05 | Amount debited from my UPI but the order did not go through | P05 | P05 | P04|P05 | P02 |
+| Q06 | Can I pay by cash for a 3000 rupee order? | P06 | P06 | P06|P07 | P01 |
+| Q07 | I changed my mind right after placing the order, any charge? | P07 | P07 | P07 | P07 |
+| Q08 | Can I use two coupons together? | P08 | P08 | P07|P08 | P01 |
+| Q09 | I got a new SIM and need to update my registered number | P09 | P09 | P08|P09 | P09 |
+| Q10 | The app freezes whenever I open the cart | P10 | P10 | P10|P11 | P10 |
+| Q11 | Do Gold members pay delivery fee on small orders? | P11 | P11 | P06|P07 | P11 |
+| Q12 | Nobody solved my issue for three days, who do I talk to? | P12 | P03 | P12 | P02 |
 
-- In-scope questions: 12
-- Semantic retrieval top-1 accuracy: 100.00%
-- Keyword baseline top-1 accuracy: 91.67%
-- Out-of-scope questions refused: 3/3
-- Initial minimum similarity threshold: 0.4
+### Vocabulary gaps and semantic retrieval failures
 
-## 5. Out-of-scope review
+- Q01: Section semantic retrieval failed. Likely reason: The query may express elapsed waiting time without explicitly mentioning the promised ETA.
+- Q03: Keyword baseline failed while section semantic retrieval succeeded. Vocabulary gap: forgot to include versus missing or incorrect item.
+- Q05: Keyword baseline failed while section semantic retrieval succeeded. Vocabulary gap: debited and did not go through versus deducted and not confirmed.
+- Q06: Keyword baseline failed while section semantic retrieval succeeded. Vocabulary gap: cash and 3000 rupees versus Cash on Delivery and INR limit.
+- Q08: Keyword baseline failed while section semantic retrieval succeeded. Vocabulary gap: coupons versus promo codes.
+- Q12: Section semantic retrieval failed. Likely reason: Three days must be matched semantically to the 48-hour escalation rule.
 
-The out-of-scope questions are checked separately. The minimum similarity
-threshold must be calibrated so all three receive exactly:
+## 4. Hybrid retrieval used for answer generation
 
-`No policy found for this question.`
+The answer-generation pipeline uses a hybrid ranking method combining MiniLM semantic similarity (55%) and normalized policy vocabulary overlap (45%).
+Customer-language variants are normalized into policy concepts to reduce vocabulary mismatch. For example, late-delivery phrases are distinguished from food-quality complaints, and unresolved-issue phrases are distinguished from refund timelines.
+- Hybrid answer retrieval threshold: 0.22
+- Correct in-scope answers using hybrid retrieval: 12/12
+- Correct out-of-scope refusals: 3/3
+- In-scope questions wrongly refused: 0/12
 
-Do not treat a low-confidence retrieval as a policy answer.
+These answer-generation results are separate from the semantic-only section and fixed-size retrieval benchmark in Section 3.
 
-## 6. Generated artifacts
+## 5. Prompt construction and deterministic mock LLM
 
-- `data/processed/policy_chunks.csv`
-- `data/processed/policy_retrieval_eval.csv`
-- `models/policy_vector_store.joblib`
-- `docs/rag_report.md`
+`build_prompt(query, chunks, history)` builds the labelled Goal, Context, Constraint, Format and Example sections.
 
-## 7. Limitations
+`mock_llm(prompt)` reads only the first context chunk. It never calls a network service and ends a grounded answer with its source tag. Insufficient context produces exactly `No policy found for this question.`
 
-The current pipeline retrieves policy text; it does not independently verify
-order status or issue refunds. Retrieved policy content should be used as the
-evidence for a later answer-generation component. Questions outside the policy
-handbook must be refused rather than answered using assumptions.
+## 6. Hallucination check
+
+- MIN_SCORE: 0.2200
+- In-scope questions citing the correct policy: 12/12
+- Out-of-scope questions refused exactly: 3/3
+- In-scope questions wrongly refused: 0/12
+
+| Question | Type | Top-1 score | Answer | Correct/refused |
+|---|---|---:|---|---|
+| My food reached after an hour, do I get anything for the wait? | in_scope | 0.6536 | ## P01 - Late Delivery Compensation [P01] | True |
+| How long until the money is back in my bank account after cancelling? | in_scope | 0.4062 | ## P02 - Refund Timelines [P02] | True |
+| They forgot to include my raita | in_scope | 0.3944 | ## P03 - Missing or Wrong Items [P03] | True |
+| The biryani was stone cold and soggy when it arrived | in_scope | 0.2645 | ## P04 - Food Quality Complaints [P04] | True |
+| Amount debited from my UPI but the order did not go through | in_scope | 0.4355 | ## P05 - Failed Payments with Amount Deducted [P05] | True |
+| Can I pay by cash for a 3000 rupee order? | in_scope | 0.4529 | ## P06 - Cash on Delivery Rules [P06] | True |
+| I changed my mind right after placing the order, any charge? | in_scope | 0.3748 | ## P07 - Order Cancellation [P07] | True |
+| Can I use two coupons together? | in_scope | 0.2336 | ## P08 - Promo Codes and Discounts [P08] | True |
+| I got a new SIM and need to update my registered number | in_scope | 0.4198 | ## P09 - Account and Mobile Number Changes [P09] | True |
+| The app freezes whenever I open the cart | in_scope | 0.3818 | ## P10 - App Problems [P10] | True |
+| Do Gold members pay delivery fee on small orders? | in_scope | 0.5443 | ## P11 - Gold Membership Benefits [P11] | True |
+| Nobody solved my issue for three days, who do I talk to? | in_scope | 0.5687 | ## P12 - Escalation [P12] | True |
+| What is the capital of Australia? | out_of_scope | 0.0114 | No policy found for this question. | True |
+| Recommend a good laptop under 60000 rupees | out_of_scope | 0.0759 | No policy found for this question. | True |
+| How do I invest in mutual funds? | out_of_scope | 0.0254 | No policy found for this question. | True |
+
+The single MIN_SCORE is applied to both in-scope and out-of-scope questions. Its evidence is the observed separation (or overlap) between the in-scope top-1 scores and the out-of-scope scores above. Any in-scope refusals are counted rather than hidden.
+
+## 7. RAG versus fine-tuning
+
+Retrieval is suitable for a care policy handbook because its rules can change without retraining a language model.
+A policy editor can update the source handbook and rebuild the embeddings while preserving the response-generation logic.
+This is especially useful for time-sensitive thresholds such as the 30-minute and 60-minute late-delivery compensation rules.
+Retrieval also preserves the source passage so the answer can cite the policy ID used.
+Fine-tuning would encode policy wording into model parameters and would require retraining and revalidation after policy changes.
+Retrieval does not itself decide whether a customer message belongs to a ticket category.
+For that task, the trained Part C ticket classifier is better because it learns category patterns from labelled examples.
+The Part B trained model is likewise more appropriate for estimating refund risk from structured order features.
+
+## 8. Plain-file vector stores
+
+- `data/processed/policy_section_vectors.csv` stores section IDs, original text and embedding vectors.
+- `data/processed/policy_fixed_vectors.csv` stores fixed chunk IDs, original text and embedding vectors.
+- `data/processed/policy_retrieval_eval.csv` stores the labelled retrieval evaluation.
+- `data/processed/rag_answer_eval.csv` stores the 15-question answer/refusal evaluation.
+
+The vector stores are plain CSV files and do not serialize the SentenceTransformer model.

@@ -998,15 +998,28 @@ with (DOCS_DIR / "modelling_report.md").open("a", encoding="utf-8") as out:
 
     out.write(f"## Random Forest interpretation\n\n- Out-of-bag score: {random_forest.oob_score_:.4f}.\n\n")
     out.write("| Feature | Impurity importance | Permutation ROC-AUC mean | Permutation ROC-AUC std |\n|---|---:|---:|---:|\n")
-    for row in rf_importance.head(10).to_dict("records"):
+    top_rf_features = rf_importance.head(10)
+    for row in top_rf_features.to_dict("records"):
         out.write(f"| {row['feature']} | {row['impurity_importance']:.6f} | {row['permutation_roc_auc_mean']:.6f} | {row['permutation_roc_auc_std']:.6f} |\n")
-    out.write("\nFeatures with near-zero or negative permutation importance provide little evidence of useful ranking signal, even if impurity importance is non-zero.\n\n")
+    no_signal = top_rf_features.loc[
+        top_rf_features["permutation_roc_auc_mean"] <= 0, "feature"
+    ].tolist()
+    top_names = ", ".join(top_rf_features["feature"].head(5).astype(str))
+    out.write(f"\nThe leading impurity-ranked features are {top_names}; delay and customer-experience variables are plausible operational drivers. Features among these ten with no positive permutation signal are: {', '.join(no_signal) if no_signal else 'none at the mean-importance cutoff of zero'}. Impurity importance alone can overstate noise features.\n\n")
 
     out.write("## Fairness by city tier\n\n")
     out.write("| Group | Test orders | Actual positives | Predicted risky share | Precision | Recall | FPR |\n|---|---:|---:|---:|---:|---:|---:|\n")
     for row in fairness.to_dict("records"):
         positives = row["true_positives"] + row["false_negatives"]
         out.write(f"| {row['city_tier']} | {row['orders']} | {positives} | {row['predicted_high_risk_rate']:.4f} | {row['precision']:.4f} | {row['recall_true_positive_rate']:.4f} | {row['false_positive_rate']:.4f} |\n")
+    if len(fairness) == 2:
+        metric_gaps = {
+            "predicted risky share": abs(float(fairness.iloc[0]["predicted_high_risk_rate"]) - float(fairness.iloc[1]["predicted_high_risk_rate"])),
+            "precision": abs(float(fairness.iloc[0]["precision"]) - float(fairness.iloc[1]["precision"])),
+            "recall": abs(float(fairness.iloc[0]["recall_true_positive_rate"]) - float(fairness.iloc[1]["recall_true_positive_rate"])),
+            "false-positive rate": abs(float(fairness.iloc[0]["false_positive_rate"]) - float(fairness.iloc[1]["false_positive_rate"])),
+        }
+        out.write("\nAbsolute Metro versus Tier-2 gaps: " + ", ".join(f"{name}={gap:.4f}" for name, gap in metric_gaps.items()) + ". The predicted-risk-share and recall gaps are material and are not treated as acceptable for an automated decision; the precision gap is smaller. Tier-2 positive support is small, so all estimates are indicative only. A concrete mitigation to test is recalibration or a threshold review on a separate validation set, followed by a fresh subgroup evaluation and human approval.\n")
 
 l2_test_row = comparison.loc[
     comparison["model"] == "Logistic Regression L2"

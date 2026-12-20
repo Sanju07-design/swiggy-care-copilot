@@ -1,0 +1,23 @@
+turn,customer_message,assistant_response,tools_used
+1,My name is Sanjay Loganathan. I live in Chennai. My last order ID is ORD000266.,"I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.",get_order_details
+2,Can you show me the delivery details for my last order?,"I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.",get_order_details
+3,"Was my last order late, and am I eligible for delay compensation?","I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.
+
+The compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours.","get_order_details, check_delay_compensation, search_policy"
+4,Will the eligible wallet credit be added automatically?,"When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",search_policy
+5,How long does a UPI refund take after approval?,"Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",search_policy
+6,Can you check the refund risk for order ORD000266?,"I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.
+
+The refund-risk model estimates a 99.88% risk (HIGH). This is a prediction, not a refund approval or rejection. Under P12, high-risk orders require human review.
+
+A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]","get_order_details, predict_refund_risk, search_policy"
+7,Why does a high-risk refund need human review?,"A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",search_policy
+8,What happens if my care ticket remains unresolved for 48 hours?,"A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection. [P12]",search_policy
+9,What is the reporting window for missing or wrong items?,"A missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers. [P03]",search_policy
+10,How quickly should I report cold or stale food?,"Complaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review. [P04]",search_policy
+11,What benefits do Gold members get when contacting customer care?,Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11],search_policy
+12,Please recap the delay compensation and refund risk findings for ORD000266.,"I found order ORD000266. It was delivered 134 minutes after the promised ETA of 30 minutes, a delay of 104 minutes. The available order record does not identify the reason for the delay.
+
+The compensation check confirms that this order qualifies for ₹100 in wallet credit under P01. The policy says eligible credits are added automatically within 24 hours.
+
+The refund-risk model estimates a 99.88% risk (HIGH). This is a prediction, not a refund approval or rejection. Under P12, high-risk orders require human review.","get_order_details, check_delay_compensation, predict_refund_risk, search_policy"

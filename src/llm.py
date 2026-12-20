@@ -70,8 +70,10 @@ def build_prompt(query, chunks, history):
     )
 
 
+
+
 def mock_llm(prompt):
-    """Return a deterministic answer based only on the first context chunk."""
+    """Return a deterministic answer from the first context source only."""
     if not isinstance(prompt, str):
         raise TypeError("Prompt must be a string.")
 
@@ -89,29 +91,41 @@ def mock_llm(prompt):
     if not context or "[INSUFFICIENT]" in context:
         return REFUSAL_MESSAGE
 
-    first_line = next(
-        (
-            line.strip()
-            for line in context.splitlines()
-            if line.strip()
-        ),
-        "",
+    source_match = re.match(
+        r"^\[(P\d{2}|MEMORY)\]\s*",
+        context,
     )
 
-    match = re.match(
-        r"^\[(P\d{2}|MEMORY)\]\s*(.*)$",
-        first_line,
-        flags=re.DOTALL,
+    if not source_match:
+        return REFUSAL_MESSAGE
+
+    source_tag = source_match.group(1)
+    source_text = context[source_match.end():]
+
+    # Stop before a second source, such as a MEMORY entry.
+    next_source = re.search(
+        r"(?m)^\[(?:P\d{2}|MEMORY)\]\s*",
+        source_text,
     )
 
-    if not match:
+    if next_source:
+        source_text = source_text[:next_source.start()]
+
+    source_text = source_text.strip()
+    lines = source_text.splitlines()
+
+    # The heading is not needed in the customer-facing answer.
+    if lines and lines[0].strip().startswith("## "):
+        lines = lines[1:]
+
+    answer_text = "\n".join(lines).strip()
+
+    if not answer_text:
         return REFUSAL_MESSAGE
 
-    source_tag = match.group(1)
-    source_text = match.group(2).strip()
+    # Keep the answer and citation below 80 words.
+    words = answer_text.split()
+    if len(words) > 78:
+        answer_text = " ".join(words[:78])
 
-    if not source_text:
-        return REFUSAL_MESSAGE
-
-    # Do not synthesize unsupported claims. Use only the first context chunk.
-    return f"{source_text} [{source_tag}]"
+    return f"{answer_text} [{source_tag}]"

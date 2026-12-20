@@ -468,7 +468,10 @@ The first five distinct tickets with at least one incorrect prediction are shown
     for row in examples.to_dict("records"):
         original = str(row["ticket_text"]).replace("|", "\\|")
         cleaned = clean_ticket_text(original).replace("|", "\\|")
-        example_lines.append(f"| {row['ticket_id']} | {original} | {cleaned} |")
+        # Keep synthetic URLs and symbols as literal sample text, not links.
+        example_lines.append(
+            f"| {row['ticket_id']} | `{original}` | `{cleaned}` |"
+        )
 
     category_counts = pd.concat([train, test]).groupby("category").size()
     extra_report = f"""

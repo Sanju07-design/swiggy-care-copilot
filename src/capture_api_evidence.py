@@ -9,6 +9,7 @@ Then run:
 import json
 import statistics
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -32,6 +33,8 @@ def timed_request(client, method, path, payload):
     except ValueError:
         body = {"raw_text": response.text}
     return {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "request_id": response.headers.get("X-Request-ID", "missing"),
         "method": method,
         "path": path,
         "request": payload,
@@ -64,9 +67,19 @@ def main():
     ]
 
     with httpx.Client(base_url=BASE_URL, timeout=120.0) as client:
+        health_start = time.perf_counter()
         health = client.get("/health")
+        health_duration_ms = (time.perf_counter() - health_start) * 1000
         if health.status_code != 200:
             raise RuntimeError(f"API health check failed: {health.status_code} {health.text}")
+        health_log = {
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "request_id": health.headers.get("X-Request-ID", "missing"),
+            "method": "GET",
+            "path": "/health",
+            "status": health.status_code,
+            "duration_ms": health_duration_ms,
+        }
         results = [timed_request(client, method, path, payload) for method, path, payload in requests]
 
     # 100 independent single-order measurements.
@@ -108,8 +121,19 @@ def main():
         "",
         "| UTC timestamp | Request ID | Method | Path | Status | Duration (ms) |",
         "|---|---|---|---|---:|---:|",
-        "",
     ]
+
+    request_log_rows = [health_log] + results
+    for item in request_log_rows:
+        lines.append(
+            f"| {item['timestamp_utc']} | {item['request_id']} | "
+            f"{item['method']} | {item['path']} | {item['status']} | "
+            f"{item['duration_ms']:.2f} |"
+        )
+    lines.append("")
+
+    if any(item["request_id"] == "missing" for item in request_log_rows):
+        raise AssertionError("API middleware did not return X-Request-ID for every captured request.")
 
     for path in ("/predict-risk", "/triage", "/ask"):
         lines += [f"## {path}", ""]

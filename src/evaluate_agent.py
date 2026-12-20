@@ -293,6 +293,7 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         f"- Prompt memory limit: {MAX_CONTEXT_TOKENS} whitespace-separated words.",
         "- The conversation buffer retains the most recent turns within the word budget; older turns remain in vector memory and key facts.",
         "- Semantic recall returns the two most similar past turns by cosine similarity.",
+        "- Turn 3 uses the remembered order ID from key facts; turn 11 answers from the key-facts dictionary after older buffer turns are dropped; turn 12 uses vector recall of turn 6 and records its cosine similarity.",
         "- Customer facts recorded in the scripted session:",
         "",
         "```json",
@@ -345,13 +346,23 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "",
         f"**Evaluation result: {passed_count}/{total_count} scenarios passed.**",
         "",
-        "| ID | Scenario | Result |",
-        "|---|---|---|",
+        "| ID | Scenario | Tools called | Compensation (INR) | Expected result matched |",
+        "|---|---|---|---:|---|",
     ])
 
     for row in evaluation_rows:
+        details = json.loads(row["details"]) if row["details"] else {}
+        tools = details.get("tools")
+        if tools is None:
+            tools = (
+                "Malformed: " + str(details.get("malformed_tools", []))
+                + "; empty: " + str(details.get("empty_tools", []))
+            )
+        tools_text = ", ".join(tools) if isinstance(tools, list) else str(tools)
+        credit = details.get("actual_credit_inr", "—")
         lines.append(
-            f"| {row['scenario_id']} | {row['scenario']} | {row['status']} |"
+            f"| {row['scenario_id']} | {row['scenario']} | {tools_text} | "
+            f"{credit} | {row['status']} |"
         )
 
     lines.extend([
@@ -359,7 +370,7 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "Detailed scenario outputs are recorded in "
         "`data/processed/agent_evaluation.csv`.",
         "",
-        "## 5. Evaluation observations",
+        "## 7. Evaluation observations",
         "",
         "- Policy answers are retrieved from the policy handbook and carry "
         "a policy citation.",
@@ -373,13 +384,13 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "threshold is not met.",
         "- Memory context is limited by the configured MiniLM tokenizer budget.",
         "",
-        "## 6. Trace format",
+        "## 8. Trace format",
         "",
         "Each trace record contains `thought`, `action`, `action_input`, "
         "and `observation`. The thought field is a concise operational "
         "rationale for the selected action, not hidden model reasoning.",
         "",
-        "## 7. Limitations",
+        "## 9. Limitations",
         "",
         "- The agent uses deterministic intent routing and a local mock LLM; "
         "it is not a production autonomous LLM agent.",
@@ -391,7 +402,7 @@ def write_report(session_rows, evaluation_rows, customer_facts):
         "- The refund-risk model provides a prediction and does not take "
         "financial or account actions.",
         "",
-        "## 8. Generated artefacts",
+        "## 10. Generated artefacts",
         "",
         "- `src/tools.py`",
         "- `src/memory.py`",
